@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-24T20:47:38.752Z",
+  "generatedAt": "2026-11-24T21:03:00.571Z",
   "repoName": "design-system",
-  "totalFiles": 133,
+  "totalFiles": 137,
   "totalEdges": 122,
   "folderDescriptions": {
-    ".": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+    ".": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
     ".changeset": "Run `pnpm changeset` to record version bumps and changelog notes for `@agency/tokens`, `@agency/components`, and `@agency/content`.",
-    "apps/reference": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+    "apps/reference": "Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.",
     "packages/components": "Layered, token-driven Astro UI primitives, blocks, and page sections shipped natively as `.astro` components with CSS Modules and strict TypeScript props.",
     "packages/content": "Shared Zod v4 content schemas, unified `ContentAdapter` interface, injected-provider Markdown adapter, and REST/GraphQL headless CMS adapters (with WordPress REST & WPGraphQL mapping support).",
     "packages/tokens": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
@@ -70,7 +70,7 @@
       "lines": 4,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [
         "tooling/prettier/config.mjs"
       ],
@@ -84,7 +84,7 @@
       "lines": 4,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [
         "tooling/stylelint/config.mjs"
       ],
@@ -98,7 +98,7 @@
       "lines": 8,
       "layer": "reference",
       "componentSlug": null,
-      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "folderSummary": "Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.",
       "imports": [],
       "dependents": []
     },
@@ -110,7 +110,7 @@
       "lines": 39,
       "layer": "reference",
       "componentSlug": null,
-      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "folderSummary": "Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.",
       "imports": [],
       "dependents": []
     },
@@ -155,10 +155,10 @@
       "name": "README.md",
       "dir": "apps/reference",
       "ext": ".md",
-      "lines": 4,
+      "lines": 28,
       "layer": "reference",
       "componentSlug": null,
-      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "folderSummary": "Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.",
       "imports": [],
       "dependents": []
     },
@@ -543,7 +543,7 @@
       "lines": 5,
       "layer": "reference",
       "componentSlug": null,
-      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "folderSummary": "Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.",
       "imports": [],
       "dependents": []
     },
@@ -555,7 +555,43 @@
       "lines": 4,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "docs/guide-a-new-project.md",
+      "name": "guide-a-new-project.md",
+      "dir": "docs",
+      "ext": ".md",
+      "lines": 58,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "docs/guide-b-add-component.md",
+      "name": "guide-b-add-component.md",
+      "dir": "docs",
+      "ext": ".md",
+      "lines": 65,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "docs/guide-c-content-sources.md",
+      "name": "guide-c-content-sources.md",
+      "dir": "docs",
+      "ext": ".md",
+      "lines": 53,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": null,
       "imports": [],
       "dependents": []
     },
@@ -567,7 +603,7 @@
       "lines": 4,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [
         "tooling/eslint/base.mjs"
       ],
@@ -578,10 +614,10 @@
       "name": "package.json",
       "dir": ".",
       "ext": ".json",
-      "lines": 59,
+      "lines": 60,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [],
       "dependents": []
     },
@@ -1230,7 +1266,7 @@
       "name": "content.test.ts",
       "dir": "packages/content/src",
       "ext": ".ts",
-      "lines": 184,
+      "lines": 229,
       "layer": "content",
       "componentSlug": null,
       "folderSummary": null,
@@ -1316,7 +1352,7 @@
       "name": "schemas.ts",
       "dir": "packages/content/src",
       "ext": ".ts",
-      "lines": 131,
+      "lines": 148,
       "layer": "content",
       "componentSlug": null,
       "folderSummary": null,
@@ -1654,7 +1690,7 @@
       "lines": 23,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [],
       "dependents": []
     },
@@ -1666,7 +1702,7 @@
       "lines": 4,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [],
       "dependents": []
     },
@@ -1675,10 +1711,10 @@
       "name": "README.md",
       "dir": ".",
       "ext": ".md",
-      "lines": 28,
+      "lines": 48,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [],
       "dependents": []
     },
@@ -1782,6 +1818,18 @@
       "dir": "scripts",
       "ext": ".mjs",
       "lines": 106,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "scripts/verify-consumer.mjs",
+      "name": "verify-consumer.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 401,
       "layer": "scripts",
       "componentSlug": null,
       "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
@@ -1974,7 +2022,7 @@
       "lines": 10,
       "layer": "root",
       "componentSlug": null,
-      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "folderSummary": "Production frontend design system, accessible Astro 7 component library, content adapter SDK, interactive reference site, and automated CI quality platform.",
       "imports": [],
       "dependents": []
     }

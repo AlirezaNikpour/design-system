@@ -180,4 +180,49 @@ describe('@agency/content adapters and validation', () => {
       /CMS_URL/i,
     );
   });
+
+  it('normalizes callable Astro 7 SVG component metadata returned by image()', async () => {
+    const svgComponentStub = Object.assign(() => '<svg />', {
+      src: '/_astro/hero-sample.hash.svg',
+      width: 800,
+      height: 500,
+      format: 'svg',
+    });
+
+    const adapter = createMarkdownAdapter({
+      async getPostsEntries() {
+        return [
+          {
+            id: 'svg-post.md',
+            data: {
+              title: 'SVG Image Post',
+              excerpt: 'Uses Astro 7 callable SVG asset metadata.',
+              publishedAt: '2026-10-20T12:00:00.000Z',
+              author: { name: 'Editorial Sample' },
+              featuredImage: {
+                src: svgComponentStub,
+                alt: 'Sample SVG illustration',
+              },
+            },
+            bodyHtml: '<p>Body</p>',
+          },
+        ];
+      },
+      async getPagesEntries() {
+        return [];
+      },
+      async getServicesEntries() {
+        return [];
+      },
+    });
+
+    const posts = await adapter.getPosts();
+    expect(posts).toHaveLength(1);
+    expect(posts[0]?.featuredImage.src).toEqual({
+      src: '/_astro/hero-sample.hash.svg',
+      width: 800,
+      height: 500,
+      format: 'svg',
+    });
+  });
 });

@@ -4,12 +4,29 @@ import { z } from 'zod';
  * Accepts either a static/CMS URL string or an Astro `ImageMetadata` object
  * returned by Astro's `image()` schema helper.
  */
-export const ImageMetadataLikeSchema = z.object({
+const PlainImageMetadataSchema = z.object({
   src: z.string().trim().min(1, { error: 'Image src must not be empty.' }),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
+  width: z.number().positive(),
+  height: z.number().positive(),
   format: z.string().optional(),
 });
+
+/**
+ * Accepts plain Astro `ImageMetadata` objects as well as callable Astro 7
+ * SVG component functions (`createSvgComponent`) with attached metadata.
+ */
+export const ImageMetadataLikeSchema = z.preprocess((value) => {
+  if (typeof value === 'function' && value !== null) {
+    const record = value as unknown as Record<string, unknown>;
+    return {
+      src: record.src,
+      width: record.width,
+      height: record.height,
+      format: record.format,
+    };
+  }
+  return value;
+}, PlainImageMetadataSchema);
 
 export const ImageSourceSchema = z.union([
   z.string().trim().min(1, { error: 'Image source URL or path is required.' }),
