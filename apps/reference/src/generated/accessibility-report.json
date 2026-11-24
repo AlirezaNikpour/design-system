@@ -1,0 +1,7 @@
+{
+  "status": "not-run",
+  "generatedAt": null,
+  "note": "Automated axe-core audit has not been run yet. Execute `pnpm test:a11y` to populate real results.",
+  "components": {},
+  "pages": {}
+}

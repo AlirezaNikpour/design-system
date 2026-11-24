@@ -1,0 +1,21 @@
+---
+import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import styles from '../styles/Pages.module.css';
+---
+
+<ReferenceLayout
+  title="Structure Explorer"
+  description="Interactive repository architecture tree and dependency graph."
+  activeRoute="structure"
+>
+  <section class={styles.heroIntro}>
+    <p class={styles.eyebrow}>Architecture Explorer</p>
+    <h1 class={styles.pageTitle}>Repository Structure Explorer</h1>
+    <p class={styles.lead}>
+      Interactive folder tree and 2D dependency graph are scheduled for Stage 6.
+    </p>
+    <a href="/" class={styles.linkButton}>
+      Back to Component Overview
+    </a>
+  </section>
+</ReferenceLayout>

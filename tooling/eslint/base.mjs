@@ -13,6 +13,7 @@ export function createBaseConfig({ extraIgnores = [] } = {}) {
         '**/playwright-report/**',
         '**/test-results/**',
         'packages/tokens/src/generated/**',
+        'apps/reference/src/generated/**',
         ...extraIgnores,
       ],
     },

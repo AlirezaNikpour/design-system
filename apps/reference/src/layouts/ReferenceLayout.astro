@@ -1,0 +1,185 @@
+---
+import { TOKEN_CATALOG } from '@agency/tokens';
+import SearchBar from '../components/SearchBar';
+import ThemeSwitcher from '../components/ThemeSwitcher';
+import { getDiscoveredComponents } from '../lib/registry';
+import styles from '../styles/ReferenceLayout.module.css';
+import '../styles/reference.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  activeSlug?: string;
+  activeRoute?: 'overview' | 'tokens' | 'structure' | 'component';
+}
+
+const {
+  title,
+  description = 'Interactive component documentation, playground, and design token explorer.',
+  activeSlug,
+  activeRoute = 'overview',
+} = Astro.props;
+
+const components = await getDiscoveredComponents();
+const grouped = {
+  ui: components.filter((c) => c.story.layer === 'ui'),
+  blocks: components.filter((c) => c.story.layer === 'blocks'),
+  sections: components.filter((c) => c.story.layer === 'sections'),
+};
+
+const searchItems = [
+  ...components.map((c) => ({
+    id: `component-${c.story.slug}`,
+    label: c.story.name,
+    category: c.story.layer.toUpperCase(),
+    summary: c.story.summary,
+    href: `/components/${c.story.slug}`,
+  })),
+  ...TOKEN_CATALOG.semantic.map((t) => ({
+    id: `token-${t.cssVar}`,
+    label: t.cssVar,
+    category: `TOKEN (${t.category})`,
+    summary: `${t.description} (${t.defaultResolvedValue})`,
+    href: `/tokens#${t.cssVar.slice(2)}`,
+  })),
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Agency Design System</title>
+    <meta name="description" content={description} />
+    <script is:inline>
+      (() => {
+        try {
+          const allowed = { default: true, dark: true, 'client-x': true, 'client-y': true };
+          const stored = window.localStorage.getItem('agency-ds-theme');
+          if (stored && allowed[stored]) {
+            document.documentElement.setAttribute('data-theme', stored);
+          }
+        } catch {
+          // Ignore storage restrictions
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class={styles.shell}>
+      <a class="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <header class={styles.topbar}>
+        <div class={styles.topbarInner}>
+          <a href="/" class={styles.brand}>
+            <span>Agency Design System</span>
+            <span class={styles.brandBadge}>v0.1.0</span>
+          </a>
+
+          <nav aria-label="Primary navigation" class={styles.topLinks}>
+            <a
+              href="/"
+              class:list={[styles.topLink, activeRoute === 'overview' && styles.topLinkActive]}
+            >
+              Overview
+            </a>
+            <a
+              href="/tokens"
+              class:list={[styles.topLink, activeRoute === 'tokens' && styles.topLinkActive]}
+            >
+              Tokens
+            </a>
+            <a
+              href="/structure"
+              class:list={[styles.topLink, activeRoute === 'structure' && styles.topLinkActive]}
+            >
+              Structure
+            </a>
+          </nav>
+
+          <div class={styles.topControls}>
+            {/* client:idle keeps initial page render static while enabling instant client search */}
+            <SearchBar client:idle items={searchItems} />
+            {/* client:idle persists theme preference and notifies interactive playgrounds */}
+            <ThemeSwitcher client:idle />
+          </div>
+        </div>
+      </header>
+
+      <div class={styles.bodyGrid}>
+        <aside class={styles.sidebar} aria-label="Component library navigation">
+          <div class={styles.navGroup}>
+            <p class={styles.navGroupTitle}>UI Primitives</p>
+            <ul class={styles.navList}>
+              {grouped.ui.map((item) => (
+                <li>
+                  <a
+                    href={`/components/${item.story.slug}`}
+                    class:list={[
+                      styles.navItemLink,
+                      activeSlug === item.story.slug && styles.navItemActive,
+                    ]}
+                  >
+                    <span>{item.story.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class={styles.navGroup}>
+            <p class={styles.navGroupTitle}>Blocks</p>
+            <ul class={styles.navList}>
+              {grouped.blocks.map((item) => (
+                <li>
+                  <a
+                    href={`/components/${item.story.slug}`}
+                    class:list={[
+                      styles.navItemLink,
+                      activeSlug === item.story.slug && styles.navItemActive,
+                    ]}
+                  >
+                    <span>{item.story.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class={styles.navGroup}>
+            <p class={styles.navGroupTitle}>Sections</p>
+            <ul class={styles.navList}>
+              {grouped.sections.map((item) => (
+                <li>
+                  <a
+                    href={`/components/${item.story.slug}`}
+                    class:list={[
+                      styles.navItemLink,
+                      activeSlug === item.story.slug && styles.navItemActive,
+                    ]}
+                  >
+                    <span>{item.story.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+
+        <main id="main-content" class={styles.main} tabindex="-1">
+          <slot />
+        </main>
+      </div>
+
+      <footer class={styles.footer}>
+        <div class={styles.footerInner}>
+          <span>Agency Frontend Platform — Astro 7 + Semantic Tokens + Strict TypeScript</span>
+          <span>Automated checks do not replace manual assistive-technology testing.</span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

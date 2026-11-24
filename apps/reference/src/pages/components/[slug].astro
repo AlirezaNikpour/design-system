@@ -1,0 +1,248 @@
+---
+import ComponentPlayground from '../../components/ComponentPlayground';
+import ReferenceLayout from '../../layouts/ReferenceLayout.astro';
+import { getDiscoveredComponents, type DiscoveredComponent } from '../../lib/registry';
+import styles from '../../styles/Pages.module.css';
+
+export async function getStaticPaths() {
+  const components = await getDiscoveredComponents();
+  return components.map((item) => ({
+    params: { slug: item.story.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: DiscoveredComponent;
+}
+
+const { item } = Astro.props;
+const {
+  story,
+  Component,
+  defaultHtml,
+  variantsHtml,
+  playgroundHtml,
+  playgroundCss,
+  propsTable,
+  a11yStatus,
+} = item;
+
+const previewHostId = `live-preview-${story.slug}`;
+const previewFrameId = `preview-frame-${story.slug}`;
+---
+
+<ReferenceLayout
+  title={story.name}
+  description={story.summary}
+  activeSlug={story.slug}
+  activeRoute="component"
+>
+  <section class={styles.heroIntro}>
+    <div class={styles.badgeRow}>
+      <span class={styles.badge}>{story.layer}</span>
+      <span class={styles.badge}>{story.status}</span>
+      <a href={`/stories/${story.slug}`} class={styles.copyBtn}>
+        Open Isolated Story Canvas
+      </a>
+    </div>
+    <h1 class={styles.pageTitle}>{story.name}</h1>
+    <p class={styles.lead}>{story.summary}</p>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Build-Rendered Live Preview</h2>
+    <div class={styles.previewShell}>
+      <div id={previewFrameId} class={styles.previewFrame} data-theme="default">
+        <div id={previewHostId} data-story-preview>
+          {story.defaultSlotHtml ? (
+            <Component {...story.defaultProps} set:html={story.defaultSlotHtml} />
+          ) : (
+            <Component {...story.defaultProps} />
+          )}
+        </div>
+      </div>
+    </div>
+
+    {/* client:visible mounts props controls + CodeMirror 6 + sandboxed iframe only when scrolled into view */}
+    <ComponentPlayground
+      client:visible
+      componentName={story.name}
+      controls={story.controls}
+      variants={story.variants}
+      variantsHtml={variantsHtml}
+      defaultProps={story.defaultProps}
+      defaultSlotHtml={story.defaultSlotHtml}
+      initialPlaygroundHtml={playgroundHtml}
+      initialPlaygroundCss={playgroundCss}
+      previewHostId={previewHostId}
+      previewFrameId={previewFrameId}
+    />
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Usage Examples &amp; Rendered HTML</h2>
+    {story.usageExamples.map((example, idx) => (
+      <div class={styles.codeBlockWrap}>
+        <div class={styles.codeHeader}>
+          <span>{example.title}</span>
+          <button type="button" class={styles.copyBtn} data-copy-id={`usage-${idx}`}>
+            Copy Astro Code
+          </button>
+        </div>
+        <pre id={`usage-${idx}`} class={styles.codePre}><code>{example.code}</code></pre>
+      </div>
+    ))}
+
+    <div class={styles.codeBlockWrap}>
+      <div class={styles.codeHeader}>
+        <span>Build-Rendered HTML Output (Default Story)</span>
+        <button type="button" class={styles.copyBtn} data-copy-id="rendered-html-output">
+          Copy HTML
+        </button>
+      </div>
+      <pre id="rendered-html-output" class={styles.codePre}><code>{defaultHtml.trim()}</code></pre>
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Props Documentation</h2>
+    <p class={styles.cardText}>
+      Automatically extracted from <code class={styles.inlineCode}>{story.sourcePath}</code> via
+      TypeScript AST parsing, supplemented by explicit story metadata where complex object types are
+      documented.
+    </p>
+    <div class={styles.tableWrap}>
+      <table class={styles.table}>
+        <thead>
+          <tr>
+            <th>Prop</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {propsTable.map((prop) => (
+            <tr>
+              <td>
+                <code class={styles.inlineCode}>{prop.name}</code>
+              </td>
+              <td>
+                <code class={styles.inlineCode}>{prop.type}</code>
+              </td>
+              <td>{prop.required ? 'Yes' : 'No'}</td>
+              <td>
+                <code class={styles.inlineCode}>{prop.defaultValue}</code>
+              </td>
+              <td>{prop.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Accessibility Status &amp; Keyboard Guidance</h2>
+    <div class={styles.card}>
+      <div class={styles.badgeRow}>
+        <span
+          class:list={[
+            styles.badge,
+            a11yStatus.status === 'pass'
+              ? styles.badgeSuccess
+              : a11yStatus.status === 'fail'
+                ? styles.badgeDanger
+                : styles.badgeWarning,
+          ]}
+        >
+          {a11yStatus.status === 'pass'
+            ? 'axe-core: 0 Violations Detected'
+            : a11yStatus.status === 'fail'
+              ? `axe-core: ${a11yStatus.violations.length} Violation(s)`
+              : 'axe-core: Pending CI Run (pnpm test:a11y)'}
+        </span>
+        {a11yStatus.keyboardTested && (
+          <span class:list={[styles.badge, styles.badgeSuccess]}>
+            Keyboard Tab Sequence Verified
+          </span>
+        )}
+      </div>
+
+      {a11yStatus.violations.length > 0 && (
+        <div class={styles.tableWrap}>
+          <table class={styles.table}>
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Impact</th>
+                <th>Affected Element</th>
+                <th>Fix Guidance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a11yStatus.violations.map((v) => (
+                <tr>
+                  <td>{v.id}</td>
+                  <td>{v.impact}</td>
+                  <td>
+                    <code class={styles.inlineCode}>{v.nodes.join(', ')}</code>
+                  </td>
+                  <td>
+                    {v.description}{' '}
+                    <a href={v.helpUrl} target="_blank" rel="noopener noreferrer">
+                      Rule docs
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {story.expectedTabOrder.length > 0 && (
+        <div>
+          <h3 class={styles.cardTitle}>Expected Keyboard Tab Sequence</h3>
+          <ul>
+            {story.expectedTabOrder.map((stop) => (
+              <li>
+                <code class={styles.inlineCode}>{stop.role}</code> — {stop.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <ul>
+        {story.a11yNotes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+      <p class={styles.cardText}>
+        <strong>Important:</strong> Automated accessibility testing catches common contrast, ARIA,
+        and markup defects, but does not replace manual assistive-technology testing with keyboard
+        and screen readers.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-copy-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-copy-id');
+        const el = targetId ? document.getElementById(targetId) : null;
+        if (!el || !navigator.clipboard) return;
+        navigator.clipboard.writeText(el.textContent || '').then(() => {
+          const original = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1800);
+        });
+      });
+    });
+  </script>
+</ReferenceLayout>

@@ -1,0 +1,65 @@
+---
+import { getDiscoveredComponents, type DiscoveredComponent } from '../../lib/registry';
+import '../../styles/reference.css';
+
+export async function getStaticPaths() {
+  const components = await getDiscoveredComponents();
+  return components.map((item) => ({
+    params: { slug: item.story.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: DiscoveredComponent;
+}
+
+const { item } = Astro.props;
+const { story, Component, variantsHtml } = item;
+---
+
+<!doctype html>
+<html lang="en" data-theme="default">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{story.name} Story — Agency Design System</title>
+    <script is:inline>
+      (() => {
+        const params = new URLSearchParams(window.location.search);
+        const theme = params.get('theme');
+        const allowed = { default: true, dark: true, 'client-x': true, 'client-y': true };
+        if (theme && allowed[theme]) {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+      })();
+    </script>
+  </head>
+  <body style="padding: var(--space-8); background-color: var(--color-surface); color: var(--color-text);">
+    <main aria-label={`${story.name} isolated story preview`}>
+      <div id="story-preview-root" data-story-preview>
+        {story.defaultSlotHtml ? (
+          <Component {...story.defaultProps} set:html={story.defaultSlotHtml} />
+        ) : (
+          <Component {...story.defaultProps} />
+        )}
+      </div>
+    </main>
+
+    {Object.entries(variantsHtml).map(([variantId, html]) => (
+      <template data-variant-template={variantId} set:html={html} />
+    ))}
+
+    <script is:inline>
+      (() => {
+        const variantId = new URLSearchParams(window.location.search).get('variant');
+        if (!variantId) return;
+        const tpl = document.querySelector(`template[data-variant-template="${variantId}"]`);
+        const root = document.getElementById('story-preview-root');
+        if (tpl && root && tpl.innerHTML) {
+          root.innerHTML = tpl.innerHTML;
+        }
+      })();
+    </script>
+  </body>
+</html>

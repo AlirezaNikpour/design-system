@@ -5,19 +5,32 @@
   "description": "Interactive documentation, token explorer, playground, and structure explorer for the agency design system.",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "generate:data": "node scripts/generate-props-ast.mjs",
+    "dev": "pnpm generate:data && astro dev",
+    "build": "pnpm generate:data && astro build",
     "preview": "astro preview",
-    "typecheck": "astro sync && astro check",
+    "typecheck": "pnpm generate:data && astro sync && astro check",
     "test": "vitest run"
   },
   "dependencies": {
     "@agency/components": "workspace:^",
     "@agency/content": "workspace:^",
     "@agency/tokens": "workspace:^",
-    "astro": "^7.4.13"
+    "@astrojs/react": "^7.1.9",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "astro": "^7.4.13",
+    "codemirror": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12"
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "ts-morph": "^28.0.0"
   }
 }

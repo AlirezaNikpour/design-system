@@ -1,0 +1,201 @@
+---
+import { TOKEN_CATALOG } from '@agency/tokens';
+import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import styles from '../styles/Pages.module.css';
+
+const colorTokens = TOKEN_CATALOG.semantic.filter((t) => t.category === 'color');
+const typographyTokens = TOKEN_CATALOG.semantic.filter((t) => t.category === 'typography');
+const spacingTokens = TOKEN_CATALOG.semantic.filter((t) => t.category === 'spacing');
+const radiusTokens = TOKEN_CATALOG.semantic.filter((t) => t.category === 'radius');
+const shadowTokens = TOKEN_CATALOG.semantic.filter((t) => t.category === 'shadow');
+const otherTokens = TOKEN_CATALOG.semantic.filter(
+  (t) => t.category === 'zIndex' || t.category === 'motion',
+);
+---
+
+<ReferenceLayout
+  title="Token Explorer"
+  description="Generated from the canonical @agency/tokens TypeScript source."
+  activeRoute="tokens"
+>
+  <section class={styles.heroIntro}>
+    <p class={styles.eyebrow}>Single Source of Truth</p>
+    <h1 class={styles.pageTitle}>Design Token Explorer</h1>
+    <p class={styles.lead}>
+      Generated directly from canonical definitions in{' '}
+      <code class={styles.inlineCode}>@agency/tokens</code>. Switch themes in the top header to
+      inspect live semantic overrides across all tokens.
+    </p>
+    <div class={styles.badgeRow}>
+      {TOKEN_CATALOG.themes.map((theme) => (
+        <span class={styles.badge}>
+          {theme.id}: {theme.label}
+        </span>
+      ))}
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Semantic Color Tokens</h2>
+    <div class={styles.grid}>
+      {colorTokens.map((token) => (
+        <article class={styles.card} id={token.cssVar.slice(2)}>
+          <div class={styles.swatchRow}>
+            <div
+              class={styles.swatch}
+              style={`background-color: var(${token.cssVar});`}
+              aria-hidden="true"
+            />
+            <div>
+              <h3 class={styles.cardTitle}>
+                <code class={styles.inlineCode}>{token.cssVar}</code>
+              </h3>
+              <p class={styles.cardText}>{token.description}</p>
+            </div>
+          </div>
+          <p class={styles.cardText}>
+            Default: <code class={styles.inlineCode}>{token.defaultResolvedValue}</code>
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Typography Scale &amp; Families</h2>
+    <div class={styles.tableWrap}>
+      <table class={styles.table}>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Default Value</th>
+            <th>Description</th>
+            <th>Live Sample</th>
+          </tr>
+        </thead>
+        <tbody>
+          {typographyTokens.map((token) => (
+            <tr id={token.cssVar.slice(2)}>
+              <td>
+                <code class={styles.inlineCode}>{token.cssVar}</code>
+              </td>
+              <td>
+                <code class={styles.inlineCode}>{token.defaultResolvedValue}</code>
+              </td>
+              <td>{token.description}</td>
+              <td>
+                {token.cssVar.startsWith('--text-') ? (
+                  <span
+                    style={`font-size: var(${token.cssVar}); font-weight: var(--weight-semibold);`}
+                  >
+                    Sample Type
+                  </span>
+                ) : token.cssVar.startsWith('--font-') ? (
+                  <span style={`font-family: var(${token.cssVar});`}>Aa Bb Cc 0123</span>
+                ) : (
+                  <span class={styles.cardText}>Applied via CSS variable</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Spacing Scale</h2>
+    <div class={styles.tableWrap}>
+      <table class={styles.table}>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Value</th>
+            <th>Visual Scale</th>
+          </tr>
+        </thead>
+        <tbody>
+          {spacingTokens.map((token) => (
+            <tr id={token.cssVar.slice(2)}>
+              <td>
+                <code class={styles.inlineCode}>{token.cssVar}</code>
+              </td>
+              <td>
+                <code class={styles.inlineCode}>{token.defaultResolvedValue}</code>
+              </td>
+              <td>
+                {token.cssVar !== '--container-max' ? (
+                  <div
+                    class={styles.spaceBar}
+                    style={`width: var(${token.cssVar}); min-width: 2px;`}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span class={styles.cardText}>{token.description}</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Radii &amp; Shadows</h2>
+    <div class={styles.grid}>
+      {radiusTokens.map((token) => (
+        <div class={styles.card} id={token.cssVar.slice(2)}>
+          <div
+            class={styles.swatch}
+            style={`border-radius: var(${token.cssVar}); background-color: var(--color-surface-sunken);`}
+            aria-hidden="true"
+          />
+          <code class={styles.inlineCode}>{token.cssVar}</code>
+          <p class={styles.cardText}>{token.defaultResolvedValue}</p>
+        </div>
+      ))}
+      {shadowTokens.map((token) => (
+        <div class={styles.card} id={token.cssVar.slice(2)}>
+          <div
+            class={styles.swatch}
+            style={`box-shadow: var(${token.cssVar}); background-color: var(--color-surface);`}
+            aria-hidden="true"
+          />
+          <code class={styles.inlineCode}>{token.cssVar}</code>
+          <p class={styles.cardText}>{token.defaultResolvedValue}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class={styles.section}>
+    <h2 class={styles.sectionTitle}>Z-Index &amp; Motion</h2>
+    <div class={styles.tableWrap}>
+      <table class={styles.table}>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Category</th>
+            <th>Default Value</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {otherTokens.map((token) => (
+            <tr id={token.cssVar.slice(2)}>
+              <td>
+                <code class={styles.inlineCode}>{token.cssVar}</code>
+              </td>
+              <td>{token.category}</td>
+              <td>
+                <code class={styles.inlineCode}>{token.defaultResolvedValue}</code>
+              </td>
+              <td>{token.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ReferenceLayout>

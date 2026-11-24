@@ -1,0 +1,23 @@
+---
+import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import styles from '../styles/Pages.module.css';
+---
+
+<ReferenceLayout title="Page Not Found">
+  <section class={styles.heroIntro}>
+    <p class={styles.eyebrow}>404</p>
+    <h1 class={styles.pageTitle}>Component or Page Not Found</h1>
+    <p class={styles.lead}>
+      The requested reference documentation page could not be found. Browse the component directory
+      or explore the semantic token catalog instead.
+    </p>
+    <div class={styles.badgeRow}>
+      <a href="/" class={styles.linkButton}>
+        Browse Components
+      </a>
+      <a href="/tokens" class={styles.copyBtn}>
+        Explore Tokens
+      </a>
+    </div>
+  </section>
+</ReferenceLayout>

@@ -1,16 +1,69 @@
 ---
-// Initial Stage 1 placeholder page; full interactive reference implemented in Stage 4.
+import { TOKEN_CATALOG } from '@agency/tokens';
+import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import { getDiscoveredComponents } from '../lib/registry';
+import styles from '../styles/Pages.module.css';
+
+const components = await getDiscoveredComponents();
+const layers = [
+  {
+    key: 'ui' as const,
+    title: 'UI Primitives',
+    description:
+      'Small foundational interactive and layout building blocks. Consume only semantic tokens and other UI primitives.',
+  },
+  {
+    key: 'blocks' as const,
+    title: 'Blocks',
+    description:
+      'Focused component compositions built on UI primitives and semantic tokens. Cannot import sections.',
+  },
+  {
+    key: 'sections' as const,
+    title: 'Sections',
+    description:
+      'Page-level responsive bands combining UI primitives, blocks, and optional scoped animation.',
+  },
+];
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Agency Design System Reference</title>
-  </head>
-  <body>
-    <main>
-      <h1>Agency Design System Reference</h1>
-      <p>Stage 1 foundation active.</p>
-    </main>
-  </body>
-</html>
+<ReferenceLayout title="Overview" activeRoute="overview">
+  <section class={styles.heroIntro}>
+    <p class={styles.eyebrow}>Agency Frontend Platform</p>
+    <h1 class={styles.pageTitle}>Reusable Astro Design System &amp; Component Reference</h1>
+    <p class={styles.lead}>
+      Explore build-compiled Astro components, live semantic token themes, AST-extracted TypeScript
+      props, accessibility test results, and an isolated sandbox playground.
+    </p>
+    <div class={styles.badgeRow}>
+      <span class={styles.badge}>{components.length} Components</span>
+      <span class={styles.badge}>{TOKEN_CATALOG.themes.length} Themes</span>
+      <span class={styles.badge}>{TOKEN_CATALOG.semantic.length} Semantic Tokens</span>
+    </div>
+  </section>
+
+  {layers.map((layer) => {
+    const items = components.filter((c) => c.story.layer === layer.key);
+    return (
+      <section class={styles.section}>
+        <h2 class={styles.sectionTitle}>{layer.title}</h2>
+        <p class={styles.cardText}>{layer.description}</p>
+        <div class={styles.grid}>
+          {items.map((item) => (
+            <article class={styles.card}>
+              <div class={styles.badgeRow}>
+                <span class={styles.badge}>{item.story.layer}</span>
+                <span class={styles.badge}>{item.story.status}</span>
+              </div>
+              <h3 class={styles.cardTitle}>{item.story.name}</h3>
+              <p class={styles.cardText}>{item.story.summary}</p>
+              <a href={`/components/${item.story.slug}`} class={styles.linkButton}>
+                Inspect {item.story.name}
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</ReferenceLayout>
