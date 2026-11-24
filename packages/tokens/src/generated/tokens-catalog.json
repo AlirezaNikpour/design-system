@@ -1,0 +1,2584 @@
+{
+  "generatedAt": "canonical-source",
+  "primitives": [
+    {
+      "name": "white",
+      "cssVar": "--primitive-color-white",
+      "value": "#ffffff",
+      "category": "color",
+      "description": "Pure white"
+    },
+    {
+      "name": "slate-50",
+      "cssVar": "--primitive-color-slate-50",
+      "value": "#f8fafc",
+      "category": "color",
+      "description": "Cool lightest surface"
+    },
+    {
+      "name": "slate-100",
+      "cssVar": "--primitive-color-slate-100",
+      "value": "#f1f5f9",
+      "category": "color",
+      "description": "Cool sunken surface"
+    },
+    {
+      "name": "slate-300",
+      "cssVar": "--primitive-color-slate-300",
+      "value": "#cbd5e1",
+      "category": "color",
+      "description": "Light cool border"
+    },
+    {
+      "name": "slate-500",
+      "cssVar": "--primitive-color-slate-500",
+      "value": "#64748b",
+      "category": "color",
+      "description": "Mid slate border strong"
+    },
+    {
+      "name": "slate-600",
+      "cssVar": "--primitive-color-slate-600",
+      "value": "#475569",
+      "category": "color",
+      "description": "Muted slate ink on light"
+    },
+    {
+      "name": "slate-700",
+      "cssVar": "--primitive-color-slate-700",
+      "value": "#334155",
+      "category": "color",
+      "description": "Dark border"
+    },
+    {
+      "name": "slate-800",
+      "cssVar": "--primitive-color-slate-800",
+      "value": "#1e293b",
+      "category": "color",
+      "description": "Dark secondary hover"
+    },
+    {
+      "name": "slate-900",
+      "cssVar": "--primitive-color-slate-900",
+      "value": "#0f172a",
+      "category": "color",
+      "description": "Primary dark ink"
+    },
+    {
+      "name": "slate-400",
+      "cssVar": "--primitive-color-slate-400",
+      "value": "#94a3b8",
+      "category": "color",
+      "description": "Muted ink on dark"
+    },
+    {
+      "name": "navy-950",
+      "cssVar": "--primitive-color-navy-950",
+      "value": "#060a14",
+      "category": "color",
+      "description": "Deep sunken dark surface"
+    },
+    {
+      "name": "navy-900",
+      "cssVar": "--primitive-color-navy-900",
+      "value": "#0b1120",
+      "category": "color",
+      "description": "Dark mode base canvas"
+    },
+    {
+      "name": "navy-850",
+      "cssVar": "--primitive-color-navy-850",
+      "value": "#131c31",
+      "category": "color",
+      "description": "Dark mode raised surface"
+    },
+    {
+      "name": "stone-50",
+      "cssVar": "--primitive-color-stone-50",
+      "value": "#faf7f2",
+      "category": "color",
+      "description": "Warm paper surface"
+    },
+    {
+      "name": "stone-100",
+      "cssVar": "--primitive-color-stone-100",
+      "value": "#f1ebe1",
+      "category": "color",
+      "description": "Warm sunken stone"
+    },
+    {
+      "name": "stone-300",
+      "cssVar": "--primitive-color-stone-300",
+      "value": "#d6cfc5",
+      "category": "color",
+      "description": "Warm subtle border"
+    },
+    {
+      "name": "stone-500",
+      "cssVar": "--primitive-color-stone-500",
+      "value": "#78716c",
+      "category": "color",
+      "description": "Warm strong border"
+    },
+    {
+      "name": "stone-600",
+      "cssVar": "--primitive-color-stone-600",
+      "value": "#57534e",
+      "category": "color",
+      "description": "Warm muted ink"
+    },
+    {
+      "name": "stone-800",
+      "cssVar": "--primitive-color-stone-800",
+      "value": "#292524",
+      "category": "color",
+      "description": "Warm espresso secondary"
+    },
+    {
+      "name": "stone-900",
+      "cssVar": "--primitive-color-stone-900",
+      "value": "#1c1917",
+      "category": "color",
+      "description": "Warm espresso ink"
+    },
+    {
+      "name": "mist-50",
+      "cssVar": "--primitive-color-mist-50",
+      "value": "#f3f7fa",
+      "category": "color",
+      "description": "Technical cool canvas"
+    },
+    {
+      "name": "mist-100",
+      "cssVar": "--primitive-color-mist-100",
+      "value": "#e2ecf5",
+      "category": "color",
+      "description": "Technical sunken mist"
+    },
+    {
+      "name": "ink-950",
+      "cssVar": "--primitive-color-ink-950",
+      "value": "#0a192f",
+      "category": "color",
+      "description": "Deep technical navy ink"
+    },
+    {
+      "name": "blue-300",
+      "cssVar": "--primitive-color-blue-300",
+      "value": "#93c5fd",
+      "category": "color",
+      "description": "Dark mode primary hover"
+    },
+    {
+      "name": "blue-400",
+      "cssVar": "--primitive-color-blue-400",
+      "value": "#60a5fa",
+      "category": "color",
+      "description": "Dark mode primary"
+    },
+    {
+      "name": "blue-700",
+      "cssVar": "--primitive-color-blue-700",
+      "value": "#1d4ed8",
+      "category": "color",
+      "description": "Default primary blue"
+    },
+    {
+      "name": "blue-800",
+      "cssVar": "--primitive-color-blue-800",
+      "value": "#1e40af",
+      "category": "color",
+      "description": "Default primary hover blue"
+    },
+    {
+      "name": "terracotta-700",
+      "cssVar": "--primitive-color-terracotta-700",
+      "value": "#9a3412",
+      "category": "color",
+      "description": "Client X primary terracotta"
+    },
+    {
+      "name": "terracotta-800",
+      "cssVar": "--primitive-color-terracotta-800",
+      "value": "#7c2d12",
+      "category": "color",
+      "description": "Client X primary hover"
+    },
+    {
+      "name": "emerald-700",
+      "cssVar": "--primitive-color-emerald-700",
+      "value": "#047857",
+      "category": "color",
+      "description": "Client Y primary emerald"
+    },
+    {
+      "name": "emerald-800",
+      "cssVar": "--primitive-color-emerald-800",
+      "value": "#065f46",
+      "category": "color",
+      "description": "Client Y primary hover"
+    },
+    {
+      "name": "teal-700",
+      "cssVar": "--primitive-color-teal-700",
+      "value": "#0f766e",
+      "category": "color",
+      "description": "Client Y secondary teal"
+    },
+    {
+      "name": "teal-800",
+      "cssVar": "--primitive-color-teal-800",
+      "value": "#115e59",
+      "category": "color",
+      "description": "Client Y secondary hover"
+    },
+    {
+      "name": "green-100",
+      "cssVar": "--primitive-color-green-100",
+      "value": "#dcfce7",
+      "category": "color",
+      "description": "Success surface light"
+    },
+    {
+      "name": "green-400",
+      "cssVar": "--primitive-color-green-400",
+      "value": "#4ade80",
+      "category": "color",
+      "description": "Success text dark"
+    },
+    {
+      "name": "green-700",
+      "cssVar": "--primitive-color-green-700",
+      "value": "#15803d",
+      "category": "color",
+      "description": "Success text light"
+    },
+    {
+      "name": "green-950",
+      "cssVar": "--primitive-color-green-950",
+      "value": "#052e16",
+      "category": "color",
+      "description": "Success surface dark"
+    },
+    {
+      "name": "amber-100",
+      "cssVar": "--primitive-color-amber-100",
+      "value": "#fef3c7",
+      "category": "color",
+      "description": "Warning surface light"
+    },
+    {
+      "name": "amber-400",
+      "cssVar": "--primitive-color-amber-400",
+      "value": "#fbbf24",
+      "category": "color",
+      "description": "Warning text dark"
+    },
+    {
+      "name": "amber-700",
+      "cssVar": "--primitive-color-amber-700",
+      "value": "#a16207",
+      "category": "color",
+      "description": "Warning text light"
+    },
+    {
+      "name": "amber-950",
+      "cssVar": "--primitive-color-amber-950",
+      "value": "#451a03",
+      "category": "color",
+      "description": "Warning surface dark"
+    },
+    {
+      "name": "red-100",
+      "cssVar": "--primitive-color-red-100",
+      "value": "#fee2e2",
+      "category": "color",
+      "description": "Danger surface light"
+    },
+    {
+      "name": "red-300",
+      "cssVar": "--primitive-color-red-300",
+      "value": "#fca5a5",
+      "category": "color",
+      "description": "Danger text dark"
+    },
+    {
+      "name": "red-700",
+      "cssVar": "--primitive-color-red-700",
+      "value": "#b91c1c",
+      "category": "color",
+      "description": "Danger text light"
+    },
+    {
+      "name": "red-950",
+      "cssVar": "--primitive-color-red-950",
+      "value": "#450a0a",
+      "category": "color",
+      "description": "Danger surface dark"
+    },
+    {
+      "name": "sky-100",
+      "cssVar": "--primitive-color-sky-100",
+      "value": "#e0f2fe",
+      "category": "color",
+      "description": "Info surface light"
+    },
+    {
+      "name": "sky-400",
+      "cssVar": "--primitive-color-sky-400",
+      "value": "#38bdf8",
+      "category": "color",
+      "description": "Info text dark"
+    },
+    {
+      "name": "sky-700",
+      "cssVar": "--primitive-color-sky-700",
+      "value": "#0369a1",
+      "category": "color",
+      "description": "Info text light"
+    },
+    {
+      "name": "sky-950",
+      "cssVar": "--primitive-color-sky-950",
+      "value": "#082f49",
+      "category": "color",
+      "description": "Info surface dark"
+    },
+    {
+      "name": "font-sans",
+      "cssVar": "--primitive-font-sans",
+      "value": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+      "category": "typography",
+      "description": "Zero-latency system sans stack"
+    },
+    {
+      "name": "font-serif",
+      "cssVar": "--primitive-font-serif",
+      "value": "Georgia, Cambria, \"Times New Roman\", Times, serif",
+      "category": "typography",
+      "description": "Editorial serif stack"
+    },
+    {
+      "name": "font-mono",
+      "cssVar": "--primitive-font-mono",
+      "value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+      "category": "typography",
+      "description": "Code monospace stack"
+    },
+    {
+      "name": "text-xs",
+      "cssVar": "--primitive-text-xs",
+      "value": "0.75rem",
+      "category": "typography",
+      "description": "12px scale step"
+    },
+    {
+      "name": "text-sm",
+      "cssVar": "--primitive-text-sm",
+      "value": "0.875rem",
+      "category": "typography",
+      "description": "14px scale step"
+    },
+    {
+      "name": "text-base",
+      "cssVar": "--primitive-text-base",
+      "value": "1rem",
+      "category": "typography",
+      "description": "16px body step"
+    },
+    {
+      "name": "text-lg",
+      "cssVar": "--primitive-text-lg",
+      "value": "1.125rem",
+      "category": "typography",
+      "description": "18px lead step"
+    },
+    {
+      "name": "text-xl",
+      "cssVar": "--primitive-text-xl",
+      "value": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)",
+      "category": "typography",
+      "description": "Fluid subheading"
+    },
+    {
+      "name": "text-2xl",
+      "cssVar": "--primitive-text-2xl",
+      "value": "clamp(1.5rem, 1.3rem + 1vw, 2rem)",
+      "category": "typography",
+      "description": "Fluid section heading"
+    },
+    {
+      "name": "text-3xl",
+      "cssVar": "--primitive-text-3xl",
+      "value": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)",
+      "category": "typography",
+      "description": "Fluid page heading"
+    },
+    {
+      "name": "text-4xl",
+      "cssVar": "--primitive-text-4xl",
+      "value": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)",
+      "category": "typography",
+      "description": "Fluid hero display heading"
+    },
+    {
+      "name": "leading-tight",
+      "cssVar": "--primitive-leading-tight",
+      "value": "1.2",
+      "category": "typography",
+      "description": "Heading line height"
+    },
+    {
+      "name": "leading-normal",
+      "cssVar": "--primitive-leading-normal",
+      "value": "1.55",
+      "category": "typography",
+      "description": "Body line height"
+    },
+    {
+      "name": "leading-relaxed",
+      "cssVar": "--primitive-leading-relaxed",
+      "value": "1.7",
+      "category": "typography",
+      "description": "Prose line height"
+    },
+    {
+      "name": "weight-regular",
+      "cssVar": "--primitive-weight-regular",
+      "value": "400",
+      "category": "typography",
+      "description": "Regular font weight"
+    },
+    {
+      "name": "weight-medium",
+      "cssVar": "--primitive-weight-medium",
+      "value": "500",
+      "category": "typography",
+      "description": "Medium font weight"
+    },
+    {
+      "name": "weight-semibold",
+      "cssVar": "--primitive-weight-semibold",
+      "value": "600",
+      "category": "typography",
+      "description": "Semibold font weight"
+    },
+    {
+      "name": "weight-bold",
+      "cssVar": "--primitive-weight-bold",
+      "value": "700",
+      "category": "typography",
+      "description": "Bold font weight"
+    },
+    {
+      "name": "space-0",
+      "cssVar": "--primitive-space-0",
+      "value": "0",
+      "category": "spacing",
+      "description": "0px"
+    },
+    {
+      "name": "space-1",
+      "cssVar": "--primitive-space-1",
+      "value": "0.25rem",
+      "category": "spacing",
+      "description": "4px"
+    },
+    {
+      "name": "space-2",
+      "cssVar": "--primitive-space-2",
+      "value": "0.5rem",
+      "category": "spacing",
+      "description": "8px"
+    },
+    {
+      "name": "space-3",
+      "cssVar": "--primitive-space-3",
+      "value": "0.75rem",
+      "category": "spacing",
+      "description": "12px"
+    },
+    {
+      "name": "space-4",
+      "cssVar": "--primitive-space-4",
+      "value": "1rem",
+      "category": "spacing",
+      "description": "16px"
+    },
+    {
+      "name": "space-5",
+      "cssVar": "--primitive-space-5",
+      "value": "1.25rem",
+      "category": "spacing",
+      "description": "20px"
+    },
+    {
+      "name": "space-6",
+      "cssVar": "--primitive-space-6",
+      "value": "1.5rem",
+      "category": "spacing",
+      "description": "24px"
+    },
+    {
+      "name": "space-8",
+      "cssVar": "--primitive-space-8",
+      "value": "2rem",
+      "category": "spacing",
+      "description": "32px"
+    },
+    {
+      "name": "space-10",
+      "cssVar": "--primitive-space-10",
+      "value": "2.5rem",
+      "category": "spacing",
+      "description": "40px"
+    },
+    {
+      "name": "space-12",
+      "cssVar": "--primitive-space-12",
+      "value": "3rem",
+      "category": "spacing",
+      "description": "48px"
+    },
+    {
+      "name": "space-16",
+      "cssVar": "--primitive-space-16",
+      "value": "4rem",
+      "category": "spacing",
+      "description": "64px"
+    },
+    {
+      "name": "space-20",
+      "cssVar": "--primitive-space-20",
+      "value": "5rem",
+      "category": "spacing",
+      "description": "80px"
+    },
+    {
+      "name": "space-24",
+      "cssVar": "--primitive-space-24",
+      "value": "6rem",
+      "category": "spacing",
+      "description": "96px"
+    },
+    {
+      "name": "container-max",
+      "cssVar": "--primitive-container-max",
+      "value": "75rem",
+      "category": "spacing",
+      "description": "1200px layout width"
+    },
+    {
+      "name": "radius-none",
+      "cssVar": "--primitive-radius-none",
+      "value": "0px",
+      "category": "radius",
+      "description": "Sharp edges"
+    },
+    {
+      "name": "radius-2xs",
+      "cssVar": "--primitive-radius-2xs",
+      "value": "2px",
+      "category": "radius",
+      "description": "2px architectural radius"
+    },
+    {
+      "name": "radius-xs",
+      "cssVar": "--primitive-radius-xs",
+      "value": "4px",
+      "category": "radius",
+      "description": "4px crisp radius"
+    },
+    {
+      "name": "radius-sm",
+      "cssVar": "--primitive-radius-sm",
+      "value": "6px",
+      "category": "radius",
+      "description": "6px small radius"
+    },
+    {
+      "name": "radius-md",
+      "cssVar": "--primitive-radius-md",
+      "value": "10px",
+      "category": "radius",
+      "description": "10px medium radius"
+    },
+    {
+      "name": "radius-lg",
+      "cssVar": "--primitive-radius-lg",
+      "value": "14px",
+      "category": "radius",
+      "description": "14px large radius"
+    },
+    {
+      "name": "radius-xl",
+      "cssVar": "--primitive-radius-xl",
+      "value": "20px",
+      "category": "radius",
+      "description": "20px extra-large radius"
+    },
+    {
+      "name": "radius-full",
+      "cssVar": "--primitive-radius-full",
+      "value": "9999px",
+      "category": "radius",
+      "description": "Full pill radius"
+    },
+    {
+      "name": "shadow-none",
+      "cssVar": "--primitive-shadow-none",
+      "value": "none",
+      "category": "shadow",
+      "description": "No elevation shadow"
+    },
+    {
+      "name": "shadow-sm",
+      "cssVar": "--primitive-shadow-sm",
+      "value": "0 1px 2px 0 rgb(15 23 42 / 0.06)",
+      "category": "shadow",
+      "description": "Subtle card elevation"
+    },
+    {
+      "name": "shadow-md",
+      "cssVar": "--primitive-shadow-md",
+      "value": "0 6px 18px -4px rgb(15 23 42 / 0.12)",
+      "category": "shadow",
+      "description": "Medium popover / hover elevation"
+    },
+    {
+      "name": "shadow-lg",
+      "cssVar": "--primitive-shadow-lg",
+      "value": "0 16px 36px -8px rgb(15 23 42 / 0.18)",
+      "category": "shadow",
+      "description": "High modal elevation"
+    },
+    {
+      "name": "shadow-dark-sm",
+      "cssVar": "--primitive-shadow-dark-sm",
+      "value": "0 1px 3px 0 rgb(0 0 0 / 0.4)",
+      "category": "shadow",
+      "description": "Dark theme subtle elevation"
+    },
+    {
+      "name": "shadow-dark-md",
+      "cssVar": "--primitive-shadow-dark-md",
+      "value": "0 8px 24px -4px rgb(0 0 0 / 0.55)",
+      "category": "shadow",
+      "description": "Dark theme medium elevation"
+    },
+    {
+      "name": "z-base",
+      "cssVar": "--primitive-z-base",
+      "value": "0",
+      "category": "zIndex",
+      "description": "Document flow"
+    },
+    {
+      "name": "z-dropdown",
+      "cssVar": "--primitive-z-dropdown",
+      "value": "100",
+      "category": "zIndex",
+      "description": "Dropdown menus"
+    },
+    {
+      "name": "z-sticky",
+      "cssVar": "--primitive-z-sticky",
+      "value": "200",
+      "category": "zIndex",
+      "description": "Sticky headers"
+    },
+    {
+      "name": "z-overlay",
+      "cssVar": "--primitive-z-overlay",
+      "value": "300",
+      "category": "zIndex",
+      "description": "Backdrop overlays"
+    },
+    {
+      "name": "z-modal",
+      "cssVar": "--primitive-z-modal",
+      "value": "400",
+      "category": "zIndex",
+      "description": "Modal dialogs"
+    },
+    {
+      "name": "z-toast",
+      "cssVar": "--primitive-z-toast",
+      "value": "500",
+      "category": "zIndex",
+      "description": "Toast alerts"
+    },
+    {
+      "name": "duration-instant",
+      "cssVar": "--primitive-duration-instant",
+      "value": "0ms",
+      "category": "motion",
+      "description": "Reduced motion instant"
+    },
+    {
+      "name": "duration-fast",
+      "cssVar": "--primitive-duration-fast",
+      "value": "150ms",
+      "category": "motion",
+      "description": "Micro-interaction speed"
+    },
+    {
+      "name": "duration-normal",
+      "cssVar": "--primitive-duration-normal",
+      "value": "240ms",
+      "category": "motion",
+      "description": "Standard transition speed"
+    },
+    {
+      "name": "duration-slow",
+      "cssVar": "--primitive-duration-slow",
+      "value": "420ms",
+      "category": "motion",
+      "description": "Layout entrance speed"
+    },
+    {
+      "name": "ease-standard",
+      "cssVar": "--primitive-ease-standard",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "category": "motion",
+      "description": "Standard UI easing"
+    },
+    {
+      "name": "ease-emphasized",
+      "cssVar": "--primitive-ease-emphasized",
+      "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "category": "motion",
+      "description": "Decelerating entrance easing"
+    }
+  ],
+  "semantic": [
+    {
+      "cssVar": "--color-primary",
+      "category": "color",
+      "description": "Primary interactive accent background",
+      "defaultReference": "var(--primitive-color-blue-700)",
+      "defaultResolvedValue": "#1d4ed8"
+    },
+    {
+      "cssVar": "--color-primary-hover",
+      "category": "color",
+      "description": "Primary interactive hover background",
+      "defaultReference": "var(--primitive-color-blue-800)",
+      "defaultResolvedValue": "#1e40af"
+    },
+    {
+      "cssVar": "--color-primary-contrast",
+      "category": "color",
+      "description": "Text/icon color on --color-primary",
+      "defaultReference": "var(--primitive-color-white)",
+      "defaultResolvedValue": "#ffffff"
+    },
+    {
+      "cssVar": "--color-secondary",
+      "category": "color",
+      "description": "Secondary action color",
+      "defaultReference": "var(--primitive-color-slate-900)",
+      "defaultResolvedValue": "#0f172a"
+    },
+    {
+      "cssVar": "--color-secondary-hover",
+      "category": "color",
+      "description": "Secondary action hover color",
+      "defaultReference": "var(--primitive-color-slate-800)",
+      "defaultResolvedValue": "#1e293b"
+    },
+    {
+      "cssVar": "--color-secondary-contrast",
+      "category": "color",
+      "description": "Text/icon color on --color-secondary",
+      "defaultReference": "var(--primitive-color-white)",
+      "defaultResolvedValue": "#ffffff"
+    },
+    {
+      "cssVar": "--color-surface",
+      "category": "color",
+      "description": "Default page background surface",
+      "defaultReference": "var(--primitive-color-white)",
+      "defaultResolvedValue": "#ffffff"
+    },
+    {
+      "cssVar": "--color-surface-raised",
+      "category": "color",
+      "description": "Elevated card and panel background",
+      "defaultReference": "var(--primitive-color-slate-50)",
+      "defaultResolvedValue": "#f8fafc"
+    },
+    {
+      "cssVar": "--color-surface-sunken",
+      "category": "color",
+      "description": "Recessed well, code, and table header surface",
+      "defaultReference": "var(--primitive-color-slate-100)",
+      "defaultResolvedValue": "#f1f5f9"
+    },
+    {
+      "cssVar": "--color-text",
+      "category": "color",
+      "description": "Primary readable foreground ink",
+      "defaultReference": "var(--primitive-color-slate-900)",
+      "defaultResolvedValue": "#0f172a"
+    },
+    {
+      "cssVar": "--color-text-muted",
+      "category": "color",
+      "description": "Secondary metadata and caption ink",
+      "defaultReference": "var(--primitive-color-slate-600)",
+      "defaultResolvedValue": "#475569"
+    },
+    {
+      "cssVar": "--color-text-inverse",
+      "category": "color",
+      "description": "Foreground ink on high-contrast dark surfaces",
+      "defaultReference": "var(--primitive-color-white)",
+      "defaultResolvedValue": "#ffffff"
+    },
+    {
+      "cssVar": "--color-border",
+      "category": "color",
+      "description": "Subtle divider and card border",
+      "defaultReference": "var(--primitive-color-slate-300)",
+      "defaultResolvedValue": "#cbd5e1"
+    },
+    {
+      "cssVar": "--color-border-strong",
+      "category": "color",
+      "description": "High-contrast interactive control border",
+      "defaultReference": "var(--primitive-color-slate-500)",
+      "defaultResolvedValue": "#64748b"
+    },
+    {
+      "cssVar": "--color-focus-ring",
+      "category": "color",
+      "description": "Keyboard focus outline indicator color",
+      "defaultReference": "var(--primitive-color-blue-700)",
+      "defaultResolvedValue": "#1d4ed8"
+    },
+    {
+      "cssVar": "--color-success",
+      "category": "color",
+      "description": "Positive / passing status foreground",
+      "defaultReference": "var(--primitive-color-green-700)",
+      "defaultResolvedValue": "#15803d"
+    },
+    {
+      "cssVar": "--color-success-surface",
+      "category": "color",
+      "description": "Positive / passing status background",
+      "defaultReference": "var(--primitive-color-green-100)",
+      "defaultResolvedValue": "#dcfce7"
+    },
+    {
+      "cssVar": "--color-warning",
+      "category": "color",
+      "description": "Warning / caution foreground",
+      "defaultReference": "var(--primitive-color-amber-700)",
+      "defaultResolvedValue": "#a16207"
+    },
+    {
+      "cssVar": "--color-warning-surface",
+      "category": "color",
+      "description": "Warning / caution background",
+      "defaultReference": "var(--primitive-color-amber-100)",
+      "defaultResolvedValue": "#fef3c7"
+    },
+    {
+      "cssVar": "--color-danger",
+      "category": "color",
+      "description": "Error / destructive foreground",
+      "defaultReference": "var(--primitive-color-red-700)",
+      "defaultResolvedValue": "#b91c1c"
+    },
+    {
+      "cssVar": "--color-danger-surface",
+      "category": "color",
+      "description": "Error / destructive background",
+      "defaultReference": "var(--primitive-color-red-100)",
+      "defaultResolvedValue": "#fee2e2"
+    },
+    {
+      "cssVar": "--color-info",
+      "category": "color",
+      "description": "Informational status foreground",
+      "defaultReference": "var(--primitive-color-sky-700)",
+      "defaultResolvedValue": "#0369a1"
+    },
+    {
+      "cssVar": "--color-info-surface",
+      "category": "color",
+      "description": "Informational status background",
+      "defaultReference": "var(--primitive-color-sky-100)",
+      "defaultResolvedValue": "#e0f2fe"
+    },
+    {
+      "cssVar": "--font-body",
+      "category": "typography",
+      "description": "Body copy and UI control font family",
+      "defaultReference": "var(--primitive-font-sans)",
+      "defaultResolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+    },
+    {
+      "cssVar": "--font-heading",
+      "category": "typography",
+      "description": "Display and section heading font family",
+      "defaultReference": "var(--primitive-font-sans)",
+      "defaultResolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+    },
+    {
+      "cssVar": "--font-mono",
+      "category": "typography",
+      "description": "Code and token value monospace family",
+      "defaultReference": "var(--primitive-font-mono)",
+      "defaultResolvedValue": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    },
+    {
+      "cssVar": "--text-xs",
+      "category": "typography",
+      "description": "Micro label font size",
+      "defaultReference": "var(--primitive-text-xs)",
+      "defaultResolvedValue": "0.75rem"
+    },
+    {
+      "cssVar": "--text-sm",
+      "category": "typography",
+      "description": "Small UI and caption font size",
+      "defaultReference": "var(--primitive-text-sm)",
+      "defaultResolvedValue": "0.875rem"
+    },
+    {
+      "cssVar": "--text-base",
+      "category": "typography",
+      "description": "Default body font size",
+      "defaultReference": "var(--primitive-text-base)",
+      "defaultResolvedValue": "1rem"
+    },
+    {
+      "cssVar": "--text-lg",
+      "category": "typography",
+      "description": "Lead paragraph font size",
+      "defaultReference": "var(--primitive-text-lg)",
+      "defaultResolvedValue": "1.125rem"
+    },
+    {
+      "cssVar": "--text-xl",
+      "category": "typography",
+      "description": "Card / sub-section heading size",
+      "defaultReference": "var(--primitive-text-xl)",
+      "defaultResolvedValue": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)"
+    },
+    {
+      "cssVar": "--text-2xl",
+      "category": "typography",
+      "description": "Section heading size",
+      "defaultReference": "var(--primitive-text-2xl)",
+      "defaultResolvedValue": "clamp(1.5rem, 1.3rem + 1vw, 2rem)"
+    },
+    {
+      "cssVar": "--text-3xl",
+      "category": "typography",
+      "description": "Page heading size",
+      "defaultReference": "var(--primitive-text-3xl)",
+      "defaultResolvedValue": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)"
+    },
+    {
+      "cssVar": "--text-4xl",
+      "category": "typography",
+      "description": "Hero display heading size",
+      "defaultReference": "var(--primitive-text-4xl)",
+      "defaultResolvedValue": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)"
+    },
+    {
+      "cssVar": "--leading-tight",
+      "category": "typography",
+      "description": "Tight heading line height",
+      "defaultReference": "var(--primitive-leading-tight)",
+      "defaultResolvedValue": "1.2"
+    },
+    {
+      "cssVar": "--leading-normal",
+      "category": "typography",
+      "description": "Standard UI line height",
+      "defaultReference": "var(--primitive-leading-normal)",
+      "defaultResolvedValue": "1.55"
+    },
+    {
+      "cssVar": "--leading-relaxed",
+      "category": "typography",
+      "description": "Long-form prose line height",
+      "defaultReference": "var(--primitive-leading-relaxed)",
+      "defaultResolvedValue": "1.7"
+    },
+    {
+      "cssVar": "--weight-regular",
+      "category": "typography",
+      "description": "Regular body weight",
+      "defaultReference": "var(--primitive-weight-regular)",
+      "defaultResolvedValue": "400"
+    },
+    {
+      "cssVar": "--weight-medium",
+      "category": "typography",
+      "description": "Medium UI weight",
+      "defaultReference": "var(--primitive-weight-medium)",
+      "defaultResolvedValue": "500"
+    },
+    {
+      "cssVar": "--weight-semibold",
+      "category": "typography",
+      "description": "Semibold emphasis weight",
+      "defaultReference": "var(--primitive-weight-semibold)",
+      "defaultResolvedValue": "600"
+    },
+    {
+      "cssVar": "--weight-bold",
+      "category": "typography",
+      "description": "Bold heading weight",
+      "defaultReference": "var(--primitive-weight-bold)",
+      "defaultResolvedValue": "700"
+    },
+    {
+      "cssVar": "--space-0",
+      "category": "spacing",
+      "description": "Zero spacing",
+      "defaultReference": "var(--primitive-space-0)",
+      "defaultResolvedValue": "0"
+    },
+    {
+      "cssVar": "--space-1",
+      "category": "spacing",
+      "description": "4px micro gap",
+      "defaultReference": "var(--primitive-space-1)",
+      "defaultResolvedValue": "0.25rem"
+    },
+    {
+      "cssVar": "--space-2",
+      "category": "spacing",
+      "description": "8px tight gap",
+      "defaultReference": "var(--primitive-space-2)",
+      "defaultResolvedValue": "0.5rem"
+    },
+    {
+      "cssVar": "--space-3",
+      "category": "spacing",
+      "description": "12px compact padding",
+      "defaultReference": "var(--primitive-space-3)",
+      "defaultResolvedValue": "0.75rem"
+    },
+    {
+      "cssVar": "--space-4",
+      "category": "spacing",
+      "description": "16px standard padding",
+      "defaultReference": "var(--primitive-space-4)",
+      "defaultResolvedValue": "1rem"
+    },
+    {
+      "cssVar": "--space-5",
+      "category": "spacing",
+      "description": "20px comfortable spacing",
+      "defaultReference": "var(--primitive-space-5)",
+      "defaultResolvedValue": "1.25rem"
+    },
+    {
+      "cssVar": "--space-6",
+      "category": "spacing",
+      "description": "24px card spacing",
+      "defaultReference": "var(--primitive-space-6)",
+      "defaultResolvedValue": "1.5rem"
+    },
+    {
+      "cssVar": "--space-8",
+      "category": "spacing",
+      "description": "32px section grid gap",
+      "defaultReference": "var(--primitive-space-8)",
+      "defaultResolvedValue": "2rem"
+    },
+    {
+      "cssVar": "--space-10",
+      "category": "spacing",
+      "description": "40px block spacing",
+      "defaultReference": "var(--primitive-space-10)",
+      "defaultResolvedValue": "2.5rem"
+    },
+    {
+      "cssVar": "--space-12",
+      "category": "spacing",
+      "description": "48px compact section vertical padding",
+      "defaultReference": "var(--primitive-space-12)",
+      "defaultResolvedValue": "3rem"
+    },
+    {
+      "cssVar": "--space-16",
+      "category": "spacing",
+      "description": "64px standard section vertical padding",
+      "defaultReference": "var(--primitive-space-16)",
+      "defaultResolvedValue": "4rem"
+    },
+    {
+      "cssVar": "--space-20",
+      "category": "spacing",
+      "description": "80px hero vertical padding",
+      "defaultReference": "var(--primitive-space-20)",
+      "defaultResolvedValue": "5rem"
+    },
+    {
+      "cssVar": "--space-24",
+      "category": "spacing",
+      "description": "96px spacious band padding",
+      "defaultReference": "var(--primitive-space-24)",
+      "defaultResolvedValue": "6rem"
+    },
+    {
+      "cssVar": "--container-max",
+      "category": "spacing",
+      "description": "Maximum page content width",
+      "defaultReference": "var(--primitive-container-max)",
+      "defaultResolvedValue": "75rem"
+    },
+    {
+      "cssVar": "--container-gutter",
+      "category": "spacing",
+      "description": "Responsive horizontal page gutter",
+      "defaultReference": "var(--primitive-space-4)",
+      "defaultResolvedValue": "1rem"
+    },
+    {
+      "cssVar": "--radius-none",
+      "category": "radius",
+      "description": "Square corners",
+      "defaultReference": "var(--primitive-radius-none)",
+      "defaultResolvedValue": "0px"
+    },
+    {
+      "cssVar": "--radius-sm",
+      "category": "radius",
+      "description": "Small badges and inputs",
+      "defaultReference": "var(--primitive-radius-sm)",
+      "defaultResolvedValue": "6px"
+    },
+    {
+      "cssVar": "--radius-md",
+      "category": "radius",
+      "description": "Buttons and cards",
+      "defaultReference": "var(--primitive-radius-md)",
+      "defaultResolvedValue": "10px"
+    },
+    {
+      "cssVar": "--radius-lg",
+      "category": "radius",
+      "description": "Feature panels and banners",
+      "defaultReference": "var(--primitive-radius-lg)",
+      "defaultResolvedValue": "14px"
+    },
+    {
+      "cssVar": "--radius-xl",
+      "category": "radius",
+      "description": "Hero containers",
+      "defaultReference": "var(--primitive-radius-xl)",
+      "defaultResolvedValue": "20px"
+    },
+    {
+      "cssVar": "--radius-full",
+      "category": "radius",
+      "description": "Pills and circular buttons",
+      "defaultReference": "var(--primitive-radius-full)",
+      "defaultResolvedValue": "9999px"
+    },
+    {
+      "cssVar": "--shadow-none",
+      "category": "shadow",
+      "description": "Flat surface",
+      "defaultReference": "var(--primitive-shadow-none)",
+      "defaultResolvedValue": "none"
+    },
+    {
+      "cssVar": "--shadow-sm",
+      "category": "shadow",
+      "description": "Subtle card depth",
+      "defaultReference": "var(--primitive-shadow-sm)",
+      "defaultResolvedValue": "0 1px 2px 0 rgb(15 23 42 / 0.06)"
+    },
+    {
+      "cssVar": "--shadow-md",
+      "category": "shadow",
+      "description": "Interactive card hover depth",
+      "defaultReference": "var(--primitive-shadow-md)",
+      "defaultResolvedValue": "0 6px 18px -4px rgb(15 23 42 / 0.12)"
+    },
+    {
+      "cssVar": "--shadow-lg",
+      "category": "shadow",
+      "description": "Overlay and modal depth",
+      "defaultReference": "var(--primitive-shadow-lg)",
+      "defaultResolvedValue": "0 16px 36px -8px rgb(15 23 42 / 0.18)"
+    },
+    {
+      "cssVar": "--z-base",
+      "category": "zIndex",
+      "description": "Base stacking order",
+      "defaultReference": "var(--primitive-z-base)",
+      "defaultResolvedValue": "0"
+    },
+    {
+      "cssVar": "--z-dropdown",
+      "category": "zIndex",
+      "description": "Dropdown menus and popovers",
+      "defaultReference": "var(--primitive-z-dropdown)",
+      "defaultResolvedValue": "100"
+    },
+    {
+      "cssVar": "--z-sticky",
+      "category": "zIndex",
+      "description": "Sticky navigation bars",
+      "defaultReference": "var(--primitive-z-sticky)",
+      "defaultResolvedValue": "200"
+    },
+    {
+      "cssVar": "--z-overlay",
+      "category": "zIndex",
+      "description": "Modal backdrop",
+      "defaultReference": "var(--primitive-z-overlay)",
+      "defaultResolvedValue": "300"
+    },
+    {
+      "cssVar": "--z-modal",
+      "category": "zIndex",
+      "description": "Modal dialog content",
+      "defaultReference": "var(--primitive-z-modal)",
+      "defaultResolvedValue": "400"
+    },
+    {
+      "cssVar": "--z-toast",
+      "category": "zIndex",
+      "description": "Toast notifications",
+      "defaultReference": "var(--primitive-z-toast)",
+      "defaultResolvedValue": "500"
+    },
+    {
+      "cssVar": "--duration-instant",
+      "category": "motion",
+      "description": "Instant / reduced-motion duration",
+      "defaultReference": "var(--primitive-duration-instant)",
+      "defaultResolvedValue": "0ms"
+    },
+    {
+      "cssVar": "--duration-fast",
+      "category": "motion",
+      "description": "Hover and focus transitions",
+      "defaultReference": "var(--primitive-duration-fast)",
+      "defaultResolvedValue": "150ms"
+    },
+    {
+      "cssVar": "--duration-normal",
+      "category": "motion",
+      "description": "Disclosure and card transitions",
+      "defaultReference": "var(--primitive-duration-normal)",
+      "defaultResolvedValue": "240ms"
+    },
+    {
+      "cssVar": "--duration-slow",
+      "category": "motion",
+      "description": "Section entrance transitions",
+      "defaultReference": "var(--primitive-duration-slow)",
+      "defaultResolvedValue": "420ms"
+    },
+    {
+      "cssVar": "--ease-standard",
+      "category": "motion",
+      "description": "Default interactive easing",
+      "defaultReference": "var(--primitive-ease-standard)",
+      "defaultResolvedValue": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "cssVar": "--ease-emphasized",
+      "category": "motion",
+      "description": "Expressive entrance easing",
+      "defaultReference": "var(--primitive-ease-emphasized)",
+      "defaultResolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+    }
+  ],
+  "themes": [
+    {
+      "id": "default",
+      "label": "Default Light",
+      "description": "Clean agency baseline theme with crisp cobalt accents and neutral surfaces.",
+      "colorScheme": "light",
+      "tokens": {
+        "--color-primary": {
+          "reference": "var(--primitive-color-blue-700)",
+          "resolvedValue": "#1d4ed8"
+        },
+        "--color-primary-hover": {
+          "reference": "var(--primitive-color-blue-800)",
+          "resolvedValue": "#1e40af"
+        },
+        "--color-primary-contrast": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-secondary": {
+          "reference": "var(--primitive-color-slate-900)",
+          "resolvedValue": "#0f172a"
+        },
+        "--color-secondary-hover": {
+          "reference": "var(--primitive-color-slate-800)",
+          "resolvedValue": "#1e293b"
+        },
+        "--color-secondary-contrast": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-surface": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-surface-raised": {
+          "reference": "var(--primitive-color-slate-50)",
+          "resolvedValue": "#f8fafc"
+        },
+        "--color-surface-sunken": {
+          "reference": "var(--primitive-color-slate-100)",
+          "resolvedValue": "#f1f5f9"
+        },
+        "--color-text": {
+          "reference": "var(--primitive-color-slate-900)",
+          "resolvedValue": "#0f172a"
+        },
+        "--color-text-muted": {
+          "reference": "var(--primitive-color-slate-600)",
+          "resolvedValue": "#475569"
+        },
+        "--color-text-inverse": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-border": {
+          "reference": "var(--primitive-color-slate-300)",
+          "resolvedValue": "#cbd5e1"
+        },
+        "--color-border-strong": {
+          "reference": "var(--primitive-color-slate-500)",
+          "resolvedValue": "#64748b"
+        },
+        "--color-focus-ring": {
+          "reference": "var(--primitive-color-blue-700)",
+          "resolvedValue": "#1d4ed8"
+        },
+        "--color-success": {
+          "reference": "var(--primitive-color-green-700)",
+          "resolvedValue": "#15803d"
+        },
+        "--color-success-surface": {
+          "reference": "var(--primitive-color-green-100)",
+          "resolvedValue": "#dcfce7"
+        },
+        "--color-warning": {
+          "reference": "var(--primitive-color-amber-700)",
+          "resolvedValue": "#a16207"
+        },
+        "--color-warning-surface": {
+          "reference": "var(--primitive-color-amber-100)",
+          "resolvedValue": "#fef3c7"
+        },
+        "--color-danger": {
+          "reference": "var(--primitive-color-red-700)",
+          "resolvedValue": "#b91c1c"
+        },
+        "--color-danger-surface": {
+          "reference": "var(--primitive-color-red-100)",
+          "resolvedValue": "#fee2e2"
+        },
+        "--color-info": {
+          "reference": "var(--primitive-color-sky-700)",
+          "resolvedValue": "#0369a1"
+        },
+        "--color-info-surface": {
+          "reference": "var(--primitive-color-sky-100)",
+          "resolvedValue": "#e0f2fe"
+        },
+        "--font-body": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-heading": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-mono": {
+          "reference": "var(--primitive-font-mono)",
+          "resolvedValue": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        },
+        "--text-xs": {
+          "reference": "var(--primitive-text-xs)",
+          "resolvedValue": "0.75rem"
+        },
+        "--text-sm": {
+          "reference": "var(--primitive-text-sm)",
+          "resolvedValue": "0.875rem"
+        },
+        "--text-base": {
+          "reference": "var(--primitive-text-base)",
+          "resolvedValue": "1rem"
+        },
+        "--text-lg": {
+          "reference": "var(--primitive-text-lg)",
+          "resolvedValue": "1.125rem"
+        },
+        "--text-xl": {
+          "reference": "var(--primitive-text-xl)",
+          "resolvedValue": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)"
+        },
+        "--text-2xl": {
+          "reference": "var(--primitive-text-2xl)",
+          "resolvedValue": "clamp(1.5rem, 1.3rem + 1vw, 2rem)"
+        },
+        "--text-3xl": {
+          "reference": "var(--primitive-text-3xl)",
+          "resolvedValue": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)"
+        },
+        "--text-4xl": {
+          "reference": "var(--primitive-text-4xl)",
+          "resolvedValue": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)"
+        },
+        "--leading-tight": {
+          "reference": "var(--primitive-leading-tight)",
+          "resolvedValue": "1.2"
+        },
+        "--leading-normal": {
+          "reference": "var(--primitive-leading-normal)",
+          "resolvedValue": "1.55"
+        },
+        "--leading-relaxed": {
+          "reference": "var(--primitive-leading-relaxed)",
+          "resolvedValue": "1.7"
+        },
+        "--weight-regular": {
+          "reference": "var(--primitive-weight-regular)",
+          "resolvedValue": "400"
+        },
+        "--weight-medium": {
+          "reference": "var(--primitive-weight-medium)",
+          "resolvedValue": "500"
+        },
+        "--weight-semibold": {
+          "reference": "var(--primitive-weight-semibold)",
+          "resolvedValue": "600"
+        },
+        "--weight-bold": {
+          "reference": "var(--primitive-weight-bold)",
+          "resolvedValue": "700"
+        },
+        "--space-0": {
+          "reference": "var(--primitive-space-0)",
+          "resolvedValue": "0"
+        },
+        "--space-1": {
+          "reference": "var(--primitive-space-1)",
+          "resolvedValue": "0.25rem"
+        },
+        "--space-2": {
+          "reference": "var(--primitive-space-2)",
+          "resolvedValue": "0.5rem"
+        },
+        "--space-3": {
+          "reference": "var(--primitive-space-3)",
+          "resolvedValue": "0.75rem"
+        },
+        "--space-4": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--space-5": {
+          "reference": "var(--primitive-space-5)",
+          "resolvedValue": "1.25rem"
+        },
+        "--space-6": {
+          "reference": "var(--primitive-space-6)",
+          "resolvedValue": "1.5rem"
+        },
+        "--space-8": {
+          "reference": "var(--primitive-space-8)",
+          "resolvedValue": "2rem"
+        },
+        "--space-10": {
+          "reference": "var(--primitive-space-10)",
+          "resolvedValue": "2.5rem"
+        },
+        "--space-12": {
+          "reference": "var(--primitive-space-12)",
+          "resolvedValue": "3rem"
+        },
+        "--space-16": {
+          "reference": "var(--primitive-space-16)",
+          "resolvedValue": "4rem"
+        },
+        "--space-20": {
+          "reference": "var(--primitive-space-20)",
+          "resolvedValue": "5rem"
+        },
+        "--space-24": {
+          "reference": "var(--primitive-space-24)",
+          "resolvedValue": "6rem"
+        },
+        "--container-max": {
+          "reference": "var(--primitive-container-max)",
+          "resolvedValue": "75rem"
+        },
+        "--container-gutter": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--radius-none": {
+          "reference": "var(--primitive-radius-none)",
+          "resolvedValue": "0px"
+        },
+        "--radius-sm": {
+          "reference": "var(--primitive-radius-sm)",
+          "resolvedValue": "6px"
+        },
+        "--radius-md": {
+          "reference": "var(--primitive-radius-md)",
+          "resolvedValue": "10px"
+        },
+        "--radius-lg": {
+          "reference": "var(--primitive-radius-lg)",
+          "resolvedValue": "14px"
+        },
+        "--radius-xl": {
+          "reference": "var(--primitive-radius-xl)",
+          "resolvedValue": "20px"
+        },
+        "--radius-full": {
+          "reference": "var(--primitive-radius-full)",
+          "resolvedValue": "9999px"
+        },
+        "--shadow-none": {
+          "reference": "var(--primitive-shadow-none)",
+          "resolvedValue": "none"
+        },
+        "--shadow-sm": {
+          "reference": "var(--primitive-shadow-sm)",
+          "resolvedValue": "0 1px 2px 0 rgb(15 23 42 / 0.06)"
+        },
+        "--shadow-md": {
+          "reference": "var(--primitive-shadow-md)",
+          "resolvedValue": "0 6px 18px -4px rgb(15 23 42 / 0.12)"
+        },
+        "--shadow-lg": {
+          "reference": "var(--primitive-shadow-lg)",
+          "resolvedValue": "0 16px 36px -8px rgb(15 23 42 / 0.18)"
+        },
+        "--z-base": {
+          "reference": "var(--primitive-z-base)",
+          "resolvedValue": "0"
+        },
+        "--z-dropdown": {
+          "reference": "var(--primitive-z-dropdown)",
+          "resolvedValue": "100"
+        },
+        "--z-sticky": {
+          "reference": "var(--primitive-z-sticky)",
+          "resolvedValue": "200"
+        },
+        "--z-overlay": {
+          "reference": "var(--primitive-z-overlay)",
+          "resolvedValue": "300"
+        },
+        "--z-modal": {
+          "reference": "var(--primitive-z-modal)",
+          "resolvedValue": "400"
+        },
+        "--z-toast": {
+          "reference": "var(--primitive-z-toast)",
+          "resolvedValue": "500"
+        },
+        "--duration-instant": {
+          "reference": "var(--primitive-duration-instant)",
+          "resolvedValue": "0ms"
+        },
+        "--duration-fast": {
+          "reference": "var(--primitive-duration-fast)",
+          "resolvedValue": "150ms"
+        },
+        "--duration-normal": {
+          "reference": "var(--primitive-duration-normal)",
+          "resolvedValue": "240ms"
+        },
+        "--duration-slow": {
+          "reference": "var(--primitive-duration-slow)",
+          "resolvedValue": "420ms"
+        },
+        "--ease-standard": {
+          "reference": "var(--primitive-ease-standard)",
+          "resolvedValue": "cubic-bezier(0.2, 0, 0, 1)"
+        },
+        "--ease-emphasized": {
+          "reference": "var(--primitive-ease-emphasized)",
+          "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+        }
+      }
+    },
+    {
+      "id": "dark",
+      "label": "Dark Slate",
+      "description": "High-contrast dark theme tuned for WCAG AA readability.",
+      "colorScheme": "dark",
+      "tokens": {
+        "--color-primary": {
+          "reference": "var(--primitive-color-blue-400)",
+          "resolvedValue": "#60a5fa"
+        },
+        "--color-primary-hover": {
+          "reference": "var(--primitive-color-blue-300)",
+          "resolvedValue": "#93c5fd"
+        },
+        "--color-primary-contrast": {
+          "reference": "var(--primitive-color-navy-900)",
+          "resolvedValue": "#0b1120"
+        },
+        "--color-secondary": {
+          "reference": "var(--primitive-color-slate-100)",
+          "resolvedValue": "#f1f5f9"
+        },
+        "--color-secondary-hover": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-secondary-contrast": {
+          "reference": "var(--primitive-color-navy-900)",
+          "resolvedValue": "#0b1120"
+        },
+        "--color-surface": {
+          "reference": "var(--primitive-color-navy-900)",
+          "resolvedValue": "#0b1120"
+        },
+        "--color-surface-raised": {
+          "reference": "var(--primitive-color-navy-850)",
+          "resolvedValue": "#131c31"
+        },
+        "--color-surface-sunken": {
+          "reference": "var(--primitive-color-navy-950)",
+          "resolvedValue": "#060a14"
+        },
+        "--color-text": {
+          "reference": "var(--primitive-color-slate-100)",
+          "resolvedValue": "#f1f5f9"
+        },
+        "--color-text-muted": {
+          "reference": "var(--primitive-color-slate-400)",
+          "resolvedValue": "#94a3b8"
+        },
+        "--color-text-inverse": {
+          "reference": "var(--primitive-color-navy-900)",
+          "resolvedValue": "#0b1120"
+        },
+        "--color-border": {
+          "reference": "var(--primitive-color-slate-700)",
+          "resolvedValue": "#334155"
+        },
+        "--color-border-strong": {
+          "reference": "var(--primitive-color-slate-500)",
+          "resolvedValue": "#64748b"
+        },
+        "--color-focus-ring": {
+          "reference": "var(--primitive-color-blue-300)",
+          "resolvedValue": "#93c5fd"
+        },
+        "--color-success": {
+          "reference": "var(--primitive-color-green-400)",
+          "resolvedValue": "#4ade80"
+        },
+        "--color-success-surface": {
+          "reference": "var(--primitive-color-green-950)",
+          "resolvedValue": "#052e16"
+        },
+        "--color-warning": {
+          "reference": "var(--primitive-color-amber-400)",
+          "resolvedValue": "#fbbf24"
+        },
+        "--color-warning-surface": {
+          "reference": "var(--primitive-color-amber-950)",
+          "resolvedValue": "#451a03"
+        },
+        "--color-danger": {
+          "reference": "var(--primitive-color-red-300)",
+          "resolvedValue": "#fca5a5"
+        },
+        "--color-danger-surface": {
+          "reference": "var(--primitive-color-red-950)",
+          "resolvedValue": "#450a0a"
+        },
+        "--color-info": {
+          "reference": "var(--primitive-color-sky-400)",
+          "resolvedValue": "#38bdf8"
+        },
+        "--color-info-surface": {
+          "reference": "var(--primitive-color-sky-950)",
+          "resolvedValue": "#082f49"
+        },
+        "--font-body": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-heading": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-mono": {
+          "reference": "var(--primitive-font-mono)",
+          "resolvedValue": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        },
+        "--text-xs": {
+          "reference": "var(--primitive-text-xs)",
+          "resolvedValue": "0.75rem"
+        },
+        "--text-sm": {
+          "reference": "var(--primitive-text-sm)",
+          "resolvedValue": "0.875rem"
+        },
+        "--text-base": {
+          "reference": "var(--primitive-text-base)",
+          "resolvedValue": "1rem"
+        },
+        "--text-lg": {
+          "reference": "var(--primitive-text-lg)",
+          "resolvedValue": "1.125rem"
+        },
+        "--text-xl": {
+          "reference": "var(--primitive-text-xl)",
+          "resolvedValue": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)"
+        },
+        "--text-2xl": {
+          "reference": "var(--primitive-text-2xl)",
+          "resolvedValue": "clamp(1.5rem, 1.3rem + 1vw, 2rem)"
+        },
+        "--text-3xl": {
+          "reference": "var(--primitive-text-3xl)",
+          "resolvedValue": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)"
+        },
+        "--text-4xl": {
+          "reference": "var(--primitive-text-4xl)",
+          "resolvedValue": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)"
+        },
+        "--leading-tight": {
+          "reference": "var(--primitive-leading-tight)",
+          "resolvedValue": "1.2"
+        },
+        "--leading-normal": {
+          "reference": "var(--primitive-leading-normal)",
+          "resolvedValue": "1.55"
+        },
+        "--leading-relaxed": {
+          "reference": "var(--primitive-leading-relaxed)",
+          "resolvedValue": "1.7"
+        },
+        "--weight-regular": {
+          "reference": "var(--primitive-weight-regular)",
+          "resolvedValue": "400"
+        },
+        "--weight-medium": {
+          "reference": "var(--primitive-weight-medium)",
+          "resolvedValue": "500"
+        },
+        "--weight-semibold": {
+          "reference": "var(--primitive-weight-semibold)",
+          "resolvedValue": "600"
+        },
+        "--weight-bold": {
+          "reference": "var(--primitive-weight-bold)",
+          "resolvedValue": "700"
+        },
+        "--space-0": {
+          "reference": "var(--primitive-space-0)",
+          "resolvedValue": "0"
+        },
+        "--space-1": {
+          "reference": "var(--primitive-space-1)",
+          "resolvedValue": "0.25rem"
+        },
+        "--space-2": {
+          "reference": "var(--primitive-space-2)",
+          "resolvedValue": "0.5rem"
+        },
+        "--space-3": {
+          "reference": "var(--primitive-space-3)",
+          "resolvedValue": "0.75rem"
+        },
+        "--space-4": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--space-5": {
+          "reference": "var(--primitive-space-5)",
+          "resolvedValue": "1.25rem"
+        },
+        "--space-6": {
+          "reference": "var(--primitive-space-6)",
+          "resolvedValue": "1.5rem"
+        },
+        "--space-8": {
+          "reference": "var(--primitive-space-8)",
+          "resolvedValue": "2rem"
+        },
+        "--space-10": {
+          "reference": "var(--primitive-space-10)",
+          "resolvedValue": "2.5rem"
+        },
+        "--space-12": {
+          "reference": "var(--primitive-space-12)",
+          "resolvedValue": "3rem"
+        },
+        "--space-16": {
+          "reference": "var(--primitive-space-16)",
+          "resolvedValue": "4rem"
+        },
+        "--space-20": {
+          "reference": "var(--primitive-space-20)",
+          "resolvedValue": "5rem"
+        },
+        "--space-24": {
+          "reference": "var(--primitive-space-24)",
+          "resolvedValue": "6rem"
+        },
+        "--container-max": {
+          "reference": "var(--primitive-container-max)",
+          "resolvedValue": "75rem"
+        },
+        "--container-gutter": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--radius-none": {
+          "reference": "var(--primitive-radius-none)",
+          "resolvedValue": "0px"
+        },
+        "--radius-sm": {
+          "reference": "var(--primitive-radius-sm)",
+          "resolvedValue": "6px"
+        },
+        "--radius-md": {
+          "reference": "var(--primitive-radius-md)",
+          "resolvedValue": "10px"
+        },
+        "--radius-lg": {
+          "reference": "var(--primitive-radius-lg)",
+          "resolvedValue": "14px"
+        },
+        "--radius-xl": {
+          "reference": "var(--primitive-radius-xl)",
+          "resolvedValue": "20px"
+        },
+        "--radius-full": {
+          "reference": "var(--primitive-radius-full)",
+          "resolvedValue": "9999px"
+        },
+        "--shadow-none": {
+          "reference": "var(--primitive-shadow-none)",
+          "resolvedValue": "none"
+        },
+        "--shadow-sm": {
+          "reference": "var(--primitive-shadow-dark-sm)",
+          "resolvedValue": "0 1px 3px 0 rgb(0 0 0 / 0.4)"
+        },
+        "--shadow-md": {
+          "reference": "var(--primitive-shadow-dark-md)",
+          "resolvedValue": "0 8px 24px -4px rgb(0 0 0 / 0.55)"
+        },
+        "--shadow-lg": {
+          "reference": "var(--primitive-shadow-lg)",
+          "resolvedValue": "0 16px 36px -8px rgb(15 23 42 / 0.18)"
+        },
+        "--z-base": {
+          "reference": "var(--primitive-z-base)",
+          "resolvedValue": "0"
+        },
+        "--z-dropdown": {
+          "reference": "var(--primitive-z-dropdown)",
+          "resolvedValue": "100"
+        },
+        "--z-sticky": {
+          "reference": "var(--primitive-z-sticky)",
+          "resolvedValue": "200"
+        },
+        "--z-overlay": {
+          "reference": "var(--primitive-z-overlay)",
+          "resolvedValue": "300"
+        },
+        "--z-modal": {
+          "reference": "var(--primitive-z-modal)",
+          "resolvedValue": "400"
+        },
+        "--z-toast": {
+          "reference": "var(--primitive-z-toast)",
+          "resolvedValue": "500"
+        },
+        "--duration-instant": {
+          "reference": "var(--primitive-duration-instant)",
+          "resolvedValue": "0ms"
+        },
+        "--duration-fast": {
+          "reference": "var(--primitive-duration-fast)",
+          "resolvedValue": "150ms"
+        },
+        "--duration-normal": {
+          "reference": "var(--primitive-duration-normal)",
+          "resolvedValue": "240ms"
+        },
+        "--duration-slow": {
+          "reference": "var(--primitive-duration-slow)",
+          "resolvedValue": "420ms"
+        },
+        "--ease-standard": {
+          "reference": "var(--primitive-ease-standard)",
+          "resolvedValue": "cubic-bezier(0.2, 0, 0, 1)"
+        },
+        "--ease-emphasized": {
+          "reference": "var(--primitive-ease-emphasized)",
+          "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+        }
+      }
+    },
+    {
+      "id": "client-x",
+      "label": "Client X — Editorial Studio (Sample)",
+      "description": "Sample client theme featuring warm paper surfaces, serif headings, sharp radii, and terracotta accents.",
+      "colorScheme": "light",
+      "tokens": {
+        "--color-primary": {
+          "reference": "var(--primitive-color-terracotta-700)",
+          "resolvedValue": "#9a3412"
+        },
+        "--color-primary-hover": {
+          "reference": "var(--primitive-color-terracotta-800)",
+          "resolvedValue": "#7c2d12"
+        },
+        "--color-primary-contrast": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-secondary": {
+          "reference": "var(--primitive-color-stone-800)",
+          "resolvedValue": "#292524"
+        },
+        "--color-secondary-hover": {
+          "reference": "var(--primitive-color-stone-900)",
+          "resolvedValue": "#1c1917"
+        },
+        "--color-secondary-contrast": {
+          "reference": "var(--primitive-color-stone-50)",
+          "resolvedValue": "#faf7f2"
+        },
+        "--color-surface": {
+          "reference": "var(--primitive-color-stone-50)",
+          "resolvedValue": "#faf7f2"
+        },
+        "--color-surface-raised": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-surface-sunken": {
+          "reference": "var(--primitive-color-stone-100)",
+          "resolvedValue": "#f1ebe1"
+        },
+        "--color-text": {
+          "reference": "var(--primitive-color-stone-900)",
+          "resolvedValue": "#1c1917"
+        },
+        "--color-text-muted": {
+          "reference": "var(--primitive-color-stone-600)",
+          "resolvedValue": "#57534e"
+        },
+        "--color-text-inverse": {
+          "reference": "var(--primitive-color-stone-50)",
+          "resolvedValue": "#faf7f2"
+        },
+        "--color-border": {
+          "reference": "var(--primitive-color-stone-300)",
+          "resolvedValue": "#d6cfc5"
+        },
+        "--color-border-strong": {
+          "reference": "var(--primitive-color-stone-500)",
+          "resolvedValue": "#78716c"
+        },
+        "--color-focus-ring": {
+          "reference": "var(--primitive-color-terracotta-700)",
+          "resolvedValue": "#9a3412"
+        },
+        "--color-success": {
+          "reference": "var(--primitive-color-green-700)",
+          "resolvedValue": "#15803d"
+        },
+        "--color-success-surface": {
+          "reference": "var(--primitive-color-green-100)",
+          "resolvedValue": "#dcfce7"
+        },
+        "--color-warning": {
+          "reference": "var(--primitive-color-amber-700)",
+          "resolvedValue": "#a16207"
+        },
+        "--color-warning-surface": {
+          "reference": "var(--primitive-color-amber-100)",
+          "resolvedValue": "#fef3c7"
+        },
+        "--color-danger": {
+          "reference": "var(--primitive-color-red-700)",
+          "resolvedValue": "#b91c1c"
+        },
+        "--color-danger-surface": {
+          "reference": "var(--primitive-color-red-100)",
+          "resolvedValue": "#fee2e2"
+        },
+        "--color-info": {
+          "reference": "var(--primitive-color-sky-700)",
+          "resolvedValue": "#0369a1"
+        },
+        "--color-info-surface": {
+          "reference": "var(--primitive-color-sky-100)",
+          "resolvedValue": "#e0f2fe"
+        },
+        "--font-body": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-heading": {
+          "reference": "var(--primitive-font-serif)",
+          "resolvedValue": "Georgia, Cambria, \"Times New Roman\", Times, serif"
+        },
+        "--font-mono": {
+          "reference": "var(--primitive-font-mono)",
+          "resolvedValue": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        },
+        "--text-xs": {
+          "reference": "var(--primitive-text-xs)",
+          "resolvedValue": "0.75rem"
+        },
+        "--text-sm": {
+          "reference": "var(--primitive-text-sm)",
+          "resolvedValue": "0.875rem"
+        },
+        "--text-base": {
+          "reference": "var(--primitive-text-base)",
+          "resolvedValue": "1rem"
+        },
+        "--text-lg": {
+          "reference": "var(--primitive-text-lg)",
+          "resolvedValue": "1.125rem"
+        },
+        "--text-xl": {
+          "reference": "var(--primitive-text-xl)",
+          "resolvedValue": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)"
+        },
+        "--text-2xl": {
+          "reference": "var(--primitive-text-2xl)",
+          "resolvedValue": "clamp(1.5rem, 1.3rem + 1vw, 2rem)"
+        },
+        "--text-3xl": {
+          "reference": "var(--primitive-text-3xl)",
+          "resolvedValue": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)"
+        },
+        "--text-4xl": {
+          "reference": "var(--primitive-text-4xl)",
+          "resolvedValue": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)"
+        },
+        "--leading-tight": {
+          "reference": "var(--primitive-leading-tight)",
+          "resolvedValue": "1.2"
+        },
+        "--leading-normal": {
+          "reference": "var(--primitive-leading-normal)",
+          "resolvedValue": "1.55"
+        },
+        "--leading-relaxed": {
+          "reference": "var(--primitive-leading-relaxed)",
+          "resolvedValue": "1.7"
+        },
+        "--weight-regular": {
+          "reference": "var(--primitive-weight-regular)",
+          "resolvedValue": "400"
+        },
+        "--weight-medium": {
+          "reference": "var(--primitive-weight-medium)",
+          "resolvedValue": "500"
+        },
+        "--weight-semibold": {
+          "reference": "var(--primitive-weight-semibold)",
+          "resolvedValue": "600"
+        },
+        "--weight-bold": {
+          "reference": "var(--primitive-weight-bold)",
+          "resolvedValue": "700"
+        },
+        "--space-0": {
+          "reference": "var(--primitive-space-0)",
+          "resolvedValue": "0"
+        },
+        "--space-1": {
+          "reference": "var(--primitive-space-1)",
+          "resolvedValue": "0.25rem"
+        },
+        "--space-2": {
+          "reference": "var(--primitive-space-2)",
+          "resolvedValue": "0.5rem"
+        },
+        "--space-3": {
+          "reference": "var(--primitive-space-3)",
+          "resolvedValue": "0.75rem"
+        },
+        "--space-4": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--space-5": {
+          "reference": "var(--primitive-space-5)",
+          "resolvedValue": "1.25rem"
+        },
+        "--space-6": {
+          "reference": "var(--primitive-space-6)",
+          "resolvedValue": "1.5rem"
+        },
+        "--space-8": {
+          "reference": "var(--primitive-space-8)",
+          "resolvedValue": "2rem"
+        },
+        "--space-10": {
+          "reference": "var(--primitive-space-10)",
+          "resolvedValue": "2.5rem"
+        },
+        "--space-12": {
+          "reference": "var(--primitive-space-12)",
+          "resolvedValue": "3rem"
+        },
+        "--space-16": {
+          "reference": "var(--primitive-space-16)",
+          "resolvedValue": "4rem"
+        },
+        "--space-20": {
+          "reference": "var(--primitive-space-20)",
+          "resolvedValue": "5rem"
+        },
+        "--space-24": {
+          "reference": "var(--primitive-space-24)",
+          "resolvedValue": "6rem"
+        },
+        "--container-max": {
+          "reference": "var(--primitive-container-max)",
+          "resolvedValue": "75rem"
+        },
+        "--container-gutter": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--radius-none": {
+          "reference": "var(--primitive-radius-none)",
+          "resolvedValue": "0px"
+        },
+        "--radius-sm": {
+          "reference": "var(--primitive-radius-2xs)",
+          "resolvedValue": "2px"
+        },
+        "--radius-md": {
+          "reference": "var(--primitive-radius-xs)",
+          "resolvedValue": "4px"
+        },
+        "--radius-lg": {
+          "reference": "var(--primitive-radius-sm)",
+          "resolvedValue": "6px"
+        },
+        "--radius-xl": {
+          "reference": "var(--primitive-radius-md)",
+          "resolvedValue": "10px"
+        },
+        "--radius-full": {
+          "reference": "var(--primitive-radius-full)",
+          "resolvedValue": "9999px"
+        },
+        "--shadow-none": {
+          "reference": "var(--primitive-shadow-none)",
+          "resolvedValue": "none"
+        },
+        "--shadow-sm": {
+          "reference": "var(--primitive-shadow-sm)",
+          "resolvedValue": "0 1px 2px 0 rgb(15 23 42 / 0.06)"
+        },
+        "--shadow-md": {
+          "reference": "var(--primitive-shadow-md)",
+          "resolvedValue": "0 6px 18px -4px rgb(15 23 42 / 0.12)"
+        },
+        "--shadow-lg": {
+          "reference": "var(--primitive-shadow-lg)",
+          "resolvedValue": "0 16px 36px -8px rgb(15 23 42 / 0.18)"
+        },
+        "--z-base": {
+          "reference": "var(--primitive-z-base)",
+          "resolvedValue": "0"
+        },
+        "--z-dropdown": {
+          "reference": "var(--primitive-z-dropdown)",
+          "resolvedValue": "100"
+        },
+        "--z-sticky": {
+          "reference": "var(--primitive-z-sticky)",
+          "resolvedValue": "200"
+        },
+        "--z-overlay": {
+          "reference": "var(--primitive-z-overlay)",
+          "resolvedValue": "300"
+        },
+        "--z-modal": {
+          "reference": "var(--primitive-z-modal)",
+          "resolvedValue": "400"
+        },
+        "--z-toast": {
+          "reference": "var(--primitive-z-toast)",
+          "resolvedValue": "500"
+        },
+        "--duration-instant": {
+          "reference": "var(--primitive-duration-instant)",
+          "resolvedValue": "0ms"
+        },
+        "--duration-fast": {
+          "reference": "var(--primitive-duration-fast)",
+          "resolvedValue": "150ms"
+        },
+        "--duration-normal": {
+          "reference": "var(--primitive-duration-normal)",
+          "resolvedValue": "240ms"
+        },
+        "--duration-slow": {
+          "reference": "var(--primitive-duration-slow)",
+          "resolvedValue": "420ms"
+        },
+        "--ease-standard": {
+          "reference": "var(--primitive-ease-standard)",
+          "resolvedValue": "cubic-bezier(0.2, 0, 0, 1)"
+        },
+        "--ease-emphasized": {
+          "reference": "var(--primitive-ease-emphasized)",
+          "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+        }
+      }
+    },
+    {
+      "id": "client-y",
+      "label": "Client Y — Technical SaaS (Sample)",
+      "description": "Sample client theme featuring cool mist surfaces, deep navy ink, rounded geometry, and emerald accents.",
+      "colorScheme": "light",
+      "tokens": {
+        "--color-primary": {
+          "reference": "var(--primitive-color-emerald-700)",
+          "resolvedValue": "#047857"
+        },
+        "--color-primary-hover": {
+          "reference": "var(--primitive-color-emerald-800)",
+          "resolvedValue": "#065f46"
+        },
+        "--color-primary-contrast": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-secondary": {
+          "reference": "var(--primitive-color-teal-700)",
+          "resolvedValue": "#0f766e"
+        },
+        "--color-secondary-hover": {
+          "reference": "var(--primitive-color-teal-800)",
+          "resolvedValue": "#115e59"
+        },
+        "--color-secondary-contrast": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-surface": {
+          "reference": "var(--primitive-color-mist-50)",
+          "resolvedValue": "#f3f7fa"
+        },
+        "--color-surface-raised": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-surface-sunken": {
+          "reference": "var(--primitive-color-mist-100)",
+          "resolvedValue": "#e2ecf5"
+        },
+        "--color-text": {
+          "reference": "var(--primitive-color-ink-950)",
+          "resolvedValue": "#0a192f"
+        },
+        "--color-text-muted": {
+          "reference": "var(--primitive-color-slate-600)",
+          "resolvedValue": "#475569"
+        },
+        "--color-text-inverse": {
+          "reference": "var(--primitive-color-white)",
+          "resolvedValue": "#ffffff"
+        },
+        "--color-border": {
+          "reference": "var(--primitive-color-slate-300)",
+          "resolvedValue": "#cbd5e1"
+        },
+        "--color-border-strong": {
+          "reference": "var(--primitive-color-slate-500)",
+          "resolvedValue": "#64748b"
+        },
+        "--color-focus-ring": {
+          "reference": "var(--primitive-color-emerald-700)",
+          "resolvedValue": "#047857"
+        },
+        "--color-success": {
+          "reference": "var(--primitive-color-green-700)",
+          "resolvedValue": "#15803d"
+        },
+        "--color-success-surface": {
+          "reference": "var(--primitive-color-green-100)",
+          "resolvedValue": "#dcfce7"
+        },
+        "--color-warning": {
+          "reference": "var(--primitive-color-amber-700)",
+          "resolvedValue": "#a16207"
+        },
+        "--color-warning-surface": {
+          "reference": "var(--primitive-color-amber-100)",
+          "resolvedValue": "#fef3c7"
+        },
+        "--color-danger": {
+          "reference": "var(--primitive-color-red-700)",
+          "resolvedValue": "#b91c1c"
+        },
+        "--color-danger-surface": {
+          "reference": "var(--primitive-color-red-100)",
+          "resolvedValue": "#fee2e2"
+        },
+        "--color-info": {
+          "reference": "var(--primitive-color-sky-700)",
+          "resolvedValue": "#0369a1"
+        },
+        "--color-info-surface": {
+          "reference": "var(--primitive-color-sky-100)",
+          "resolvedValue": "#e0f2fe"
+        },
+        "--font-body": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-heading": {
+          "reference": "var(--primitive-font-sans)",
+          "resolvedValue": "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif"
+        },
+        "--font-mono": {
+          "reference": "var(--primitive-font-mono)",
+          "resolvedValue": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        },
+        "--text-xs": {
+          "reference": "var(--primitive-text-xs)",
+          "resolvedValue": "0.75rem"
+        },
+        "--text-sm": {
+          "reference": "var(--primitive-text-sm)",
+          "resolvedValue": "0.875rem"
+        },
+        "--text-base": {
+          "reference": "var(--primitive-text-base)",
+          "resolvedValue": "1rem"
+        },
+        "--text-lg": {
+          "reference": "var(--primitive-text-lg)",
+          "resolvedValue": "1.125rem"
+        },
+        "--text-xl": {
+          "reference": "var(--primitive-text-xl)",
+          "resolvedValue": "clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem)"
+        },
+        "--text-2xl": {
+          "reference": "var(--primitive-text-2xl)",
+          "resolvedValue": "clamp(1.5rem, 1.3rem + 1vw, 2rem)"
+        },
+        "--text-3xl": {
+          "reference": "var(--primitive-text-3xl)",
+          "resolvedValue": "clamp(1.875rem, 1.55rem + 1.6vw, 2.75rem)"
+        },
+        "--text-4xl": {
+          "reference": "var(--primitive-text-4xl)",
+          "resolvedValue": "clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)"
+        },
+        "--leading-tight": {
+          "reference": "var(--primitive-leading-tight)",
+          "resolvedValue": "1.2"
+        },
+        "--leading-normal": {
+          "reference": "var(--primitive-leading-normal)",
+          "resolvedValue": "1.55"
+        },
+        "--leading-relaxed": {
+          "reference": "var(--primitive-leading-relaxed)",
+          "resolvedValue": "1.7"
+        },
+        "--weight-regular": {
+          "reference": "var(--primitive-weight-regular)",
+          "resolvedValue": "400"
+        },
+        "--weight-medium": {
+          "reference": "var(--primitive-weight-medium)",
+          "resolvedValue": "500"
+        },
+        "--weight-semibold": {
+          "reference": "var(--primitive-weight-semibold)",
+          "resolvedValue": "600"
+        },
+        "--weight-bold": {
+          "reference": "var(--primitive-weight-bold)",
+          "resolvedValue": "700"
+        },
+        "--space-0": {
+          "reference": "var(--primitive-space-0)",
+          "resolvedValue": "0"
+        },
+        "--space-1": {
+          "reference": "var(--primitive-space-1)",
+          "resolvedValue": "0.25rem"
+        },
+        "--space-2": {
+          "reference": "var(--primitive-space-2)",
+          "resolvedValue": "0.5rem"
+        },
+        "--space-3": {
+          "reference": "var(--primitive-space-3)",
+          "resolvedValue": "0.75rem"
+        },
+        "--space-4": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--space-5": {
+          "reference": "var(--primitive-space-5)",
+          "resolvedValue": "1.25rem"
+        },
+        "--space-6": {
+          "reference": "var(--primitive-space-6)",
+          "resolvedValue": "1.5rem"
+        },
+        "--space-8": {
+          "reference": "var(--primitive-space-8)",
+          "resolvedValue": "2rem"
+        },
+        "--space-10": {
+          "reference": "var(--primitive-space-10)",
+          "resolvedValue": "2.5rem"
+        },
+        "--space-12": {
+          "reference": "var(--primitive-space-12)",
+          "resolvedValue": "3rem"
+        },
+        "--space-16": {
+          "reference": "var(--primitive-space-16)",
+          "resolvedValue": "4rem"
+        },
+        "--space-20": {
+          "reference": "var(--primitive-space-20)",
+          "resolvedValue": "5rem"
+        },
+        "--space-24": {
+          "reference": "var(--primitive-space-24)",
+          "resolvedValue": "6rem"
+        },
+        "--container-max": {
+          "reference": "var(--primitive-container-max)",
+          "resolvedValue": "75rem"
+        },
+        "--container-gutter": {
+          "reference": "var(--primitive-space-4)",
+          "resolvedValue": "1rem"
+        },
+        "--radius-none": {
+          "reference": "var(--primitive-radius-none)",
+          "resolvedValue": "0px"
+        },
+        "--radius-sm": {
+          "reference": "var(--primitive-radius-sm)",
+          "resolvedValue": "6px"
+        },
+        "--radius-md": {
+          "reference": "var(--primitive-radius-lg)",
+          "resolvedValue": "14px"
+        },
+        "--radius-lg": {
+          "reference": "var(--primitive-radius-xl)",
+          "resolvedValue": "20px"
+        },
+        "--radius-xl": {
+          "reference": "var(--primitive-radius-xl)",
+          "resolvedValue": "20px"
+        },
+        "--radius-full": {
+          "reference": "var(--primitive-radius-full)",
+          "resolvedValue": "9999px"
+        },
+        "--shadow-none": {
+          "reference": "var(--primitive-shadow-none)",
+          "resolvedValue": "none"
+        },
+        "--shadow-sm": {
+          "reference": "var(--primitive-shadow-sm)",
+          "resolvedValue": "0 1px 2px 0 rgb(15 23 42 / 0.06)"
+        },
+        "--shadow-md": {
+          "reference": "var(--primitive-shadow-md)",
+          "resolvedValue": "0 6px 18px -4px rgb(15 23 42 / 0.12)"
+        },
+        "--shadow-lg": {
+          "reference": "var(--primitive-shadow-lg)",
+          "resolvedValue": "0 16px 36px -8px rgb(15 23 42 / 0.18)"
+        },
+        "--z-base": {
+          "reference": "var(--primitive-z-base)",
+          "resolvedValue": "0"
+        },
+        "--z-dropdown": {
+          "reference": "var(--primitive-z-dropdown)",
+          "resolvedValue": "100"
+        },
+        "--z-sticky": {
+          "reference": "var(--primitive-z-sticky)",
+          "resolvedValue": "200"
+        },
+        "--z-overlay": {
+          "reference": "var(--primitive-z-overlay)",
+          "resolvedValue": "300"
+        },
+        "--z-modal": {
+          "reference": "var(--primitive-z-modal)",
+          "resolvedValue": "400"
+        },
+        "--z-toast": {
+          "reference": "var(--primitive-z-toast)",
+          "resolvedValue": "500"
+        },
+        "--duration-instant": {
+          "reference": "var(--primitive-duration-instant)",
+          "resolvedValue": "0ms"
+        },
+        "--duration-fast": {
+          "reference": "var(--primitive-duration-fast)",
+          "resolvedValue": "150ms"
+        },
+        "--duration-normal": {
+          "reference": "var(--primitive-duration-normal)",
+          "resolvedValue": "240ms"
+        },
+        "--duration-slow": {
+          "reference": "var(--primitive-duration-slow)",
+          "resolvedValue": "420ms"
+        },
+        "--ease-standard": {
+          "reference": "var(--primitive-ease-standard)",
+          "resolvedValue": "cubic-bezier(0.2, 0, 0, 1)"
+        },
+        "--ease-emphasized": {
+          "reference": "var(--primitive-ease-emphasized)",
+          "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+        }
+      }
+    }
+  ]
+}
