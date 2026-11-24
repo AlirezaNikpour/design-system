@@ -5,7 +5,7 @@
   "description": "Interactive documentation, token explorer, playground, and structure explorer for the agency design system.",
   "type": "module",
   "scripts": {
-    "generate:data": "node scripts/generate-props-ast.mjs",
+    "generate:data": "node scripts/generate-props-ast.mjs && node ../../scripts/build-structure.mjs",
     "dev": "pnpm generate:data && astro dev",
     "build": "pnpm generate:data && astro build",
     "preview": "astro preview",

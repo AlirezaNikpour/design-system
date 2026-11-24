@@ -5,7 +5,14 @@ import { expect, test } from '@playwright/test';
 
 const THEMES = ['default', 'dark', 'client-x', 'client-y'] as const;
 const COMPONENT_SLUGS = ['button', 'card', 'media-card', 'hero', 'faq', 'cta-banner'] as const;
-const DOC_PAGES = ['/', '/tokens', '/components/button', '/components/hero', '/components/faq'];
+const DOC_PAGES = [
+  '/',
+  '/tokens',
+  '/structure',
+  '/components/button',
+  '/components/hero',
+  '/components/faq',
+];
 
 const REPORT_PATH = path.resolve(
   process.cwd(),

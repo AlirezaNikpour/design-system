@@ -1,0 +1,2472 @@
+{
+  "generatedAt": "2026-11-24T20:47:38.752Z",
+  "repoName": "design-system",
+  "totalFiles": 133,
+  "totalEdges": 122,
+  "folderDescriptions": {
+    ".": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+    ".changeset": "Run `pnpm changeset` to record version bumps and changelog notes for `@agency/tokens`, `@agency/components`, and `@agency/content`.",
+    "apps/reference": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+    "packages/components": "Layered, token-driven Astro UI primitives, blocks, and page sections shipped natively as `.astro` components with CSS Modules and strict TypeScript props.",
+    "packages/content": "Shared Zod v4 content schemas, unified `ContentAdapter` interface, injected-provider Markdown adapter, and REST/GraphQL headless CMS adapters (with WordPress REST & WPGraphQL mapping support).",
+    "packages/tokens": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
+    "scripts": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+    "tooling": "Shared configurations for TypeScript (`tsconfig/`), ESLint (`eslint/`), Prettier (`prettier/`), Stylelint (`stylelint/`), dependency-cruiser (`dependency-cruiser/`), and Vitest (`vitest/`)."
+  },
+  "files": [
+    {
+      "path": ".changeset/config.json",
+      "name": "config.json",
+      "dir": ".changeset",
+      "ext": ".json",
+      "lines": 12,
+      "layer": "ci",
+      "componentSlug": null,
+      "folderSummary": "Run `pnpm changeset` to record version bumps and changelog notes for `@agency/tokens`, `@agency/components`, and `@agency/content`.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": ".changeset/README.md",
+      "name": "README.md",
+      "dir": ".changeset",
+      "ext": ".md",
+      "lines": 4,
+      "layer": "ci",
+      "componentSlug": null,
+      "folderSummary": "Run `pnpm changeset` to record version bumps and changelog notes for `@agency/tokens`, `@agency/components`, and `@agency/content`.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": ".github/workflows/pr.yml",
+      "name": "pr.yml",
+      "dir": ".github/workflows",
+      "ext": ".yml",
+      "lines": 126,
+      "layer": "ci",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "name": "release.yml",
+      "dir": ".github/workflows",
+      "ext": ".yml",
+      "lines": 63,
+      "layer": "ci",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": ".prettierrc.mjs",
+      "name": ".prettierrc.mjs",
+      "dir": ".",
+      "ext": ".mjs",
+      "lines": 4,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [
+        "tooling/prettier/config.mjs"
+      ],
+      "dependents": []
+    },
+    {
+      "path": ".stylelintrc.mjs",
+      "name": ".stylelintrc.mjs",
+      "dir": ".",
+      "ext": ".mjs",
+      "lines": 4,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [
+        "tooling/stylelint/config.mjs"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/astro.config.mjs",
+      "name": "astro.config.mjs",
+      "dir": "apps/reference",
+      "ext": ".mjs",
+      "lines": 8,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/package.json",
+      "name": "package.json",
+      "dir": "apps/reference",
+      "ext": ".json",
+      "lines": 39,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/public/sample-assets/sample-architecture.svg",
+      "name": "sample-architecture.svg",
+      "dir": "apps/reference/public/sample-assets",
+      "ext": ".svg",
+      "lines": 20,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/public/sample-assets/sample-tokens.svg",
+      "name": "sample-tokens.svg",
+      "dir": "apps/reference/public/sample-assets",
+      "ext": ".svg",
+      "lines": 23,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/public/sample-assets/sample-workflow.svg",
+      "name": "sample-workflow.svg",
+      "dir": "apps/reference/public/sample-assets",
+      "ext": ".svg",
+      "lines": 22,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/README.md",
+      "name": "README.md",
+      "dir": "apps/reference",
+      "ext": ".md",
+      "lines": 4,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/scripts/generate-props-ast.mjs",
+      "name": "generate-props-ast.mjs",
+      "dir": "apps/reference/scripts",
+      "ext": ".mjs",
+      "lines": 137,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/components/CodeMirrorPanel.tsx",
+      "name": "CodeMirrorPanel.tsx",
+      "dir": "apps/reference/src/components",
+      "ext": ".tsx",
+      "lines": 141,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/ComponentPlayground.tsx"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/ComponentPlayground.module.css",
+      "name": "ComponentPlayground.module.css",
+      "dir": "apps/reference/src/components",
+      "ext": ".css",
+      "lines": 215,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/ComponentPlayground.tsx"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/ComponentPlayground.tsx",
+      "name": "ComponentPlayground.tsx",
+      "dir": "apps/reference/src/components",
+      "ext": ".tsx",
+      "lines": 489,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/CodeMirrorPanel.tsx",
+        "apps/reference/src/components/ComponentPlayground.module.css",
+        "packages/components/src/story-types.ts",
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": [
+        "apps/reference/src/pages/components/[slug].astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/SearchBar.module.css",
+      "name": "SearchBar.module.css",
+      "dir": "apps/reference/src/components",
+      "ext": ".css",
+      "lines": 113,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/SearchBar.tsx"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/SearchBar.tsx",
+      "name": "SearchBar.tsx",
+      "dir": "apps/reference/src/components",
+      "ext": ".tsx",
+      "lines": 115,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/SearchBar.module.css"
+      ],
+      "dependents": [
+        "apps/reference/src/layouts/ReferenceLayout.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/StructureExplorer.module.css",
+      "name": "StructureExplorer.module.css",
+      "dir": "apps/reference/src/components",
+      "ext": ".css",
+      "lines": 450,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/StructureExplorer.tsx"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/StructureExplorer.tsx",
+      "name": "StructureExplorer.tsx",
+      "dir": "apps/reference/src/components",
+      "ext": ".tsx",
+      "lines": 755,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/StructureExplorer.module.css"
+      ],
+      "dependents": [
+        "apps/reference/src/pages/structure.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/ThemeSwitcher.module.css",
+      "name": "ThemeSwitcher.module.css",
+      "dir": "apps/reference/src/components",
+      "ext": ".css",
+      "lines": 22,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/ThemeSwitcher.tsx"
+      ]
+    },
+    {
+      "path": "apps/reference/src/components/ThemeSwitcher.tsx",
+      "name": "ThemeSwitcher.tsx",
+      "dir": "apps/reference/src/components",
+      "ext": ".tsx",
+      "lines": 68,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/ThemeSwitcher.module.css",
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": [
+        "apps/reference/src/layouts/ReferenceLayout.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/generated/accessibility-report.json",
+      "name": "accessibility-report.json",
+      "dir": "apps/reference/src/generated",
+      "ext": ".json",
+      "lines": 70,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/lib/registry.ts"
+      ]
+    },
+    {
+      "path": "apps/reference/src/generated/props-docs.json",
+      "name": "props-docs.json",
+      "dir": "apps/reference/src/generated",
+      "ext": ".json",
+      "lines": 415,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/lib/registry.ts"
+      ]
+    },
+    {
+      "path": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "name": "ReferenceLayout.astro",
+      "dir": "apps/reference/src/layouts",
+      "ext": ".astro",
+      "lines": 186,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/SearchBar.tsx",
+        "apps/reference/src/components/ThemeSwitcher.tsx",
+        "apps/reference/src/lib/registry.ts",
+        "apps/reference/src/styles/ReferenceLayout.module.css",
+        "apps/reference/src/styles/reference.css",
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": [
+        "apps/reference/src/pages/404.astro",
+        "apps/reference/src/pages/components/[slug].astro",
+        "apps/reference/src/pages/index.astro",
+        "apps/reference/src/pages/structure.astro",
+        "apps/reference/src/pages/tokens.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/lib/registry.ts",
+      "name": "registry.ts",
+      "dir": "apps/reference/src/lib",
+      "ext": ".ts",
+      "lines": 255,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/generated/accessibility-report.json",
+        "apps/reference/src/generated/props-docs.json",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": [
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/pages/components/[slug].astro",
+        "apps/reference/src/pages/index.astro",
+        "apps/reference/src/pages/stories/[slug].astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/pages/404.astro",
+      "name": "404.astro",
+      "dir": "apps/reference/src/pages",
+      "ext": ".astro",
+      "lines": 24,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/styles/Pages.module.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/pages/components/[slug].astro",
+      "name": "[slug].astro",
+      "dir": "apps/reference/src/pages/components",
+      "ext": ".astro",
+      "lines": 258,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/ComponentPlayground.tsx",
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/lib/registry.ts",
+        "apps/reference/src/styles/Pages.module.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/pages/index.astro",
+      "name": "index.astro",
+      "dir": "apps/reference/src/pages",
+      "ext": ".astro",
+      "lines": 70,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/lib/registry.ts",
+        "apps/reference/src/styles/Pages.module.css",
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/pages/stories/[slug].astro",
+      "name": "[slug].astro",
+      "dir": "apps/reference/src/pages/stories",
+      "ext": ".astro",
+      "lines": 67,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/lib/registry.ts",
+        "apps/reference/src/styles/reference.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/pages/structure.astro",
+      "name": "structure.astro",
+      "dir": "apps/reference/src/pages",
+      "ext": ".astro",
+      "lines": 28,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/components/StructureExplorer.tsx",
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/styles/Pages.module.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/pages/tokens.astro",
+      "name": "tokens.astro",
+      "dir": "apps/reference/src/pages",
+      "ext": ".astro",
+      "lines": 202,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/styles/Pages.module.css",
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "apps/reference/src/styles/Pages.module.css",
+      "name": "Pages.module.css",
+      "dir": "apps/reference/src/styles",
+      "ext": ".css",
+      "lines": 239,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/pages/404.astro",
+        "apps/reference/src/pages/components/[slug].astro",
+        "apps/reference/src/pages/index.astro",
+        "apps/reference/src/pages/structure.astro",
+        "apps/reference/src/pages/tokens.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/styles/reference.css",
+      "name": "reference.css",
+      "dir": "apps/reference/src/styles",
+      "ext": ".css",
+      "lines": 66,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/generated/tokens.css",
+        "packages/tokens/src/themes/client-x.css",
+        "packages/tokens/src/themes/client-y.css",
+        "packages/tokens/src/themes/dark.css",
+        "packages/tokens/src/themes/default.css"
+      ],
+      "dependents": [
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/pages/stories/[slug].astro"
+      ]
+    },
+    {
+      "path": "apps/reference/src/styles/ReferenceLayout.module.css",
+      "name": "ReferenceLayout.module.css",
+      "dir": "apps/reference/src/styles",
+      "ext": ".css",
+      "lines": 179,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/layouts/ReferenceLayout.astro"
+      ]
+    },
+    {
+      "path": "apps/reference/tsconfig.json",
+      "name": "tsconfig.json",
+      "dir": "apps/reference",
+      "ext": ".json",
+      "lines": 5,
+      "layer": "reference",
+      "componentSlug": null,
+      "folderSummary": "Interactive Astro documentation site for exploring components, tokens, themes, and project architecture. Implemented in Stages 4 and 6.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "dependency-cruiser.cjs",
+      "name": "dependency-cruiser.cjs",
+      "dir": ".",
+      "ext": ".cjs",
+      "lines": 4,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "eslint.config.mjs",
+      "name": "eslint.config.mjs",
+      "dir": ".",
+      "ext": ".mjs",
+      "lines": 4,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [
+        "tooling/eslint/base.mjs"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "package.json",
+      "name": "package.json",
+      "dir": ".",
+      "ext": ".json",
+      "lines": 59,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/package.json",
+      "name": "package.json",
+      "dir": "packages/components",
+      "ext": ".json",
+      "lines": 38,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": "Layered, token-driven Astro UI primitives, blocks, and page sections shipped natively as `.astro` components with CSS Modules and strict TypeScript props.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/README.md",
+      "name": "README.md",
+      "dir": "packages/components",
+      "ext": ".md",
+      "lines": 44,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": "Layered, token-driven Astro UI primitives, blocks, and page sections shipped natively as `.astro` components with CSS Modules and strict TypeScript props.",
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/tokens/src/generated/tokens.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/blocks/MediaCard/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/blocks/MediaCard",
+      "ext": ".ts",
+      "lines": 2,
+      "layer": "blocks",
+      "componentSlug": "media-card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/blocks/MediaCard/MediaCard.astro"
+      ],
+      "dependents": [
+        "packages/components/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/blocks/MediaCard/MediaCard.astro",
+      "name": "MediaCard.astro",
+      "dir": "packages/components/src/blocks/MediaCard",
+      "ext": ".astro",
+      "lines": 90,
+      "layer": "blocks",
+      "componentSlug": "media-card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/blocks/MediaCard/MediaCard.module.css",
+        "packages/components/src/ui/Button/index.ts",
+        "packages/components/src/ui/Card/index.ts"
+      ],
+      "dependents": [
+        "packages/components/src/blocks/MediaCard/MediaCard.test.ts",
+        "packages/components/src/blocks/MediaCard/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/blocks/MediaCard/MediaCard.module.css",
+      "name": "MediaCard.module.css",
+      "dir": "packages/components/src/blocks/MediaCard",
+      "ext": ".css",
+      "lines": 72,
+      "layer": "blocks",
+      "componentSlug": "media-card",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/blocks/MediaCard/MediaCard.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/blocks/MediaCard/MediaCard.story.ts",
+      "name": "MediaCard.story.ts",
+      "dir": "packages/components/src/blocks/MediaCard",
+      "ext": ".ts",
+      "lines": 116,
+      "layer": "blocks",
+      "componentSlug": "media-card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/blocks/MediaCard/MediaCard.test.ts",
+      "name": "MediaCard.test.ts",
+      "dir": "packages/components/src/blocks/MediaCard",
+      "ext": ".ts",
+      "lines": 44,
+      "layer": "blocks",
+      "componentSlug": "media-card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/blocks/MediaCard/MediaCard.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/env.d.ts",
+      "name": "env.d.ts",
+      "dir": "packages/components/src",
+      "ext": ".ts",
+      "lines": 2,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src",
+      "ext": ".ts",
+      "lines": 15,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/blocks/MediaCard/index.ts",
+        "packages/components/src/sections/CtaBanner/index.ts",
+        "packages/components/src/sections/FAQ/index.ts",
+        "packages/components/src/sections/Hero/index.ts",
+        "packages/components/src/ui/Button/index.ts",
+        "packages/components/src/ui/Card/index.ts"
+      ],
+      "dependents": [
+        "packages/components/README.md",
+        "packages/components/src/blocks/MediaCard/MediaCard.story.ts",
+        "packages/components/src/sections/CtaBanner/CtaBanner.story.ts",
+        "packages/components/src/sections/FAQ/FAQ.story.ts",
+        "packages/components/src/sections/Hero/Hero.story.ts",
+        "packages/components/src/ui/Button/Button.story.ts",
+        "packages/components/src/ui/Card/Card.story.ts",
+        "scripts/new-component.mjs"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/CtaBanner/CtaBanner.astro",
+      "name": "CtaBanner.astro",
+      "dir": "packages/components/src/sections/CtaBanner",
+      "ext": ".astro",
+      "lines": 67,
+      "layer": "sections",
+      "componentSlug": "cta-banner",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/CtaBanner/CtaBanner.module.css",
+        "packages/components/src/ui/Button/index.ts"
+      ],
+      "dependents": [
+        "packages/components/src/sections/CtaBanner/CtaBanner.test.ts",
+        "packages/components/src/sections/CtaBanner/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/CtaBanner/CtaBanner.module.css",
+      "name": "CtaBanner.module.css",
+      "dir": "packages/components/src/sections/CtaBanner",
+      "ext": ".css",
+      "lines": 108,
+      "layer": "sections",
+      "componentSlug": "cta-banner",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/sections/CtaBanner/CtaBanner.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/CtaBanner/CtaBanner.story.ts",
+      "name": "CtaBanner.story.ts",
+      "dir": "packages/components/src/sections/CtaBanner",
+      "ext": ".ts",
+      "lines": 121,
+      "layer": "sections",
+      "componentSlug": "cta-banner",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/CtaBanner/CtaBanner.test.ts",
+      "name": "CtaBanner.test.ts",
+      "dir": "packages/components/src/sections/CtaBanner",
+      "ext": ".ts",
+      "lines": 25,
+      "layer": "sections",
+      "componentSlug": "cta-banner",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/CtaBanner/CtaBanner.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/CtaBanner/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/sections/CtaBanner",
+      "ext": ".ts",
+      "lines": 6,
+      "layer": "sections",
+      "componentSlug": "cta-banner",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/CtaBanner/CtaBanner.astro"
+      ],
+      "dependents": [
+        "packages/components/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/FAQ/FAQ.astro",
+      "name": "FAQ.astro",
+      "dir": "packages/components/src/sections/FAQ",
+      "ext": ".astro",
+      "lines": 61,
+      "layer": "sections",
+      "componentSlug": "faq",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/FAQ/FAQ.module.css"
+      ],
+      "dependents": [
+        "packages/components/src/sections/FAQ/FAQ.test.ts",
+        "packages/components/src/sections/FAQ/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/FAQ/FAQ.module.css",
+      "name": "FAQ.module.css",
+      "dir": "packages/components/src/sections/FAQ",
+      "ext": ".css",
+      "lines": 114,
+      "layer": "sections",
+      "componentSlug": "faq",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/sections/FAQ/FAQ.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/FAQ/FAQ.story.ts",
+      "name": "FAQ.story.ts",
+      "dir": "packages/components/src/sections/FAQ",
+      "ext": ".ts",
+      "lines": 130,
+      "layer": "sections",
+      "componentSlug": "faq",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/FAQ/FAQ.test.ts",
+      "name": "FAQ.test.ts",
+      "dir": "packages/components/src/sections/FAQ",
+      "ext": ".ts",
+      "lines": 26,
+      "layer": "sections",
+      "componentSlug": "faq",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/FAQ/FAQ.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/FAQ/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/sections/FAQ",
+      "ext": ".ts",
+      "lines": 2,
+      "layer": "sections",
+      "componentSlug": "faq",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/FAQ/FAQ.astro"
+      ],
+      "dependents": [
+        "packages/components/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/Hero/Hero.astro",
+      "name": "Hero.astro",
+      "dir": "packages/components/src/sections/Hero",
+      "ext": ".astro",
+      "lines": 149,
+      "layer": "sections",
+      "componentSlug": "hero",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/Hero/Hero.module.css",
+        "packages/components/src/ui/Button/index.ts"
+      ],
+      "dependents": [
+        "packages/components/src/sections/Hero/Hero.test.ts",
+        "packages/components/src/sections/Hero/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/Hero/Hero.module.css",
+      "name": "Hero.module.css",
+      "dir": "packages/components/src/sections/Hero",
+      "ext": ".css",
+      "lines": 96,
+      "layer": "sections",
+      "componentSlug": "hero",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/sections/Hero/Hero.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/sections/Hero/Hero.story.ts",
+      "name": "Hero.story.ts",
+      "dir": "packages/components/src/sections/Hero",
+      "ext": ".ts",
+      "lines": 136,
+      "layer": "sections",
+      "componentSlug": "hero",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/Hero/Hero.test.ts",
+      "name": "Hero.test.ts",
+      "dir": "packages/components/src/sections/Hero",
+      "ext": ".ts",
+      "lines": 42,
+      "layer": "sections",
+      "componentSlug": "hero",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/Hero/Hero.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/sections/Hero/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/sections/Hero",
+      "ext": ".ts",
+      "lines": 7,
+      "layer": "sections",
+      "componentSlug": "hero",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/sections/Hero/Hero.astro"
+      ],
+      "dependents": [
+        "packages/components/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/story-types.ts",
+      "name": "story-types.ts",
+      "dir": "packages/components/src",
+      "ext": ".ts",
+      "lines": 53,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/components/ComponentPlayground.tsx",
+        "apps/reference/src/lib/registry.ts",
+        "packages/components/src/blocks/MediaCard/MediaCard.story.ts",
+        "packages/components/src/sections/CtaBanner/CtaBanner.story.ts",
+        "packages/components/src/sections/FAQ/FAQ.story.ts",
+        "packages/components/src/sections/Hero/Hero.story.ts",
+        "packages/components/src/ui/Button/Button.story.ts",
+        "packages/components/src/ui/Card/Card.story.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Button/Button.astro",
+      "name": "Button.astro",
+      "dir": "packages/components/src/ui/Button",
+      "ext": ".astro",
+      "lines": 68,
+      "layer": "ui",
+      "componentSlug": "button",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Button/Button.module.css"
+      ],
+      "dependents": [
+        "packages/components/src/ui/Button/Button.test.ts",
+        "packages/components/src/ui/Button/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Button/Button.module.css",
+      "name": "Button.module.css",
+      "dir": "packages/components/src/ui/Button",
+      "ext": ".css",
+      "lines": 90,
+      "layer": "ui",
+      "componentSlug": "button",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/ui/Button/Button.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Button/Button.story.ts",
+      "name": "Button.story.ts",
+      "dir": "packages/components/src/ui/Button",
+      "ext": ".ts",
+      "lines": 114,
+      "layer": "ui",
+      "componentSlug": "button",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/ui/Button/Button.test.ts",
+      "name": "Button.test.ts",
+      "dir": "packages/components/src/ui/Button",
+      "ext": ".ts",
+      "lines": 42,
+      "layer": "ui",
+      "componentSlug": "button",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Button/Button.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/ui/Button/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/ui/Button",
+      "ext": ".ts",
+      "lines": 2,
+      "layer": "ui",
+      "componentSlug": "button",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Button/Button.astro"
+      ],
+      "dependents": [
+        "packages/components/src/blocks/MediaCard/MediaCard.astro",
+        "packages/components/src/index.ts",
+        "packages/components/src/sections/CtaBanner/CtaBanner.astro",
+        "packages/components/src/sections/Hero/Hero.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Card/Card.astro",
+      "name": "Card.astro",
+      "dir": "packages/components/src/ui/Card",
+      "ext": ".astro",
+      "lines": 52,
+      "layer": "ui",
+      "componentSlug": "card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Card/Card.module.css"
+      ],
+      "dependents": [
+        "packages/components/src/ui/Card/Card.test.ts",
+        "packages/components/src/ui/Card/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Card/Card.module.css",
+      "name": "Card.module.css",
+      "dir": "packages/components/src/ui/Card",
+      "ext": ".css",
+      "lines": 62,
+      "layer": "ui",
+      "componentSlug": "card",
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/components/src/ui/Card/Card.astro"
+      ]
+    },
+    {
+      "path": "packages/components/src/ui/Card/Card.story.ts",
+      "name": "Card.story.ts",
+      "dir": "packages/components/src/ui/Card",
+      "ext": ".ts",
+      "lines": 77,
+      "layer": "ui",
+      "componentSlug": "card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/index.ts",
+        "packages/components/src/story-types.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/ui/Card/Card.test.ts",
+      "name": "Card.test.ts",
+      "dir": "packages/components/src/ui/Card",
+      "ext": ".ts",
+      "lines": 34,
+      "layer": "ui",
+      "componentSlug": "card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Card/Card.astro"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/components/src/ui/Card/index.ts",
+      "name": "index.ts",
+      "dir": "packages/components/src/ui/Card",
+      "ext": ".ts",
+      "lines": 2,
+      "layer": "ui",
+      "componentSlug": "card",
+      "folderSummary": null,
+      "imports": [
+        "packages/components/src/ui/Card/Card.astro"
+      ],
+      "dependents": [
+        "packages/components/src/blocks/MediaCard/MediaCard.astro",
+        "packages/components/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/components/tsconfig.json",
+      "name": "tsconfig.json",
+      "dir": "packages/components",
+      "ext": ".json",
+      "lines": 5,
+      "layer": "components-core",
+      "componentSlug": null,
+      "folderSummary": "Layered, token-driven Astro UI primitives, blocks, and page sections shipped natively as `.astro` components with CSS Modules and strict TypeScript props.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/content/package.json",
+      "name": "package.json",
+      "dir": "packages/content",
+      "ext": ".json",
+      "lines": 29,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": "Shared Zod v4 content schemas, unified `ContentAdapter` interface, injected-provider Markdown adapter, and REST/GraphQL headless CMS adapters (with WordPress REST & WPGraphQL mapping support).",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/content/README.md",
+      "name": "README.md",
+      "dir": "packages/content",
+      "ext": ".md",
+      "lines": 30,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": "Shared Zod v4 content schemas, unified `ContentAdapter` interface, injected-provider Markdown adapter, and REST/GraphQL headless CMS adapters (with WordPress REST & WPGraphQL mapping support).",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/content/src/cms-adapter.ts",
+      "name": "cms-adapter.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 376,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/cms-mappers.ts",
+        "packages/content/src/schemas.ts",
+        "packages/content/src/types.ts"
+      ],
+      "dependents": [
+        "packages/content/src/config.ts",
+        "packages/content/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/cms-mappers.ts",
+      "name": "cms-mappers.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 214,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/content/src/cms-adapter.ts",
+        "packages/content/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/config.ts",
+      "name": "config.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 77,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/cms-adapter.ts",
+        "packages/content/src/markdown-adapter.ts",
+        "packages/content/src/types.ts"
+      ],
+      "dependents": [
+        "packages/content/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/content.test.ts",
+      "name": "content.test.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 184,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/index.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/content/src/index.ts",
+      "name": "index.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 71,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/cms-adapter.ts",
+        "packages/content/src/cms-mappers.ts",
+        "packages/content/src/config.ts",
+        "packages/content/src/markdown-adapter.ts",
+        "packages/content/src/presenters.ts",
+        "packages/content/src/schemas.ts",
+        "packages/content/src/types.ts"
+      ],
+      "dependents": [
+        "packages/content/src/content.test.ts",
+        "packages/content/src/parity.test.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/markdown-adapter.ts",
+      "name": "markdown-adapter.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 119,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/schemas.ts",
+        "packages/content/src/types.ts"
+      ],
+      "dependents": [
+        "packages/content/src/config.ts",
+        "packages/content/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/parity.test.ts",
+      "name": "parity.test.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 296,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/index.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/content/src/presenters.ts",
+      "name": "presenters.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 107,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/schemas.ts",
+        "packages/content/src/types.ts"
+      ],
+      "dependents": [
+        "packages/content/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/schemas.ts",
+      "name": "schemas.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 131,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/content/src/cms-adapter.ts",
+        "packages/content/src/index.ts",
+        "packages/content/src/markdown-adapter.ts",
+        "packages/content/src/presenters.ts",
+        "packages/content/src/types.ts"
+      ]
+    },
+    {
+      "path": "packages/content/src/types.ts",
+      "name": "types.ts",
+      "dir": "packages/content/src",
+      "ext": ".ts",
+      "lines": 52,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/content/src/schemas.ts"
+      ],
+      "dependents": [
+        "packages/content/src/cms-adapter.ts",
+        "packages/content/src/config.ts",
+        "packages/content/src/index.ts",
+        "packages/content/src/markdown-adapter.ts",
+        "packages/content/src/presenters.ts"
+      ]
+    },
+    {
+      "path": "packages/content/tsconfig.json",
+      "name": "tsconfig.json",
+      "dir": "packages/content",
+      "ext": ".json",
+      "lines": 10,
+      "layer": "content",
+      "componentSlug": null,
+      "folderSummary": "Shared Zod v4 content schemas, unified `ContentAdapter` interface, injected-provider Markdown adapter, and REST/GraphQL headless CMS adapters (with WordPress REST & WPGraphQL mapping support).",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/package.json",
+      "name": "package.json",
+      "dir": "packages/tokens",
+      "ext": ".json",
+      "lines": 39,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/README.md",
+      "name": "README.md",
+      "dir": "packages/tokens",
+      "ext": ".md",
+      "lines": 47,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
+      "imports": [
+        "packages/tokens/src/generated/tokens.css",
+        "packages/tokens/src/themes/client-x.css"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/scripts/build-tokens.mjs",
+      "name": "build-tokens.mjs",
+      "dir": "packages/tokens/scripts",
+      "ext": ".mjs",
+      "lines": 146,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/src/generated/css-strings.ts",
+      "name": "css-strings.ts",
+      "dir": "packages/tokens/src/generated",
+      "ext": ".ts",
+      "lines": 12,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/tokens/themes.ts"
+      ],
+      "dependents": [
+        "packages/tokens/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/generated/primitives.css",
+      "name": "primitives.css",
+      "dir": "packages/tokens/src/generated",
+      "ext": ".css",
+      "lines": 112,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/tokens/src/generated/tokens.css"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/generated/semantic.css",
+      "name": "semantic.css",
+      "dir": "packages/tokens/src/generated",
+      "ext": ".css",
+      "lines": 84,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/tokens/src/generated/tokens.css"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/generated/tokens-catalog.json",
+      "name": "tokens-catalog.json",
+      "dir": "packages/tokens/src/generated",
+      "ext": ".json",
+      "lines": 2585,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/tokens/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/generated/tokens.css",
+      "name": "tokens.css",
+      "dir": "packages/tokens/src/generated",
+      "ext": ".css",
+      "lines": 5,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/generated/primitives.css",
+        "packages/tokens/src/generated/semantic.css"
+      ],
+      "dependents": [
+        "apps/reference/src/styles/reference.css",
+        "packages/components/README.md",
+        "packages/tokens/README.md"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/index.ts",
+      "name": "index.ts",
+      "dir": "packages/tokens/src",
+      "ext": ".ts",
+      "lines": 23,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/generated/css-strings.ts",
+        "packages/tokens/src/generated/tokens-catalog.json",
+        "packages/tokens/src/tokens/primitives.ts",
+        "packages/tokens/src/tokens/semantic.ts",
+        "packages/tokens/src/tokens/themes.ts"
+      ],
+      "dependents": [
+        "apps/reference/src/components/ComponentPlayground.tsx",
+        "apps/reference/src/components/ThemeSwitcher.tsx",
+        "apps/reference/src/layouts/ReferenceLayout.astro",
+        "apps/reference/src/pages/index.astro",
+        "apps/reference/src/pages/tokens.astro",
+        "packages/tokens/src/tokens.test.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/themes/client-x.css",
+      "name": "client-x.css",
+      "dir": "packages/tokens/src/themes",
+      "ext": ".css",
+      "lines": 86,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/styles/reference.css",
+        "packages/tokens/README.md"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/themes/client-y.css",
+      "name": "client-y.css",
+      "dir": "packages/tokens/src/themes",
+      "ext": ".css",
+      "lines": 86,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/styles/reference.css"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/themes/dark.css",
+      "name": "dark.css",
+      "dir": "packages/tokens/src/themes",
+      "ext": ".css",
+      "lines": 86,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/styles/reference.css"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/themes/default.css",
+      "name": "default.css",
+      "dir": "packages/tokens/src/themes",
+      "ext": ".css",
+      "lines": 87,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "apps/reference/src/styles/reference.css"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/tokens/primitives.ts",
+      "name": "primitives.ts",
+      "dir": "packages/tokens/src/tokens",
+      "ext": ".ts",
+      "lines": 797,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "packages/tokens/src/index.ts",
+        "packages/tokens/src/tokens/semantic.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/tokens/semantic.ts",
+      "name": "semantic.ts",
+      "dir": "packages/tokens/src/tokens",
+      "ext": ".ts",
+      "lines": 295,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/tokens/primitives.ts"
+      ],
+      "dependents": [
+        "packages/tokens/src/index.ts",
+        "packages/tokens/src/tokens/themes.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/tokens/themes.ts",
+      "name": "themes.ts",
+      "dir": "packages/tokens/src/tokens",
+      "ext": ".ts",
+      "lines": 115,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/tokens/semantic.ts"
+      ],
+      "dependents": [
+        "packages/tokens/src/generated/css-strings.ts",
+        "packages/tokens/src/index.ts"
+      ]
+    },
+    {
+      "path": "packages/tokens/src/tokens.test.ts",
+      "name": "tokens.test.ts",
+      "dir": "packages/tokens/src",
+      "ext": ".ts",
+      "lines": 139,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "packages/tokens/src/index.ts"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/tsconfig.json",
+      "name": "tsconfig.json",
+      "dir": "packages/tokens",
+      "ext": ".json",
+      "lines": 10,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "packages/tokens/tsconfig.tokens.json",
+      "name": "tsconfig.tokens.json",
+      "dir": "packages/tokens",
+      "ext": ".json",
+      "lines": 9,
+      "layer": "tokens",
+      "componentSlug": null,
+      "folderSummary": "Canonical design tokens, CSS custom properties, theme files, and machine-readable token catalog for the agency design system.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "playwright.config.ts",
+      "name": "playwright.config.ts",
+      "dir": ".",
+      "ext": ".ts",
+      "lines": 23,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "name": "pnpm-workspace.yaml",
+      "dir": ".",
+      "ext": ".yaml",
+      "lines": 4,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "README.md",
+      "name": "README.md",
+      "dir": ".",
+      "ext": ".md",
+      "lines": 28,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "scripts/build-structure.mjs",
+      "name": "build-structure.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 280,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": [
+        "scripts/build-structure.test.ts"
+      ]
+    },
+    {
+      "path": "scripts/build-structure.test.ts",
+      "name": "build-structure.test.ts",
+      "dir": "scripts",
+      "ext": ".ts",
+      "lines": 32,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [
+        "scripts/build-structure.mjs"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "scripts/check-boundaries.mjs",
+      "name": "check-boundaries.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 85,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "scripts/new-component.mjs",
+      "name": "new-component.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 274,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [
+        "packages/components/src/index.ts"
+      ],
+      "dependents": [
+        "scripts/new-component.test.ts"
+      ]
+    },
+    {
+      "path": "scripts/new-component.test.ts",
+      "name": "new-component.test.ts",
+      "dir": "scripts",
+      "ext": ".ts",
+      "lines": 71,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [
+        "scripts/new-component.mjs"
+      ],
+      "dependents": []
+    },
+    {
+      "path": "scripts/README.md",
+      "name": "README.md",
+      "dir": "scripts",
+      "ext": ".md",
+      "lines": 11,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "scripts/run-lighthouse.mjs",
+      "name": "run-lighthouse.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 167,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "scripts/validate-packages.mjs",
+      "name": "validate-packages.mjs",
+      "dir": "scripts",
+      "ext": ".mjs",
+      "lines": 106,
+      "layer": "scripts",
+      "componentSlug": null,
+      "folderSummary": "Workspace automation scripts for architectural boundary checks, component scaffolding, repository structure scanning, Lighthouse auditing, package validation, and consumer verification.",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tests/e2e/a11y.spec.ts",
+      "name": "a11y.spec.ts",
+      "dir": "tests/e2e",
+      "ext": ".ts",
+      "lines": 182,
+      "layer": "tests",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tests/e2e/keyboard.spec.ts",
+      "name": "keyboard.spec.ts",
+      "dir": "tests/e2e",
+      "ext": ".ts",
+      "lines": 133,
+      "layer": "tests",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tests/e2e/reference.spec.ts",
+      "name": "reference.spec.ts",
+      "dir": "tests/e2e",
+      "ext": ".ts",
+      "lines": 107,
+      "layer": "tests",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tests/e2e/structure.spec.ts",
+      "name": "structure.spec.ts",
+      "dir": "tests/e2e",
+      "ext": ".ts",
+      "lines": 88,
+      "layer": "tests",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tests/e2e/visual.spec.ts",
+      "name": "visual.spec.ts",
+      "dir": "tests/e2e",
+      "ext": ".ts",
+      "lines": 49,
+      "layer": "tests",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tooling/dependency-cruiser/config.cjs",
+      "name": "config.cjs",
+      "dir": "tooling/dependency-cruiser",
+      "ext": ".cjs",
+      "lines": 62,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tooling/eslint/base.mjs",
+      "name": "base.mjs",
+      "dir": "tooling/eslint",
+      "ext": ".mjs",
+      "lines": 80,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "eslint.config.mjs"
+      ]
+    },
+    {
+      "path": "tooling/prettier/config.mjs",
+      "name": "config.mjs",
+      "dir": "tooling/prettier",
+      "ext": ".mjs",
+      "lines": 17,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        ".prettierrc.mjs"
+      ]
+    },
+    {
+      "path": "tooling/README.md",
+      "name": "README.md",
+      "dir": "tooling",
+      "ext": ".md",
+      "lines": 4,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": "Shared configurations for TypeScript (`tsconfig/`), ESLint (`eslint/`), Prettier (`prettier/`), Stylelint (`stylelint/`), dependency-cruiser (`dependency-cruiser/`), and Vitest (`vitest/`).",
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tooling/stylelint/config.mjs",
+      "name": "config.mjs",
+      "dir": "tooling/stylelint",
+      "ext": ".mjs",
+      "lines": 30,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [
+        "tooling/stylelint/no-hardcoded-tokens.mjs"
+      ],
+      "dependents": [
+        ".stylelintrc.mjs"
+      ]
+    },
+    {
+      "path": "tooling/stylelint/no-hardcoded-tokens.mjs",
+      "name": "no-hardcoded-tokens.mjs",
+      "dir": "tooling/stylelint",
+      "ext": ".mjs",
+      "lines": 283,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": [
+        "tooling/stylelint/config.mjs"
+      ]
+    },
+    {
+      "path": "tooling/tsconfig/astro.json",
+      "name": "astro.json",
+      "dir": "tooling/tsconfig",
+      "ext": ".json",
+      "lines": 10,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tooling/tsconfig/base.json",
+      "name": "base.json",
+      "dir": "tooling/tsconfig",
+      "ext": ".json",
+      "lines": 21,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "tooling/vitest/base.mjs",
+      "name": "base.mjs",
+      "dir": "tooling/vitest",
+      "ext": ".mjs",
+      "lines": 10,
+      "layer": "tooling",
+      "componentSlug": null,
+      "folderSummary": null,
+      "imports": [],
+      "dependents": []
+    },
+    {
+      "path": "vitest.config.ts",
+      "name": "vitest.config.ts",
+      "dir": ".",
+      "ext": ".ts",
+      "lines": 10,
+      "layer": "root",
+      "componentSlug": null,
+      "folderSummary": "Production frontend design system and component platform built with Astro 7, TypeScript (strict), CSS Modules, semantic design tokens, and shared content adapters.",
+      "imports": [],
+      "dependents": []
+    }
+  ],
+  "edges": [
+    {
+      "from": ".prettierrc.mjs",
+      "to": "tooling/prettier/config.mjs"
+    },
+    {
+      "from": ".stylelintrc.mjs",
+      "to": "tooling/stylelint/config.mjs"
+    },
+    {
+      "from": "apps/reference/src/components/ComponentPlayground.tsx",
+      "to": "apps/reference/src/components/CodeMirrorPanel.tsx"
+    },
+    {
+      "from": "apps/reference/src/components/ComponentPlayground.tsx",
+      "to": "apps/reference/src/components/ComponentPlayground.module.css"
+    },
+    {
+      "from": "apps/reference/src/components/ComponentPlayground.tsx",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "apps/reference/src/components/ComponentPlayground.tsx",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "apps/reference/src/components/SearchBar.tsx",
+      "to": "apps/reference/src/components/SearchBar.module.css"
+    },
+    {
+      "from": "apps/reference/src/components/StructureExplorer.tsx",
+      "to": "apps/reference/src/components/StructureExplorer.module.css"
+    },
+    {
+      "from": "apps/reference/src/components/ThemeSwitcher.tsx",
+      "to": "apps/reference/src/components/ThemeSwitcher.module.css"
+    },
+    {
+      "from": "apps/reference/src/components/ThemeSwitcher.tsx",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "apps/reference/src/components/SearchBar.tsx"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "apps/reference/src/components/ThemeSwitcher.tsx"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "apps/reference/src/lib/registry.ts"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "apps/reference/src/styles/ReferenceLayout.module.css"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "apps/reference/src/styles/reference.css"
+    },
+    {
+      "from": "apps/reference/src/layouts/ReferenceLayout.astro",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "apps/reference/src/lib/registry.ts",
+      "to": "apps/reference/src/generated/accessibility-report.json"
+    },
+    {
+      "from": "apps/reference/src/lib/registry.ts",
+      "to": "apps/reference/src/generated/props-docs.json"
+    },
+    {
+      "from": "apps/reference/src/lib/registry.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "apps/reference/src/pages/404.astro",
+      "to": "apps/reference/src/layouts/ReferenceLayout.astro"
+    },
+    {
+      "from": "apps/reference/src/pages/404.astro",
+      "to": "apps/reference/src/styles/Pages.module.css"
+    },
+    {
+      "from": "apps/reference/src/pages/components/[slug].astro",
+      "to": "apps/reference/src/components/ComponentPlayground.tsx"
+    },
+    {
+      "from": "apps/reference/src/pages/components/[slug].astro",
+      "to": "apps/reference/src/layouts/ReferenceLayout.astro"
+    },
+    {
+      "from": "apps/reference/src/pages/components/[slug].astro",
+      "to": "apps/reference/src/lib/registry.ts"
+    },
+    {
+      "from": "apps/reference/src/pages/components/[slug].astro",
+      "to": "apps/reference/src/styles/Pages.module.css"
+    },
+    {
+      "from": "apps/reference/src/pages/index.astro",
+      "to": "apps/reference/src/layouts/ReferenceLayout.astro"
+    },
+    {
+      "from": "apps/reference/src/pages/index.astro",
+      "to": "apps/reference/src/lib/registry.ts"
+    },
+    {
+      "from": "apps/reference/src/pages/index.astro",
+      "to": "apps/reference/src/styles/Pages.module.css"
+    },
+    {
+      "from": "apps/reference/src/pages/index.astro",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "apps/reference/src/pages/stories/[slug].astro",
+      "to": "apps/reference/src/lib/registry.ts"
+    },
+    {
+      "from": "apps/reference/src/pages/stories/[slug].astro",
+      "to": "apps/reference/src/styles/reference.css"
+    },
+    {
+      "from": "apps/reference/src/pages/structure.astro",
+      "to": "apps/reference/src/components/StructureExplorer.tsx"
+    },
+    {
+      "from": "apps/reference/src/pages/structure.astro",
+      "to": "apps/reference/src/layouts/ReferenceLayout.astro"
+    },
+    {
+      "from": "apps/reference/src/pages/structure.astro",
+      "to": "apps/reference/src/styles/Pages.module.css"
+    },
+    {
+      "from": "apps/reference/src/pages/tokens.astro",
+      "to": "apps/reference/src/layouts/ReferenceLayout.astro"
+    },
+    {
+      "from": "apps/reference/src/pages/tokens.astro",
+      "to": "apps/reference/src/styles/Pages.module.css"
+    },
+    {
+      "from": "apps/reference/src/pages/tokens.astro",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "apps/reference/src/styles/reference.css",
+      "to": "packages/tokens/src/generated/tokens.css"
+    },
+    {
+      "from": "apps/reference/src/styles/reference.css",
+      "to": "packages/tokens/src/themes/client-x.css"
+    },
+    {
+      "from": "apps/reference/src/styles/reference.css",
+      "to": "packages/tokens/src/themes/client-y.css"
+    },
+    {
+      "from": "apps/reference/src/styles/reference.css",
+      "to": "packages/tokens/src/themes/dark.css"
+    },
+    {
+      "from": "apps/reference/src/styles/reference.css",
+      "to": "packages/tokens/src/themes/default.css"
+    },
+    {
+      "from": "eslint.config.mjs",
+      "to": "tooling/eslint/base.mjs"
+    },
+    {
+      "from": "packages/components/README.md",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/README.md",
+      "to": "packages/tokens/src/generated/tokens.css"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/index.ts",
+      "to": "packages/components/src/blocks/MediaCard/MediaCard.astro"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.astro",
+      "to": "packages/components/src/blocks/MediaCard/MediaCard.module.css"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.astro",
+      "to": "packages/components/src/ui/Button/index.ts"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.astro",
+      "to": "packages/components/src/ui/Card/index.ts"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/blocks/MediaCard/MediaCard.test.ts",
+      "to": "packages/components/src/blocks/MediaCard/MediaCard.astro"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/blocks/MediaCard/index.ts"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/sections/CtaBanner/index.ts"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/sections/FAQ/index.ts"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/sections/Hero/index.ts"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/ui/Button/index.ts"
+    },
+    {
+      "from": "packages/components/src/index.ts",
+      "to": "packages/components/src/ui/Card/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/CtaBanner.astro",
+      "to": "packages/components/src/sections/CtaBanner/CtaBanner.module.css"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/CtaBanner.astro",
+      "to": "packages/components/src/ui/Button/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/CtaBanner.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/CtaBanner.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/CtaBanner.test.ts",
+      "to": "packages/components/src/sections/CtaBanner/CtaBanner.astro"
+    },
+    {
+      "from": "packages/components/src/sections/CtaBanner/index.ts",
+      "to": "packages/components/src/sections/CtaBanner/CtaBanner.astro"
+    },
+    {
+      "from": "packages/components/src/sections/FAQ/FAQ.astro",
+      "to": "packages/components/src/sections/FAQ/FAQ.module.css"
+    },
+    {
+      "from": "packages/components/src/sections/FAQ/FAQ.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/FAQ/FAQ.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/sections/FAQ/FAQ.test.ts",
+      "to": "packages/components/src/sections/FAQ/FAQ.astro"
+    },
+    {
+      "from": "packages/components/src/sections/FAQ/index.ts",
+      "to": "packages/components/src/sections/FAQ/FAQ.astro"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/Hero.astro",
+      "to": "packages/components/src/sections/Hero/Hero.module.css"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/Hero.astro",
+      "to": "packages/components/src/ui/Button/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/Hero.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/Hero.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/Hero.test.ts",
+      "to": "packages/components/src/sections/Hero/Hero.astro"
+    },
+    {
+      "from": "packages/components/src/sections/Hero/index.ts",
+      "to": "packages/components/src/sections/Hero/Hero.astro"
+    },
+    {
+      "from": "packages/components/src/ui/Button/Button.astro",
+      "to": "packages/components/src/ui/Button/Button.module.css"
+    },
+    {
+      "from": "packages/components/src/ui/Button/Button.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/ui/Button/Button.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/ui/Button/Button.test.ts",
+      "to": "packages/components/src/ui/Button/Button.astro"
+    },
+    {
+      "from": "packages/components/src/ui/Button/index.ts",
+      "to": "packages/components/src/ui/Button/Button.astro"
+    },
+    {
+      "from": "packages/components/src/ui/Card/Card.astro",
+      "to": "packages/components/src/ui/Card/Card.module.css"
+    },
+    {
+      "from": "packages/components/src/ui/Card/Card.story.ts",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "packages/components/src/ui/Card/Card.story.ts",
+      "to": "packages/components/src/story-types.ts"
+    },
+    {
+      "from": "packages/components/src/ui/Card/Card.test.ts",
+      "to": "packages/components/src/ui/Card/Card.astro"
+    },
+    {
+      "from": "packages/components/src/ui/Card/index.ts",
+      "to": "packages/components/src/ui/Card/Card.astro"
+    },
+    {
+      "from": "packages/content/src/cms-adapter.ts",
+      "to": "packages/content/src/cms-mappers.ts"
+    },
+    {
+      "from": "packages/content/src/cms-adapter.ts",
+      "to": "packages/content/src/schemas.ts"
+    },
+    {
+      "from": "packages/content/src/cms-adapter.ts",
+      "to": "packages/content/src/types.ts"
+    },
+    {
+      "from": "packages/content/src/config.ts",
+      "to": "packages/content/src/cms-adapter.ts"
+    },
+    {
+      "from": "packages/content/src/config.ts",
+      "to": "packages/content/src/markdown-adapter.ts"
+    },
+    {
+      "from": "packages/content/src/config.ts",
+      "to": "packages/content/src/types.ts"
+    },
+    {
+      "from": "packages/content/src/content.test.ts",
+      "to": "packages/content/src/index.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/cms-adapter.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/cms-mappers.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/config.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/markdown-adapter.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/presenters.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/schemas.ts"
+    },
+    {
+      "from": "packages/content/src/index.ts",
+      "to": "packages/content/src/types.ts"
+    },
+    {
+      "from": "packages/content/src/markdown-adapter.ts",
+      "to": "packages/content/src/schemas.ts"
+    },
+    {
+      "from": "packages/content/src/markdown-adapter.ts",
+      "to": "packages/content/src/types.ts"
+    },
+    {
+      "from": "packages/content/src/parity.test.ts",
+      "to": "packages/content/src/index.ts"
+    },
+    {
+      "from": "packages/content/src/presenters.ts",
+      "to": "packages/content/src/schemas.ts"
+    },
+    {
+      "from": "packages/content/src/presenters.ts",
+      "to": "packages/content/src/types.ts"
+    },
+    {
+      "from": "packages/content/src/types.ts",
+      "to": "packages/content/src/schemas.ts"
+    },
+    {
+      "from": "packages/tokens/README.md",
+      "to": "packages/tokens/src/generated/tokens.css"
+    },
+    {
+      "from": "packages/tokens/README.md",
+      "to": "packages/tokens/src/themes/client-x.css"
+    },
+    {
+      "from": "packages/tokens/src/generated/css-strings.ts",
+      "to": "packages/tokens/src/tokens/themes.ts"
+    },
+    {
+      "from": "packages/tokens/src/generated/tokens.css",
+      "to": "packages/tokens/src/generated/primitives.css"
+    },
+    {
+      "from": "packages/tokens/src/generated/tokens.css",
+      "to": "packages/tokens/src/generated/semantic.css"
+    },
+    {
+      "from": "packages/tokens/src/index.ts",
+      "to": "packages/tokens/src/generated/css-strings.ts"
+    },
+    {
+      "from": "packages/tokens/src/index.ts",
+      "to": "packages/tokens/src/generated/tokens-catalog.json"
+    },
+    {
+      "from": "packages/tokens/src/index.ts",
+      "to": "packages/tokens/src/tokens/primitives.ts"
+    },
+    {
+      "from": "packages/tokens/src/index.ts",
+      "to": "packages/tokens/src/tokens/semantic.ts"
+    },
+    {
+      "from": "packages/tokens/src/index.ts",
+      "to": "packages/tokens/src/tokens/themes.ts"
+    },
+    {
+      "from": "packages/tokens/src/tokens/semantic.ts",
+      "to": "packages/tokens/src/tokens/primitives.ts"
+    },
+    {
+      "from": "packages/tokens/src/tokens/themes.ts",
+      "to": "packages/tokens/src/tokens/semantic.ts"
+    },
+    {
+      "from": "packages/tokens/src/tokens.test.ts",
+      "to": "packages/tokens/src/index.ts"
+    },
+    {
+      "from": "scripts/build-structure.test.ts",
+      "to": "scripts/build-structure.mjs"
+    },
+    {
+      "from": "scripts/new-component.mjs",
+      "to": "packages/components/src/index.ts"
+    },
+    {
+      "from": "scripts/new-component.test.ts",
+      "to": "scripts/new-component.mjs"
+    },
+    {
+      "from": "tooling/stylelint/config.mjs",
+      "to": "tooling/stylelint/no-hardcoded-tokens.mjs"
+    }
+  ]
+}

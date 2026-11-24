@@ -1,21 +1,27 @@
 ---
+import StructureExplorer, { type StructureManifest } from '../components/StructureExplorer';
+import structureJson from '../generated/structure.json';
 import ReferenceLayout from '../layouts/ReferenceLayout.astro';
 import styles from '../styles/Pages.module.css';
+
+const manifest = structureJson as StructureManifest;
 ---
 
 <ReferenceLayout
   title="Structure Explorer"
-  description="Interactive repository architecture tree and dependency graph."
+  description="Interactive build-time repository tree and 2D dependency graph for the Astro design system."
   activeRoute="structure"
 >
   <section class={styles.heroIntro}>
     <p class={styles.eyebrow}>Architecture Explorer</p>
-    <h1 class={styles.pageTitle}>Repository Structure Explorer</h1>
+    <h1 class={styles.pageTitle}>Repository Structure &amp; Dependency Graph</h1>
     <p class={styles.lead}>
-      Interactive folder tree and 2D dependency graph are scheduled for Stage 6.
+      Generated at build time from {manifest.totalFiles} workspace files and {manifest.totalEdges}{' '}
+      resolved internal edges. Selecting a file in either the Tree View or 2D Dependency Graph syncs
+      the shared URL hash (<code class={styles.inlineCode}>#path=...</code>) and links directly to
+      component docs.
     </p>
-    <a href="/" class={styles.linkButton}>
-      Back to Component Overview
-    </a>
   </section>
+
+  <StructureExplorer client:visible manifest={manifest} />
 </ReferenceLayout>
