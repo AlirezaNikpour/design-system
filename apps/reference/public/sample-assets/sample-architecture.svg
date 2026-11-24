@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Sample Three-Layer Architecture Diagram</title>
+  <desc id="arch-desc">Sample diagram showing Design Tokens feeding UI Primitives, Blocks, and Astro Page Sections.</desc>
+  <rect width="800" height="500" rx="20" fill="#f1f5f9"/>
+  <rect x="48" y="48" width="704" height="84" rx="12" fill="#0f172a"/>
+  <text x="400" y="98" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="22" font-weight="700">Sample Illustration: @agency/tokens (Primitives + Semantic Themes)</text>
+  <rect x="48" y="164" width="212" height="128" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="154" y="218" text-anchor="middle" fill="#1d4ed8" font-family="system-ui, sans-serif" font-size="18" font-weight="700">UI Layer</text>
+  <text x="154" y="248" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="15">Button, Card</text>
+  <rect x="294" y="164" width="212" height="128" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="400" y="218" text-anchor="middle" fill="#1d4ed8" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Blocks Layer</text>
+  <text x="400" y="248" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="15">MediaCard</text>
+  <rect x="540" y="164" width="212" height="128" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="646" y="218" text-anchor="middle" fill="#1d4ed8" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Sections Layer</text>
+  <text x="646" y="248" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="15">Hero, FAQ, CtaBanner</text>
+  <rect x="48" y="324" width="704" height="128" rx="12" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="400" y="382" text-anchor="middle" fill="#1e40af" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Static Astro Pages + Pluggable Content Adapters</text>
+  <text x="400" y="414" text-anchor="middle" fill="#1e3a8a" font-family="system-ui, sans-serif" font-size="15">Markdown / MDX / YAML  or  Headless CMS (REST &amp; GraphQL)</text>
+</svg>

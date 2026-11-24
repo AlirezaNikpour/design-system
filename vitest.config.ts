@@ -1,3 +1,9 @@
-import { baseVitestConfig } from './tooling/vitest/base.mjs';
+import { getViteConfig } from 'astro/config';
 
-export default baseVitestConfig;
+export default getViteConfig({
+  test: {
+    environment: 'node',
+    include: ['packages/**/*.test.ts', 'scripts/**/*.test.ts'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.astro/**', 'tests/e2e/**'],
+  },
+});

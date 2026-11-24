@@ -1,0 +1,60 @@
+---
+import styles from './FAQ.module.css';
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+  defaultOpen?: boolean;
+}
+
+export interface Props {
+  /** Section heading displayed above the disclosure list */
+  heading?: string;
+  /** Optional supporting summary copy */
+  lead?: string;
+  /** Array of accessible question-and-answer items */
+  items: readonly FaqItem[];
+  /** Optional section landmark ID */
+  id?: string;
+  /** Heading level for page outline consistency */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  heading = 'Frequently Asked Questions',
+  lead,
+  items,
+  id,
+  headingLevel = 'h2',
+} = Astro.props;
+
+const Heading = headingLevel;
+const headingId = id ? `${id}-heading` : undefined;
+---
+
+<section class={styles.section} id={id} aria-labelledby={headingId}>
+  <div class={styles.inner}>
+    <header class={styles.header}>
+      <Heading class={styles.heading} id={headingId}>
+        {heading}
+      </Heading>
+      {lead && <p class={styles.lead}>{lead}</p>}
+    </header>
+
+    <div class={styles.list}>
+      {items.map((item) => (
+        <details class={styles.item} open={item.defaultOpen}>
+          <summary class={styles.summary}>
+            <span class={styles.question}>{item.question}</span>
+            <span class={styles.indicator} aria-hidden="true">
+              +
+            </span>
+          </summary>
+          <div class={styles.answer}>
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

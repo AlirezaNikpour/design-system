@@ -17,15 +17,20 @@
     "README.md"
   ],
   "scripts": {
-    "check": "tsc -p tsconfig.json --noEmit",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "astro check",
+    "typecheck": "astro check",
     "test": "vitest run"
   },
   "dependencies": {
-    "@agency/tokens": "workspace:^"
+    "@agency/tokens": "workspace:^",
+    "gsap": "^3.15.1"
   },
   "peerDependencies": {
     "astro": "^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.4.13"
   },
   "publishConfig": {
     "access": "restricted",

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="tok-title tok-desc">
+  <title id="tok-title">Sample Semantic Token Swatches</title>
+  <desc id="tok-desc">Sample illustration comparing semantic color swatches across four design system themes.</desc>
+  <rect width="800" height="600" rx="20" fill="#f8fafc"/>
+  <text x="48" y="72" fill="#0f172a" font-family="system-ui, sans-serif" font-size="24" font-weight="700">Sample Token Theme Matrix</text>
+  <rect x="48" y="108" width="336" height="204" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="72" y="132" width="64" height="64" rx="8" fill="#1d4ed8"/>
+  <text x="156" y="160" fill="#0f172a" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Default Light</text>
+  <text x="156" y="188" fill="#475569" font-family="monospace" font-size="14">--color-primary</text>
+  <rect x="416" y="108" width="336" height="204" rx="12" fill="#0b1120" stroke="#334155" stroke-width="2"/>
+  <rect x="440" y="132" width="64" height="64" rx="8" fill="#60a5fa"/>
+  <text x="524" y="160" fill="#f1f5f9" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Dark Slate</text>
+  <text x="524" y="188" fill="#94a3b8" font-family="monospace" font-size="14">--color-primary</text>
+  <rect x="48" y="344" width="336" height="204" rx="12" fill="#faf7f2" stroke="#d6cfc5" stroke-width="2"/>
+  <rect x="72" y="368" width="64" height="64" rx="4" fill="#9a3412"/>
+  <text x="156" y="396" fill="#1c1917" font-family="Georgia, serif" font-size="18" font-weight="700">Client X (Sample)</text>
+  <text x="156" y="424" fill="#57534e" font-family="monospace" font-size="14">--font-heading: serif</text>
+  <rect x="416" y="344" width="336" height="204" rx="12" fill="#f3f7fa" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="440" y="368" width="64" height="64" rx="16" fill="#047857"/>
+  <text x="524" y="396" fill="#0a192f" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Client Y (Sample)</text>
+  <text x="524" y="424" fill="#475569" font-family="monospace" font-size="14">--radius-lg: 20px</text>
+</svg>

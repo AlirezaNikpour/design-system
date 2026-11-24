@@ -1,0 +1,51 @@
+---
+import styles from './Card.module.css';
+
+export interface Props {
+  /** Surface elevation style mapped to semantic tokens */
+  variant?: 'raised' | 'outlined' | 'sunken';
+  /** Inner spacing scale */
+  padding?: 'sm' | 'md' | 'lg';
+  /** Adds hover elevation and border emphasis for interactive cards */
+  interactive?: boolean;
+  /** Semantic HTML container tag */
+  as?: 'div' | 'article' | 'section';
+  /** Additional classes */
+  class?: string;
+}
+
+const {
+  variant = 'raised',
+  padding = 'md',
+  interactive = false,
+  as = 'div',
+  class: className = '',
+} = Astro.props;
+
+const Tag = as;
+const classes = [
+  styles.card,
+  styles[`variant-${variant}`],
+  styles[`padding-${padding}`],
+  interactive ? styles.interactive : '',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<Tag class={classes}>
+  {Astro.slots.has('header') && (
+    <div class={styles.header}>
+      <slot name="header" />
+    </div>
+  )}
+  <div class={styles.body}>
+    <slot />
+  </div>
+  {Astro.slots.has('footer') && (
+    <div class={styles.footer}>
+      <slot name="footer" />
+    </div>
+  )}
+</Tag>

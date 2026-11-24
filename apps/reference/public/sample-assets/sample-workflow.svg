@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-labelledby="wf-title wf-desc">
+  <title id="wf-title">Sample Delivery Quality Gate Workflow</title>
+  <desc id="wf-desc">Sample graphic depicting automated linting, Astro checks, axe-core accessibility, and visual baselines.</desc>
+  <rect width="800" height="450" rx="20" fill="#0f172a"/>
+  <text x="48" y="72" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="700">Sample Automated Quality Pipeline</text>
+  <rect x="48" y="112" width="160" height="110" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <text x="128" y="160" text-anchor="middle" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="16" font-weight="700">1. Tokens &amp; Lint</text>
+  <text x="128" y="186" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Stylelint + TS</text>
+  <rect x="232" y="112" width="160" height="110" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <text x="312" y="160" text-anchor="middle" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="16" font-weight="700">2. Parity</text>
+  <text x="312" y="186" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">MD vs CMS</text>
+  <rect x="416" y="112" width="160" height="110" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <text x="496" y="160" text-anchor="middle" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="16" font-weight="700">3. A11y + Tab</text>
+  <text x="496" y="186" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">axe-core + Keys</text>
+  <rect x="600" y="112" width="152" height="110" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2"/>
+  <text x="676" y="160" text-anchor="middle" fill="#4ade80" font-family="system-ui, sans-serif" font-size="16" font-weight="700">4. Release</text>
+  <text x="676" y="186" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">LH &gt; 95 + Pack</text>
+  <rect x="48" y="264" width="704" height="132" rx="12" fill="#131c31" stroke="#334155" stroke-width="2"/>
+  <text x="400" y="324" text-anchor="middle" fill="#f1f5f9" font-family="system-ui, sans-serif" font-size="18" font-weight="600">Changesets -&gt; GitHub Packages -&gt; pnpm update in project-starter</text>
+  <text x="400" y="356" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">Sample Agency Release Lifecycle</text>
+</svg>

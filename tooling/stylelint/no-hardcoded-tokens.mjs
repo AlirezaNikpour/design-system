@@ -12,11 +12,17 @@ const COLOR_PROPS = new Set([
   'color',
   'background',
   'background-color',
+  'border',
+  'border-top',
+  'border-right',
+  'border-bottom',
+  'border-left',
   'border-color',
   'border-top-color',
   'border-right-color',
   'border-bottom-color',
   'border-left-color',
+  'outline',
   'outline-color',
   'fill',
   'stroke',
@@ -152,6 +158,12 @@ const plugin = stylelint.createPlugin(ruleName, (primaryOption) => {
           }
         } else if (
           prop !== 'box-shadow' &&
+          prop !== 'border' &&
+          prop !== 'border-top' &&
+          prop !== 'border-right' &&
+          prop !== 'border-bottom' &&
+          prop !== 'border-left' &&
+          prop !== 'outline' &&
           !hasTokenVar(value) &&
           !tokens.every((t) => STRUCTURAL_KEYWORDS.has(t))
         ) {

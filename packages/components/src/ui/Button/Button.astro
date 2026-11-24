@@ -1,0 +1,67 @@
+---
+import styles from './Button.module.css';
+
+export interface Props {
+  /** Visual style variant mapped to semantic design tokens */
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  /** Button sizing scale */
+  size?: 'sm' | 'md' | 'lg';
+  /** Renders as an anchor tag when provided */
+  href?: string;
+  /** Native button type when rendered as <button> */
+  type?: 'button' | 'submit' | 'reset';
+  /** Disables interaction and announces disabled state */
+  disabled?: boolean;
+  /** Expands button to 100% container width */
+  fullWidth?: boolean;
+  /** Optional accessible label when button text alone needs clarification */
+  ariaLabel?: string;
+  /** Optional link target attribute when href is provided */
+  target?: '_self' | '_blank';
+  /** Additional class names from parent layouts */
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  fullWidth = false,
+  ariaLabel,
+  target,
+  class: className = '',
+} = Astro.props;
+
+const classes = [
+  styles.button,
+  styles[`variant-${variant}`],
+  styles[`size-${size}`],
+  fullWidth ? styles.fullWidth : '',
+  disabled ? styles.disabled : '',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const rel = target === '_blank' ? 'noopener noreferrer' : undefined;
+---
+
+{href ? (
+  <a
+    class={classes}
+    href={disabled ? undefined : href}
+    aria-disabled={disabled ? 'true' : undefined}
+    aria-label={ariaLabel}
+    tabindex={disabled ? -1 : undefined}
+    target={target}
+    rel={rel}
+  >
+    <slot />
+  </a>
+) : (
+  <button class={classes} type={type} disabled={disabled} aria-label={ariaLabel}>
+    <slot />
+  </button>
+)}

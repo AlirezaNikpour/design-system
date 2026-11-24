@@ -1,0 +1,89 @@
+---
+import { Card } from '../../ui/Card/index.js';
+import { Button } from '../../ui/Button/index.js';
+import styles from './MediaCard.module.css';
+
+export interface Props {
+  /** Card heading text */
+  title: string;
+  /** Concise summary text */
+  description: string;
+  /** Image source URL or local asset path */
+  imageSrc: string;
+  /** Required accessible alt text describing the image */
+  imageAlt: string;
+  /** Explicit intrinsic image width to prevent layout shift */
+  imageWidth?: number;
+  /** Explicit intrinsic image height to prevent layout shift */
+  imageHeight?: number;
+  /** Optional category/status badge shown above the title */
+  badge?: string;
+  /** Optional call-to-action button label */
+  ctaLabel?: string;
+  /** Optional call-to-action link destination */
+  ctaHref?: string;
+  /** Visual framing aspect ratio */
+  aspectRatio?: '16/9' | '4/3' | '1/1';
+  /** Heading element level for proper document outline */
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Card surface variant */
+  variant?: 'raised' | 'outlined';
+}
+
+const {
+  title,
+  description,
+  imageSrc,
+  imageAlt,
+  imageWidth = 800,
+  imageHeight = 450,
+  badge,
+  ctaLabel,
+  ctaHref,
+  aspectRatio = '16/9',
+  headingLevel = 'h3',
+  variant = 'raised',
+} = Astro.props;
+
+const Heading = headingLevel;
+const ratioClass =
+  aspectRatio === '4/3'
+    ? styles.ratio4x3
+    : aspectRatio === '1/1'
+      ? styles.ratio1x1
+      : styles.ratio16x9;
+---
+
+<Card
+  variant={variant}
+  padding="md"
+  interactive={Boolean(ctaHref)}
+  as="article"
+  class={styles.mediaCard}
+>
+  <div class:list={[styles.mediaFrame, ratioClass]}>
+    <img
+      src={imageSrc}
+      alt={imageAlt}
+      width={imageWidth}
+      height={imageHeight}
+      loading="lazy"
+      decoding="async"
+      class={styles.image}
+    />
+  </div>
+
+  <div class={styles.content}>
+    {badge && <span class={styles.badge}>{badge}</span>}
+    <Heading class={styles.title}>{title}</Heading>
+    <p class={styles.description}>{description}</p>
+  </div>
+
+  {ctaLabel && ctaHref && (
+    <div slot="footer" class={styles.actions}>
+      <Button href={ctaHref} variant="outline" size="sm">
+        {ctaLabel}
+      </Button>
+    </div>
+  )}
+</Card>
