@@ -14,8 +14,10 @@ const STORAGE_KEY = 'agency-ds-theme';
 export default function ThemeSwitcher() {
   const selectId = useId();
   const [theme, setTheme] = useState<ThemeId>('default');
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setHydrated(true);
     const current = document.documentElement.getAttribute('data-theme') as ThemeId | null;
     if (current && THEME_OPTIONS.some((t) => t.id === current)) {
       setTheme(current);
@@ -49,6 +51,7 @@ export default function ThemeSwitcher() {
       </label>
       <select
         id={selectId}
+        data-theme-ready={hydrated ? 'true' : 'false'}
         value={theme}
         onChange={(e) => applyTheme(e.target.value as ThemeId)}
         className={styles.select}

@@ -90,7 +90,9 @@ const previewFrameId = `preview-frame-${story.slug}`;
             Copy Astro Code
           </button>
         </div>
-        <pre id={`usage-${idx}`} class={styles.codePre}><code>{example.code}</code></pre>
+        <pre id={`usage-${idx}`} tabindex={0} class={styles.codePre} aria-label={example.title}>
+          <code>{example.code}</code>
+        </pre>
       </div>
     ))}
 
@@ -101,7 +103,14 @@ const previewFrameId = `preview-frame-${story.slug}`;
           Copy HTML
         </button>
       </div>
-      <pre id="rendered-html-output" class={styles.codePre}><code>{defaultHtml.trim()}</code></pre>
+      <pre
+        id="rendered-html-output"
+        tabindex={0}
+        class={styles.codePre}
+        aria-label="Build-rendered HTML output"
+      >
+        <code>{defaultHtml.trim()}</code>
+      </pre>
     </div>
   </section>
 

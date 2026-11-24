@@ -87,12 +87,19 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function sanitizeContainerHtml(rawHtml: string): string {
+  return rawHtml
+    .replace(/<script\b[^>]*src="[^"]*\?astro&amp;type=script[^"]*"[^>]*><\/script>/gi, '')
+    .replace(/<script\b[^>]*src="[^"]*\?astro&type=script[^"]*"[^>]*><\/script>/gi, '')
+    .trim();
+}
+
 /**
  * Normalizes Vite CSS Module hashed class names into readable `ds-<component>-<class>` names
  * so the CodePen-style HTML and CSS editors stay aligned and intuitive inside the sandbox iframe.
  */
 function buildDehashedPlaygroundAssets(rawHtml: string): { html: string; css: string } {
-  let html = inlineSampleAssetsForSandbox(rawHtml);
+  let html = inlineSampleAssetsForSandbox(sanitizeContainerHtml(rawHtml));
   const cssBlocks: string[] = [];
 
   for (const [modPath, modObj] of Object.entries(cssModuleMaps)) {
@@ -197,18 +204,22 @@ export async function getDiscoveredComponents(): Promise<DiscoveredComponent[]> 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const Component = astroEntry[1].default as any;
 
-      const defaultHtml = await container.renderToString(Component, {
-        props: story.defaultProps,
-        slots: story.defaultSlotHtml ? { default: story.defaultSlotHtml } : undefined,
-      });
+      const defaultHtml = sanitizeContainerHtml(
+        await container.renderToString(Component, {
+          props: story.defaultProps,
+          slots: story.defaultSlotHtml ? { default: story.defaultSlotHtml } : undefined,
+        }),
+      );
 
       const variantsHtml: Record<string, string> = {};
       for (const variant of story.variants) {
         const slot = variant.slotHtml ?? story.defaultSlotHtml;
-        variantsHtml[variant.id] = await container.renderToString(Component, {
-          props: variant.props,
-          slots: slot ? { default: slot } : undefined,
-        });
+        variantsHtml[variant.id] = sanitizeContainerHtml(
+          await container.renderToString(Component, {
+            props: variant.props,
+            slots: slot ? { default: slot } : undefined,
+          }),
+        );
       }
 
       const playground = buildDehashedPlaygroundAssets(defaultHtml);

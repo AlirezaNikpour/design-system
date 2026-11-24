@@ -1,0 +1,125 @@
+name: Pull Request Quality Gates
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality-gates:
+    name: Lint, Test, A11y, Visual, Lighthouse & Preview
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint and formatting checks
+        run: pnpm lint
+
+      - name: Type checking
+        run: pnpm typecheck
+
+      - name: Unit, component container, and adapter parity tests
+        run: pnpm test
+
+      - name: Dependency boundary checks
+        run: pnpm check:boundaries
+
+      - name: Build packages and reference site
+        run: pnpm build
+
+      - name: Validate packed npm tarballs
+        run: pnpm validate:packages
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies on cache hit
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Run Playwright accessibility, keyboard, reference, and visual tests
+        run: pnpm test:e2e
+
+      - name: Upload accessibility report and Playwright output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-and-playwright-reports
+          path: |
+            apps/reference/src/generated/accessibility-report.json
+            test-results/
+            playwright-report/
+
+      - name: Post accessibility report comment on PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const summaryPath = 'test-results/accessibility-summary.md';
+            const body = fs.existsSync(summaryPath)
+              ? fs.readFileSync(summaryPath, 'utf8')
+              : 'Accessibility summary file was not generated.';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((c) =>
+              c.body && c.body.includes('## Accessibility Audit Report')
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Rebuild reference site with updated accessibility report
+        run: pnpm --filter @agency/reference build
+
+      - name: Run Lighthouse performance and SEO gate (>= 95)
+        run: pnpm test:lighthouse
+
+      - name: Deploy Cloudflare Pages Preview
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/reference/dist --project-name=agency-design-system-reference --branch=${{ github.head_ref }}

@@ -19,6 +19,11 @@ export default function SearchBar({ items }: SearchBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const trimmed = query.trim().toLowerCase();
   const matches = useMemo(() => {
@@ -53,7 +58,7 @@ export default function SearchBar({ items }: SearchBarProps) {
   }, []);
 
   return (
-    <div ref={rootRef} className={styles.wrapper}>
+    <div ref={rootRef} className={styles.wrapper} role="search">
       <label htmlFor={inputId} className={styles.srOnly}>
         Search components and design tokens
       </label>
@@ -61,15 +66,14 @@ export default function SearchBar({ items }: SearchBarProps) {
         id={inputId}
         type="search"
         value={query}
+        data-search-ready={hydrated ? 'true' : 'false'}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
         }}
         placeholder="Search components or tokens..."
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-autocomplete="list"
         className={styles.input}
       />
 

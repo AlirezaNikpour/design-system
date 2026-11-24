@@ -7,11 +7,9 @@
     ".": "./src/index.ts"
   },
   "files": [
-    "src/index.ts",
-    "src/env.d.ts",
-    "src/ui",
-    "src/blocks",
-    "src/sections",
+    "src/**/*.ts",
+    "src/**/*.astro",
+    "src/**/*.css",
     "!src/**/*.test.ts",
     "!src/**/*.story.ts",
     "README.md"

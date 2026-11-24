@@ -24,6 +24,7 @@ const { story, Component, variantsHtml } = item;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{story.name} Story — Agency Design System</title>
+    <meta name="description" content={story.summary} />
     <script is:inline>
       (() => {
         const params = new URLSearchParams(window.location.search);

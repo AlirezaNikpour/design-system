@@ -69,7 +69,13 @@ describe('@agency/tokens canonical integrity', () => {
       const secondary = resolveHex(theme.tokens['--color-secondary']);
       const secondaryContrast = resolveHex(theme.tokens['--color-secondary-contrast']);
       const danger = resolveHex(theme.tokens['--color-danger']);
+      const dangerSurface = resolveHex(theme.tokens['--color-danger-surface']);
       const success = resolveHex(theme.tokens['--color-success']);
+      const successSurface = resolveHex(theme.tokens['--color-success-surface']);
+      const warning = resolveHex(theme.tokens['--color-warning']);
+      const warningSurface = resolveHex(theme.tokens['--color-warning-surface']);
+      const info = resolveHex(theme.tokens['--color-info']);
+      const infoSurface = resolveHex(theme.tokens['--color-info-surface']);
 
       expect(contrastRatio(text, surface), `${theme.id} text/surface`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(text, raised), `${theme.id} text/raised`).toBeGreaterThanOrEqual(4.5);
@@ -92,9 +98,29 @@ describe('@agency/tokens canonical integrity', () => {
       expect(contrastRatio(danger, surface), `${theme.id} danger/surface`).toBeGreaterThanOrEqual(
         4.5,
       );
+      expect(
+        contrastRatio(danger, dangerSurface),
+        `${theme.id} danger/dangerSurface`,
+      ).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(success, surface), `${theme.id} success/surface`).toBeGreaterThanOrEqual(
         4.5,
       );
+      expect(
+        contrastRatio(success, successSurface),
+        `${theme.id} success/successSurface`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(warning, surface), `${theme.id} warning/surface`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        contrastRatio(warning, warningSurface),
+        `${theme.id} warning/warningSurface`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(info, surface), `${theme.id} info/surface`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(info, infoSurface),
+        `${theme.id} info/infoSurface`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 

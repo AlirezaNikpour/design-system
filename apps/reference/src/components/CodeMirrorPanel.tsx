@@ -30,9 +30,18 @@ export default function CodeMirrorPanel({
     let cancelled = false;
 
     async function mountEditor() {
-      const [{ EditorState }, { EditorView: CmView }, { basicSetup }, langMod] = await Promise.all([
+      const [
+        { EditorState },
+        { EditorView: CmView },
+        { HighlightStyle, syntaxHighlighting },
+        { tags },
+        { basicSetup },
+        langMod,
+      ] = await Promise.all([
         import('@codemirror/state'),
         import('@codemirror/view'),
+        import('@codemirror/language'),
+        import('@lezer/highlight'),
         import('codemirror'),
         language === 'html'
           ? import('@codemirror/lang-html').then((m) => m.html())
@@ -43,10 +52,53 @@ export default function CodeMirrorPanel({
 
       if (cancelled || !containerRef.current) return;
 
+      // Semantic-token-backed highlight style ensuring >= 4.5:1 WCAG AA contrast across all themes
+      const accessibleHighlight = HighlightStyle.define([
+        { tag: [tags.keyword, tags.operatorKeyword, tags.tagName], color: 'var(--color-primary)' },
+        { tag: [tags.string, tags.attributeValue], color: 'var(--color-success)' },
+        {
+          tag: [tags.attributeName, tags.propertyName, tags.variableName],
+          color: 'var(--color-info)',
+        },
+        { tag: [tags.number, tags.bool, tags.atom], color: 'var(--color-warning)' },
+        { tag: [tags.comment, tags.meta], color: 'var(--color-text-muted)', fontStyle: 'italic' },
+        { tag: [tags.invalid], color: 'var(--color-danger)' },
+        {
+          tag: [tags.punctuation, tags.bracket, tags.angleBracket],
+          color: 'var(--color-text)',
+        },
+      ]);
+
+      const accessibleEditorTheme = CmView.theme({
+        '&': {
+          backgroundColor: 'var(--color-surface)',
+          color: 'var(--color-text)',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '0.8125rem',
+        },
+        '.cm-gutters': {
+          backgroundColor: 'var(--color-surface-sunken)',
+          color: 'var(--color-text-muted)',
+          borderRight: '1px solid var(--color-border)',
+        },
+        '.cm-activeLine': {
+          backgroundColor: 'var(--color-surface-raised)',
+        },
+        '.cm-activeLineGutter': {
+          backgroundColor: 'var(--color-surface-raised)',
+          color: 'var(--color-text)',
+        },
+        '.cm-cursor': {
+          borderLeftColor: 'var(--color-text)',
+        },
+      });
+
       const view = new CmView({
         state: EditorState.create({
           doc: initialValueRef.current,
           extensions: [
+            syntaxHighlighting(accessibleHighlight),
+            accessibleEditorTheme,
             basicSetup,
             langMod,
             CmView.lineWrapping,

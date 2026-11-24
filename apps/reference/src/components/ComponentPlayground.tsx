@@ -85,6 +85,11 @@ export default function ComponentPlayground({
   });
   const [copyFeedback, setCopyFeedback] = useState<string>('');
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     const initialTheme = document.documentElement.getAttribute('data-theme') as ThemeId | null;
@@ -245,7 +250,7 @@ export default function ComponentPlayground({
     activeTab === 'html' ? htmlCode : activeTab === 'css' ? cssCode : jsCode;
 
   return (
-    <div className={styles.section}>
+    <div className={styles.section} data-playground-ready={hydrated ? 'true' : 'false'}>
       {/* Viewport, Theme & Variant Controls Toolbar */}
       <div className={styles.toolbar}>
         <div className={styles.group} role="group" aria-label="Preview viewport width">
@@ -387,7 +392,7 @@ export default function ComponentPlayground({
             })}
           </div>
 
-          <pre className={styles.propsReadout} aria-label="Current control props JSON">
+          <pre tabIndex={0} className={styles.propsReadout} aria-label="Current control props JSON">
             {JSON.stringify(controlValues, null, 2)}
           </pre>
         </div>

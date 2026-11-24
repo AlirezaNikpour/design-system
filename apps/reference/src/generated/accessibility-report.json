@@ -1,7 +1,65 @@
 {
-  "status": "not-run",
-  "generatedAt": null,
-  "note": "Automated axe-core audit has not been run yet. Execute `pnpm test:a11y` to populate real results.",
-  "components": {},
-  "pages": {}
+  "status": "pass",
+  "generatedAt": "2026-11-24T20:38:41.035Z",
+  "note": "Automated axe-core checks passed on tested viewports and themes. Automated testing does not replace manual assistive-technology testing.",
+  "components": {
+    "button": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": true,
+      "lastRunAt": "2026-11-24T20:38:29.874Z"
+    },
+    "card": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": false,
+      "lastRunAt": "2026-11-24T20:38:30.966Z"
+    },
+    "media-card": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": true,
+      "lastRunAt": "2026-11-24T20:38:32.324Z"
+    },
+    "hero": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": true,
+      "lastRunAt": "2026-11-24T20:38:33.876Z"
+    },
+    "faq": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": true,
+      "lastRunAt": "2026-11-24T20:38:35.413Z"
+    },
+    "cta-banner": {
+      "status": "pass",
+      "violations": [],
+      "keyboardTested": true,
+      "lastRunAt": "2026-11-24T20:38:36.924Z"
+    }
+  },
+  "pages": {
+    "/": {
+      "status": "pass",
+      "violations": []
+    },
+    "/tokens": {
+      "status": "pass",
+      "violations": []
+    },
+    "/components/button": {
+      "status": "pass",
+      "violations": []
+    },
+    "/components/hero": {
+      "status": "pass",
+      "violations": []
+    },
+    "/components/faq": {
+      "status": "pass",
+      "violations": []
+    }
+  }
 }

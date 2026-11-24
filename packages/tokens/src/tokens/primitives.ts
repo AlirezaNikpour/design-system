@@ -273,7 +273,7 @@ export const PRIMITIVE_TOKENS: readonly PrimitiveTokenDefinition[] = [
   {
     name: 'green-700',
     cssVar: '--primitive-color-green-700',
-    value: '#15803d',
+    value: '#166534',
     category: 'color',
     description: 'Success text light',
   },
@@ -302,7 +302,7 @@ export const PRIMITIVE_TOKENS: readonly PrimitiveTokenDefinition[] = [
   {
     name: 'amber-700',
     cssVar: '--primitive-color-amber-700',
-    value: '#a16207',
+    value: '#854d0e',
     category: 'color',
     description: 'Warning text light',
   },
@@ -331,7 +331,7 @@ export const PRIMITIVE_TOKENS: readonly PrimitiveTokenDefinition[] = [
   {
     name: 'red-700',
     cssVar: '--primitive-color-red-700',
-    value: '#b91c1c',
+    value: '#991b1b',
     category: 'color',
     description: 'Danger text light',
   },
@@ -360,7 +360,7 @@ export const PRIMITIVE_TOKENS: readonly PrimitiveTokenDefinition[] = [
   {
     name: 'sky-700',
     cssVar: '--primitive-color-sky-700',
-    value: '#0369a1',
+    value: '#075985',
     category: 'color',
     description: 'Info text light',
   },
