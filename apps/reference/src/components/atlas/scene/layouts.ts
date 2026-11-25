@@ -18,10 +18,12 @@ export interface TreeNode3D {
 
 /** Files shown per expanded folder before the rest are summarized. */
 const MAX_FILES_PER_FOLDER = 48;
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 /**
  * Radial cone tree: the root sits on top, each level drops down and fans out on
  * a wider ring, and every subtree gets an angular wedge sized by its visible leaves.
+ * A folder's own files orbit it on an evenly spaced halo, so no two dots overlap.
  */
 export function computeTreeLayout(
   index: AtlasIndex,
@@ -44,22 +46,28 @@ export function computeTreeLayout(
   countLeaves('.');
 
   const nodes: TreeNode3D[] = [];
-  const RING = 7.5;
-  const DROP = 5.5;
+  const RING = 9;
+  const DROP = 7;
+  const ROOT_Y = 10;
   const place = (path: string, depth: number, a0: number, a1: number, parent: string | null) => {
     const angle = (a0 + a1) / 2;
     const radius = depth * RING;
     const folder = index.folders.get(path);
     const isOpen = expanded.has(path);
+    const position: Vec3 = [
+      Math.cos(angle) * radius,
+      ROOT_Y - depth * DROP,
+      Math.sin(angle) * radius,
+    ];
     nodes.push({
       path,
       name: path === '.' ? rootName : (folder?.name ?? path),
       kind: 'folder',
       parent,
       depth,
-      position: [Math.cos(angle) * radius, 14 - depth * DROP, Math.sin(angle) * radius],
+      position,
       color: roleColor(folder?.dominantRole ?? 'other'),
-      size: 0.7 + Math.min(1.6, Math.log10((folder?.fileCount ?? 1) + 1) * 0.8),
+      size: 0.5 + Math.min(0.55, Math.log10((folder?.fileCount ?? 1) + 1) * 0.25),
       expanded: isOpen,
     });
     if (!isOpen) return;
@@ -73,21 +81,31 @@ export function computeTreeLayout(
       place(child, depth + 1, cursor, cursor + share, path);
       cursor += share;
     }
+
+    // The folder's own files form an evenly spaced halo around it (Fibonacci sphere, squashed
+    // vertically so the halo stays between this level and the next).
     const files = entry.files.slice(0, MAX_FILES_PER_FOLDER);
-    const fileShare = files.length ? (a1 - cursor) / files.length : 0;
+    const n = files.length;
+    const haloRadius = 3 + Math.sqrt(n) * 0.7;
     files.forEach((filePath, i) => {
       const file = index.files.get(filePath);
-      const fa = cursor + fileShare * (i + 0.5);
-      const r = (depth + 1) * RING;
+      const t = (i + 0.5) / n;
+      const y = 1 - 2 * t;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * GOLDEN_ANGLE;
       nodes.push({
         path: filePath,
         name: file?.name ?? filePath,
         kind: 'file',
         parent: path,
         depth: depth + 1,
-        position: [Math.cos(fa) * r, 14 - (depth + 1) * DROP - (i % 2) * 0.9, Math.sin(fa) * r],
+        position: [
+          position[0] + Math.cos(theta) * ring * haloRadius,
+          position[1] - 1.5 + y * haloRadius * 0.5,
+          position[2] + Math.sin(theta) * ring * haloRadius,
+        ],
         color: roleColor(file?.role ?? 'other'),
-        size: 0.35 + Math.min(0.6, Math.log10((file?.lines ?? 0) + 1) * 0.18),
+        size: 0.12 + Math.min(0.12, Math.log10((file?.lines ?? 0) + 1) * 0.04),
         expanded: false,
       });
     });
@@ -108,6 +126,17 @@ export interface FlowStage3D {
 }
 
 const MAX_FILES_PER_STAGE = 72;
+
+/** One colour per flow layer; the Flow guide reuses these so chips match their lanes. */
+export const LANE_COLORS = [
+  '#7cf7d4',
+  '#5ee0ff',
+  '#a597ff',
+  '#ff8cc6',
+  '#ffa77a',
+  '#ffcf7a',
+  '#8bf7a0',
+];
 
 /** Lanes left to right in data-flow order, each holding a grid of its real files. */
 export function computeFlowLayout(manifest: AtlasManifest): {

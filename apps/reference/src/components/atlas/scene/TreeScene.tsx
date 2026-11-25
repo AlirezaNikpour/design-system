@@ -8,7 +8,9 @@ import { hexToRgb } from './primitives';
 import styles from '../Atlas.module.css';
 
 const ACCENT = new THREE.Color('#7cf7d4');
-const LINE_BASE = hexToRgb('#3a4466');
+/** Folder-to-folder branches read brighter than the file spokes beneath them. */
+const BRANCH_LINE = hexToRgb('#4d5a84');
+const FILE_LINE = hexToRgb('#252d47');
 
 export default function TreeScene({ reduced }: { reduced: boolean }) {
   const manifest = useAtlas((s) => s.manifest)!;
@@ -82,7 +84,8 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
           positions.setXYZ(segment * 2, parent.x, parent.y, parent.z);
           positions.setXYZ(segment * 2 + 1, pos.x, pos.y, pos.z);
           const lit = highlighted.has(node.path);
-          const c = lit ? [ACCENT.r * 1.6, ACCENT.g * 1.6, ACCENT.b * 1.6] : LINE_BASE;
+          const base = node.kind === 'file' ? FILE_LINE : BRANCH_LINE;
+          const c = lit ? [ACCENT.r * 1.4, ACCENT.g * 1.4, ACCENT.b * 1.4] : base;
           colors.setXYZ(segment * 2, c[0]!, c[1]!, c[2]!);
           colors.setXYZ(segment * 2 + 1, c[0]!, c[1]!, c[2]!);
           segment += 1;
@@ -103,9 +106,11 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     const color = new THREE.Color();
     nodes.forEach((node, i) => {
       color.set(node.color);
-      if (highlighted.has(node.path) || node.path === hovered) color.multiplyScalar(2.2);
-      else if (selected) color.multiplyScalar(0.45);
-      else color.multiplyScalar(node.kind === 'folder' ? 1.3 : 1);
+      // Stay below the bloom threshold so resting dots keep their hue instead of washing to white
+      if (node.path === hovered) color.multiplyScalar(1.3);
+      else if (highlighted.has(node.path)) color.multiplyScalar(1.1);
+      else if (selected) color.multiplyScalar(0.25);
+      else color.multiplyScalar(node.kind === 'folder' ? 0.7 : 0.6);
       mesh.setColorAt(i, color);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -132,24 +137,44 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     animating.current = moving;
   });
 
-  const extent = useMemo(() => {
-    let max = 10;
-    for (const node of nodes) max = Math.max(max, Math.hypot(node.position[0], node.position[2]));
-    return max;
+  /** Centre and radius of the visible tree, used to frame the whole structure. */
+  const bounds = useMemo(() => {
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    for (const node of nodes) {
+      for (let k = 0; k < 3; k += 1) {
+        min[k] = Math.min(min[k]!, node.position[k]!);
+        max[k] = Math.max(max[k]!, node.position[k]!);
+      }
+    }
+    const center: [number, number, number] = [
+      ((min[0] ?? 0) + (max[0] ?? 0)) / 2,
+      ((min[1] ?? 0) + (max[1] ?? 0)) / 2,
+      ((min[2] ?? 0) + (max[2] ?? 0)) / 2,
+    ];
+    const radius = Math.hypot(
+      (max[0] ?? 0) - (min[0] ?? 0),
+      (max[1] ?? 0) - (min[1] ?? 0),
+      (max[2] ?? 0) - (min[2] ?? 0),
+    );
+    return { center, distance: Math.max(42, radius * 0.62 + 14) };
   }, [nodes]);
-
-  const extentRef = useRef(extent);
-  extentRef.current = extent;
+  const boundsRef = useRef(bounds);
+  boundsRef.current = bounds;
 
   // Only reframe when entering the view, not on every expand
   useEffect(() => {
-    flyTo([0, 0, 0], Math.max(40, extentRef.current * 2.1));
+    const { center, distance } = boundsRef.current;
+    flyTo(center, distance);
   }, [flyTo]);
 
   const hadSelection = useRef(false);
   useEffect(() => {
     if (!selected) {
-      if (hadSelection.current) flyTo([0, 0, 0], Math.max(40, extentRef.current * 2.1));
+      if (hadSelection.current) {
+        const { center, distance } = boundsRef.current;
+        flyTo(center, distance);
+      }
       hadSelection.current = false;
       return;
     }
@@ -161,9 +186,14 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
   const nodeAt = (event: ThreeEvent<MouseEvent | PointerEvent>): TreeNode3D | undefined =>
     event.instanceId !== undefined ? nodes[event.instanceId] : undefined;
 
+  // Label the root, substantial folders, and whatever is selected. Labelling every open folder
+  // stacked names on top of each other near the root.
   const labels = nodes.filter(
     (node) =>
-      node.kind === 'folder' && (node.depth <= 1 || node.expanded || highlighted.has(node.path)),
+      node.kind === 'folder' &&
+      (node.depth === 0 ||
+        highlighted.has(node.path) ||
+        (node.depth <= 2 && node.size >= 0.8 && node.expanded)),
   );
   const hoverNode = hovered ? nodes[nodeIndex.get(hovered) ?? -1] : undefined;
 

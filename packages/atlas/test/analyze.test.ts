@@ -297,3 +297,77 @@ describe('findCycles', () => {
     expect(cycles).toEqual([['a', 'b', 'c']]);
   });
 });
+
+describe('a Next.js app with Drizzle, docs and a Mac-made zip', () => {
+  const result = analyzeProject([
+    { path: '__MACOSX/app/._page.tsx', content: 'junk' },
+    {
+      path: 'package.json',
+      content: JSON.stringify({
+        name: 'desk',
+        dependencies: {
+          next: '16.0.0',
+          react: '19.0.0',
+          'drizzle-orm': '1.0.0',
+          pg: '8.0.0',
+          'better-auth': '1.0.0',
+        },
+        scripts: { 'db:migrate': 'tsx src/server/db/migrate.ts', dev: 'next dev' },
+      }),
+    },
+    { path: 'drizzle.config.ts', content: 'export default {};' },
+    { path: 'Caddyfile', content: 'example.com' },
+    { path: 'drizzle/0000_init.sql', content: 'create table users (id int);' },
+    { path: 'src/server/db/migrate.ts', content: 'export const run = () => 1;' },
+    { path: 'src/app/layout.tsx', content: 'export default function Layout() { return null; }' },
+    {
+      path: 'src/app/(app)/layout.tsx',
+      content: 'export default function Layout() { return null; }',
+    },
+    {
+      path: 'src/app/(app)/page.tsx',
+      content: "import { Shell } from '@/components/Shell';\nexport default Shell;",
+    },
+    { path: 'src/components/Shell.tsx', content: 'export const Shell = () => null;' },
+    { path: 'src/instrumentation.ts', content: 'export function register() {}' },
+    { path: 'src/lib/unused.ts', content: 'export const unused = 1;' },
+    {
+      path: 'docs/readme-flow.md',
+      content: [
+        '# Flow',
+        '',
+        '4. Project API token \u2192 Assist Desk \u2192 Project \u2192 Issue API token',
+        '',
+        '`Shell \u2192 Settings \u2192 Team`',
+      ].join('\n'),
+    },
+  ]);
+  const byPath = (path: string) => result.files.find((f) => f.path === path);
+
+  it('ignores __MACOSX resource forks', () => {
+    expect(result.files.some((f) => f.path.startsWith('__MACOSX'))).toBe(false);
+  });
+
+  it('detects the data and auth stack', () => {
+    const ids = result.stack.map((s) => s.id);
+    expect(ids).toEqual(expect.arrayContaining(['drizzle', 'postgres', 'better-auth', 'caddy']));
+  });
+
+  it('classifies SQL migrations as data and Caddyfile as config', () => {
+    expect(byPath('drizzle/0000_init.sql')?.role).toBe('data');
+    expect(byPath('Caddyfile')?.role).toBe('config');
+  });
+
+  it('does not report framework conventions or script entry points as orphans', () => {
+    expect(result.metrics.orphans).not.toContain('src/app/layout.tsx');
+    expect(result.metrics.orphans).not.toContain('src/app/(app)/layout.tsx');
+    expect(result.metrics.orphans).not.toContain('src/instrumentation.ts');
+    expect(result.metrics.orphans).not.toContain('src/server/db/migrate.ts');
+    expect(result.metrics.orphans).toContain('src/lib/unused.ts');
+  });
+
+  it('ignores prose chains whose stages match no files', () => {
+    expect(result.flow.source).toBe('inferred');
+    expect(result.flow.stages.every((s) => s.files.length > 0)).toBe(true);
+  });
+});

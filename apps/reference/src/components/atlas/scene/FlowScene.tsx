@@ -3,11 +3,9 @@ import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useAtlas } from '../store';
-import { computeFlowLayout } from './layouts';
+import { computeFlowLayout, LANE_COLORS } from './layouts';
 import { hexToRgb, Pulses, Segments } from './primitives';
 import styles from '../Atlas.module.css';
-
-const LANE_COLORS = ['#7cf7d4', '#5ee0ff', '#a597ff', '#ff8cc6', '#ffa77a', '#ffcf7a', '#8bf7a0'];
 
 export default function FlowScene({ reduced }: { reduced: boolean }) {
   const manifest = useAtlas((s) => s.manifest)!;
@@ -17,11 +15,16 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
   const select = useAtlas((s) => s.select);
   const setHovered = useAtlas((s) => s.setHovered);
   const flyTo = useAtlas((s) => s.flyTo);
+  const flowStep = useAtlas((s) => s.flowStep);
   const invalidate = useThree((s) => s.invalidate);
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
   const layout = useMemo(() => computeFlowLayout(manifest), [manifest]);
   const nodes = useMemo(() => layout.stages.flatMap((stage) => stage.files), [layout]);
+  const nodeStage = useMemo(
+    () => layout.stages.flatMap((stage) => stage.files.map(() => stage.index)),
+    [layout],
+  );
   const laneOutlines = useMemo(
     () =>
       layout.stages.map((s) => new THREE.EdgesGeometry(new THREE.PlaneGeometry(s.depth, s.height))),
@@ -53,6 +56,7 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
       mesh.setMatrixAt(i, matrix);
       color.set(node.color);
       if (lit) color.multiplyScalar(2.4);
+      else if (flowStep !== null && nodeStage[i] !== flowStep) color.multiplyScalar(0.12);
       else if (neighborhood && !neighborhood.has(node.path)) color.multiplyScalar(0.18);
       else color.multiplyScalar(1.2);
       mesh.setColorAt(i, color);
@@ -61,16 +65,29 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
     invalidate();
-  }, [nodes, selected, hovered, neighborhood, invalidate]);
+  }, [nodes, nodeStage, selected, hovered, neighborhood, flowStep, invalidate]);
 
   useEffect(() => {
-    flyTo([0, 0, 0], Math.max(36, width * 1.05));
+    flyTo([0, 0, 0], Math.max(40, width * 1.6));
   }, [width, flyTo]);
+
+  // Zoom to one layer when the guide steps through the flow
+  const hadStep = useRef(false);
+  useEffect(() => {
+    if (flowStep === null) {
+      if (hadStep.current) flyTo([0, 0, 0], Math.max(40, width * 1.6));
+      hadStep.current = false;
+      return;
+    }
+    hadStep.current = true;
+    const stage = layout.stages[flowStep];
+    if (stage) flyTo([stage.x, 0, 0], Math.max(stage.height, stage.depth) * 2.2 + 8);
+  }, [flowStep, layout, width, flyTo]);
 
   const hadSelection = useRef(false);
   useEffect(() => {
     if (!selected) {
-      if (hadSelection.current) flyTo([0, 0, 0], Math.max(36, width * 1.05));
+      if (hadSelection.current) flyTo([0, 0, 0], Math.max(40, width * 1.6));
       hadSelection.current = false;
       return;
     }
@@ -123,6 +140,7 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
     <group>
       {layout.stages.map((stage, i) => {
         const color = LANE_COLORS[i % LANE_COLORS.length]!;
+        const dimmed = flowStep !== null && flowStep !== i;
         return (
           <group key={stage.id} position={[stage.x, 0, 0]}>
             <mesh rotation={[0, Math.PI / 2, 0]}>
@@ -130,25 +148,33 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
               <meshBasicMaterial
                 color={color}
                 transparent
-                opacity={0.06}
+                opacity={dimmed ? 0.015 : 0.1}
                 side={THREE.DoubleSide}
                 depthWrite={false}
                 toneMapped={false}
               />
             </mesh>
             <lineSegments rotation={[0, Math.PI / 2, 0]} geometry={laneOutlines[i]}>
-              <lineBasicMaterial color={color} transparent opacity={0.55} toneMapped={false} />
+              <lineBasicMaterial
+                color={color}
+                transparent
+                opacity={dimmed ? 0.12 : 0.7}
+                toneMapped={false}
+              />
             </lineSegments>
             <Html
-              position={[0, stage.height / 2 + 1.6, 0]}
+              position={[0, stage.height / 2 + 1.2, 0]}
               center
               zIndexRange={[20, 0]}
               style={{ pointerEvents: 'none' }}
             >
-              <span className={styles.stageLabel} style={{ borderColor: color }}>
-                <em style={{ color }}>{String(i + 1).padStart(2, '0')}</em>
-                {stage.label}
-                <small>{stage.total}</small>
+              {/* Short numbers only: the full names live in the Flow guide so they never collide */}
+              <span
+                className={styles.stageNum}
+                style={{ borderColor: color, color, opacity: dimmed ? 0.35 : 1 }}
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
               </span>
             </Html>
           </group>

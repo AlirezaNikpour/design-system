@@ -52,6 +52,17 @@ const STACK_RULES: StackRule[] = [
   { id: 'preact', name: 'Preact', category: 'ui', deps: ['preact'] },
   { id: 'three', name: 'Three.js', category: 'animation', deps: ['three'] },
   { id: 'gsap', name: 'GSAP', category: 'animation', deps: ['gsap'] },
+  {
+    id: 'drizzle',
+    name: 'Drizzle ORM',
+    category: 'data',
+    deps: ['drizzle-orm'],
+    files: /(^|\/)drizzle\.config\.[cm]?[jt]s$/,
+  },
+  { id: 'postgres', name: 'PostgreSQL', category: 'data', deps: ['pg', 'postgres'] },
+  { id: 'convex', name: 'Convex', category: 'data', deps: ['convex'] },
+  { id: 'better-auth', name: 'Better Auth', category: 'auth', deps: ['better-auth'] },
+  { id: 'next-auth', name: 'Auth.js', category: 'auth', deps: ['next-auth', '@auth/core'] },
   { id: 'framer-motion', name: 'Motion', category: 'animation', deps: ['framer-motion', 'motion'] },
   {
     id: 'typescript',
@@ -120,6 +131,13 @@ const STACK_RULES: StackRule[] = [
     deps: ['@astrojs/cloudflare', 'wrangler'],
     files: /^wrangler\.(toml|jsonc?)$/,
   },
+  {
+    id: 'docker',
+    name: 'Docker',
+    category: 'hosting',
+    files: /^(?:Dockerfile|docker-compose\.ya?ml)$/,
+  },
+  { id: 'caddy', name: 'Caddy', category: 'hosting', files: /^Caddyfile$/ },
   {
     id: 'github-actions',
     name: 'GitHub Actions',

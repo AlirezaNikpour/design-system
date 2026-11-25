@@ -60,6 +60,22 @@ describe('Atlas client helpers', () => {
     expect(collapsed.some((n) => n.path === 'src/components/Card.tsx')).toBe(false);
   });
 
+  it('spaces the files of an open folder so no two tree dots overlap', () => {
+    const index = buildIndex(manifest);
+    const nodes = computeTreeLayout(index, new Set(['.', 'src', 'src/components']), 'demo');
+    const files = nodes.filter((n) => n.kind === 'file');
+    expect(files.length).toBeGreaterThan(1);
+    let closest = Infinity;
+    for (let i = 0; i < files.length; i += 1) {
+      for (let j = i + 1; j < files.length; j += 1) {
+        const a = files[i]!.position;
+        const b = files[j]!.position;
+        closest = Math.min(closest, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+      }
+    }
+    expect(closest).toBeGreaterThan(0.8);
+  });
+
   it('places every flow stage file in its own lane', () => {
     const { stages } = computeFlowLayout(manifest);
     expect(stages.length).toBe(manifest.flow.stages.length);

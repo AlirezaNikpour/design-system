@@ -22,7 +22,7 @@ import type {
 export const MAX_TEXT_BYTES = 512 * 1024;
 
 const IGNORED_DIR_RE =
-  /(^|\/)(node_modules|\.git|dist|build|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|coverage|playwright-report|test-results|__snapshots__)(\/|$)/;
+  /(^|\/)(node_modules|\.git|dist|build|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|coverage|playwright-report|test-results|__snapshots__|__MACOSX)(\/|$)/;
 const IGNORED_FILE_RE =
   /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|\.DS_Store|Thumbs\.db)$/;
 
@@ -57,6 +57,24 @@ function folderDescription(dir: string, contents: Map<string, string | null>): s
     if (typeof pkg?.description === 'string' && pkg.description) return pkg.description;
   }
   return null;
+}
+
+const SCRIPT_FILE_RE = /^[\w@.\-/[\]()]+\.(?:[cm]?[jt]sx?|cjs|mjs|sh)$/;
+
+/** Files that package.json scripts run directly, e.g. `tsx src/db/migrate.ts`. */
+function scriptEntryPaths(
+  scripts: Record<string, string>,
+  fileIndex: Map<string, AtlasFile>,
+): Set<string> {
+  const entries = new Set<string>();
+  for (const command of Object.values(scripts)) {
+    for (const token of command.split(/\s+/)) {
+      if (!SCRIPT_FILE_RE.test(token)) continue;
+      const path = toProjectPath(token);
+      if (fileIndex.has(path)) entries.add(path);
+    }
+  }
+  return entries;
 }
 
 export function analyzeProject(
@@ -245,7 +263,7 @@ export function analyzeProject(
     .sort((a, b) => b.count - a.count || a.role.localeCompare(b.role));
 
   const stack = detectStack(paths, pkg);
-  const metrics = computeMetrics(files, edges);
+  const metrics = computeMetrics(files, edges, scriptEntryPaths(pkg.scripts, fileIndex));
   const flow = detectFlow(files, contents);
   const projectName = options.projectName ?? pkg.name ?? 'project';
   const story = buildStory({

@@ -14,6 +14,9 @@ const ENTRY_ROLES = new Set([
   'other',
 ]);
 const CODE_EXT_RE = /\.(?:[cm]?[jt]sx?|astro|vue|svelte)$/;
+/** App Router convention files: the framework loads them, so nothing imports them. */
+const FRAMEWORK_CONVENTION_RE =
+  /(^|\/)app\/.*(?:layout|loading|error|not-found|global-error|template|default)\.[jt]sx?$|(^|\/)(?:instrumentation|middleware)\.[jt]s$/;
 
 /** Tarjan's strongly connected components; returns components with more than one node. */
 export function findCycles(
@@ -95,6 +98,8 @@ export function findCycles(
 export function computeMetrics(
   files: readonly AtlasFile[],
   edges: readonly AtlasEdge[],
+  /** Files run directly by package.json scripts (e.g. `tsx src/db/migrate.ts`). */
+  scriptEntries: ReadonlySet<string> = new Set(),
 ): AtlasMetrics {
   const hotspots = files
     .filter((f) => f.dependents.length > 0)
@@ -114,6 +119,8 @@ export function computeMetrics(
         CODE_EXT_RE.test(f.path) &&
         f.dependents.length === 0 &&
         !ENTRY_ROLES.has(f.role) &&
+        !scriptEntries.has(f.path) &&
+        !FRAMEWORK_CONVENTION_RE.test(f.path) &&
         !/(^|\/)(env\.d\.ts|index\.[jt]s|middleware\.[jt]s|content\.config\.[cm]?[jt]s)$/.test(
           f.path,
         ) &&

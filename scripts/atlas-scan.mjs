@@ -38,7 +38,7 @@ if (args.includes('--json')) {
   process.exit(0);
 }
 
-const routes = manifest.files.filter((f) => f.role === 'route');
+const routes = manifest.files.filter((f) => f.role === 'route' || f.role === 'api');
 const importEdges = manifest.edges.filter((e) => e.kind === 'import').length;
 console.log(`\n${manifest.story.headline}  (${manifest.projectName})`);
 console.log(manifest.story.summary);

@@ -4,6 +4,7 @@ import { roleColor } from '../../lib/role-colors';
 import AiSettingsDialog from './ai/AiSettingsDialog';
 import AskPanel from './ai/AskPanel';
 import Fallback2D from './Fallback2D';
+import FlowGuide from './FlowGuide';
 import Inspector from './Inspector';
 import LoaderDialog, { handleDataTransfer, LoaderInputs } from './LoaderDialog';
 import { loadDemo, restoreLastProject } from './loader';
@@ -173,18 +174,24 @@ function Stage() {
       </div>
 
       <StatusOverlay />
-      <Legend />
-      <div className={styles.stageHint}>
-        {selected ? (
-          <button type="button" className={styles.ghostButtonSm} onClick={() => select(null)}>
-            Clear selection
-          </button>
-        ) : graphics?.webgl === false ? (
-          <span>Click a dot to inspect it</span>
-        ) : (
-          <span>Drag to orbit · scroll to zoom · click a star</span>
-        )}
-      </div>
+      {view === 'flow' && graphics?.webgl ? (
+        <FlowGuide />
+      ) : (
+        <>
+          <Legend />
+          <div className={styles.stageHint}>
+            {selected ? (
+              <button type="button" className={styles.ghostButtonSm} onClick={() => select(null)}>
+                Clear selection
+              </button>
+            ) : graphics?.webgl === false ? (
+              <span>Click a dot to inspect it</span>
+            ) : (
+              <span>Drag to orbit · scroll to zoom · click a star</span>
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }

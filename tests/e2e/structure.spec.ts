@@ -102,6 +102,22 @@ test.describe('Atlas (/structure)', () => {
     expect(await nodes.count()).toBeGreaterThan(50);
   });
 
+  test('flow guide steps through the layers and explains each one', async ({ page }) => {
+    await page.goto('/structure?demo');
+    await waitForAtlas(page);
+    await page.getByRole('button', { name: 'Flow', exact: true }).click();
+
+    const guide = page.getByRole('region', { name: 'Flow guide' });
+    await expect(guide).toContainText('Read left to right');
+    await guide.getByRole('button', { name: /Logic/ }).click();
+    await expect(guide).toContainText('Layer 2 of');
+    await expect(guide.getByRole('button', { name: '← Back' })).toBeEnabled();
+    await guide.getByRole('button', { name: 'Next →' }).click();
+    await expect(guide).toContainText('Layer 3 of');
+    await guide.getByRole('button', { name: 'Whole flow' }).click();
+    await expect(guide).toContainText('Read left to right');
+  });
+
   test('analyzes a chosen folder in the browser', async ({ page }) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-e2e-'));
     const project = path.join(root, 'folder-app');

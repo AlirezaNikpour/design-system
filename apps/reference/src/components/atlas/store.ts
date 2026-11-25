@@ -87,6 +87,8 @@ interface AtlasState {
   loaderOpen: boolean;
   aiSettingsOpen: boolean;
   focus: FocusTarget | null;
+  /** Flow view: index of the layer being explained, or null for the whole pipeline. */
+  flowStep: number | null;
 
   setProject: (input: {
     manifest: AtlasManifest;
@@ -98,6 +100,7 @@ interface AtlasState {
   setPositions: (positions: Float32Array) => void;
   setSources: (sources: Record<string, string>) => void;
   setView: (view: AtlasView) => void;
+  setFlowStep: (step: number | null) => void;
   setPanel: (panel: SidePanel) => void;
   select: (path: string | null) => void;
   setHovered: (path: string | null) => void;
@@ -132,6 +135,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   loaderOpen: false,
   aiSettingsOpen: false,
   focus: null,
+  flowStep: null,
 
   setProject: ({ manifest, origin, positions, sources, sourcesUrl = null }) =>
     set({
@@ -148,10 +152,12 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       panel: 'story',
       view: 'galaxy',
       focus: null,
+      flowStep: null,
     }),
   setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
-  setView: (view) => set({ view }),
+  setView: (view) => set({ view, flowStep: null }),
+  setFlowStep: (flowStep) => set({ flowStep }),
   setPanel: (panel) => set({ panel }),
   select: (path) => {
     const { index, expanded } = get();

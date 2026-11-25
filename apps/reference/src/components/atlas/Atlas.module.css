@@ -260,7 +260,7 @@
 
 /* Scene labels (rendered as DOM by drei <Html>) */
 .clusterLabel,
-.stageLabel,
+.stageNum,
 .nodeLabel {
   white-space: nowrap;
   user-select: none;
@@ -288,30 +288,200 @@
   color: var(--ref-accent);
 }
 
-.stageLabel {
+.stageNum {
   display: inline-flex;
-  align-items: baseline;
-  gap: var(--ref-space-2);
-  padding: var(--ref-space-2) var(--ref-space-3);
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: var(--ref-space-1) var(--ref-space-2);
   border: 1px solid var(--ref-line-strong);
-  border-radius: var(--ref-radius-sm);
+  border-radius: var(--ref-radius-pill);
   background-color: var(--ref-scrim);
-  color: var(--ref-text);
-  font-family: var(--ref-font-display);
-  font-size: var(--ref-text-sm);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
   font-weight: 600;
+  transition-property: opacity;
+  transition-duration: var(--ref-dur-fast);
 }
 
-.stageLabel em {
+/* Flow guide: a layer rail plus a plain-language explanation of the layer in focus */
+.flowGuide {
+  position: absolute;
+  bottom: var(--ref-space-5);
+  left: 50%;
+  z-index: var(--ref-z-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-space-3);
+  width: min(680px, calc(100% - var(--atlas-left) - var(--atlas-right) - var(--ref-space-8)));
+  max-height: 58%;
+  overflow-y: auto;
+  padding: var(--ref-space-4) var(--ref-space-5);
+  border: 1px solid var(--ref-line-strong);
+  border-radius: var(--ref-radius-lg);
+  background-color: var(--ref-panel);
+  backdrop-filter: blur(16px);
+  transform: translateX(-50%);
+}
+
+.flowHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ref-space-1) var(--ref-space-3);
+}
+
+.flowKicker {
+  margin: 0;
+  color: var(--ref-accent);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.flowSource {
+  margin: 0;
+  color: var(--ref-text-dim);
+  font-size: var(--ref-text-2xs);
+}
+
+.flowRail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flowChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-space-2);
+  min-height: 32px;
+  padding: 0 var(--ref-space-3);
+  border: 1px solid color-mix(in srgb, var(--chip) 45%, transparent);
+  border-radius: var(--ref-radius-pill);
+  background-color: transparent;
+  color: var(--ref-text-muted);
+  font-family: var(--ref-font-body);
+  font-size: var(--ref-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-duration: var(--ref-dur-fast);
+  transition-timing-function: var(--ref-ease-out);
+}
+
+.flowChip em {
+  color: var(--chip);
   font-family: var(--ref-font-mono);
   font-size: var(--ref-text-2xs);
   font-style: normal;
 }
 
-.stageLabel small {
+.flowChip small {
   color: var(--ref-text-dim);
   font-family: var(--ref-font-mono);
   font-size: var(--ref-text-2xs);
+  font-weight: 400;
+}
+
+.flowChip:hover {
+  color: var(--ref-text);
+}
+
+.flowChip[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--chip) 22%, transparent);
+  color: var(--ref-text);
+}
+
+.flowDetail {
+  display: grid;
+  gap: var(--ref-space-2);
+  padding-top: var(--ref-space-3);
+  border-top: 1px solid var(--ref-line);
+}
+
+.flowDetailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ref-space-2);
+}
+
+.flowStepButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-space-2);
+}
+
+.flowTitle {
+  margin: 0;
+  color: var(--ref-text);
+  font-family: var(--ref-font-display);
+  font-size: var(--ref-text-md);
+}
+
+.flowText {
+  margin: 0;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+}
+
+.flowLinks {
+  display: grid;
+  gap: var(--ref-space-1);
+  margin: 0;
+  padding: 0;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+  list-style: none;
+}
+
+.flowLinks strong {
+  color: var(--ref-text);
+  font-family: var(--ref-font-mono);
+  font-weight: 600;
+}
+
+.flowLinks button,
+.flowSamples button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ref-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.flowSamples ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-space-2);
+  margin: var(--ref-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flowSamples button {
+  padding: var(--ref-space-1) var(--ref-space-2);
+  border: 1px solid var(--ref-line-strong);
+  border-radius: var(--ref-radius-pill);
+  color: var(--ref-text);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
+  text-decoration: none;
+}
+
+.flowStepButtons button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .nodeLabel {

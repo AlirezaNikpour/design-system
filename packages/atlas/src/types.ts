@@ -85,7 +85,9 @@ export interface AtlasStackItem {
     | 'testing'
     | 'tooling'
     | 'hosting'
-    | 'animation';
+    | 'animation'
+    | 'data'
+    | 'auth';
   evidence: string;
 }
 

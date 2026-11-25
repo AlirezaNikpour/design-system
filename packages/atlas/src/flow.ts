@@ -25,7 +25,9 @@ interface ChainCandidate {
 }
 
 function cleanSegment(segment: string): string {
-  return markdownToPlain(segment.replace(/^[`*_\s]+|[`*_\s.,;:]+$/g, '')).trim();
+  return markdownToPlain(segment.replace(/^[`*_\s]+|[`*_\s.,;:]+$/g, ''))
+    .replace(/^\d+[.)]\s+/, '')
+    .trim();
 }
 
 function findDocChains(
@@ -45,6 +47,8 @@ function findDocChains(
       const segments = line.split(ARROW_SPLIT_RE).map(cleanSegment).filter(Boolean);
       if (segments.length < 3 || segments.length > 10) continue;
       if (segments.some((s) => s.length > 48)) continue;
+      // Stage names are short labels; a long phrase is a sentence, not a stage.
+      if (segments.some((s) => s.split(/\s+/).length > 4)) continue;
       const matchedRoles = segments.filter(
         (s) => KEYWORD_ROLES.some(([re]) => re.test(s)) || s.includes('/'),
       );
@@ -109,8 +113,7 @@ export function detectFlow(
   files: readonly AtlasFile[],
   contents: Map<string, string | null>,
 ): AtlasFlow {
-  const chain = findDocChains(files, contents)[0];
-  if (chain) {
+  for (const chain of findDocChains(files, contents)) {
     const stages = chain.segments.map((segment, i) => stageForSegment(segment, files, i));
     // A path-based stage should not double-count its file in keyword stages
     const pinned = new Set(
@@ -119,6 +122,9 @@ export function detectFlow(
     for (const stage of stages) {
       if (stage.files.length > 1) stage.files = stage.files.filter((f) => !pinned.has(f));
     }
+    // A chain only describes the project when every stage points at real files.
+    // Otherwise it is prose from an unrelated doc, so try the next candidate.
+    if (stages.some((s) => s.files.length === 0)) continue;
     return {
       source: 'docs',
       sourcePath: chain.sourcePath,

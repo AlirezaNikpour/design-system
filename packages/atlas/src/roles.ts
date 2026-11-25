@@ -149,7 +149,7 @@ export const ROLE_META: Record<AtlasRole, RoleMeta> = {
 };
 
 const ROOT_CONFIG_RE =
-  /^(?:package\.json|tsconfig(?:\.[\w-]+)?\.json|jsconfig\.json|\.?[\w-]*\.config\.[cm]?[jt]s|[\w-]+\.config\.json|\.eslintrc.*|\.prettierrc.*|\.prettierignore|\.stylelintrc.*|\.editorconfig|\.npmrc|\.nvmrc|\.node-version|\.gitignore|\.gitattributes|\.env\.example|\.env\.sample|\.browserslistrc|babel\.config\..*|turbo\.json|pnpm-workspace\.yaml|lerna\.json|nx\.json|components\.json|deno\.jsonc?|bunfig\.toml)$/i;
+  /^(?:package\.json|Caddyfile|tsconfig(?:\.[\w-]+)?\.json|jsconfig\.json|\.?[\w-]*\.config\.[cm]?[jt]s|[\w-]+\.config\.json|\.eslintrc.*|\.prettierrc.*|\.prettierignore|\.stylelintrc.*|\.editorconfig|\.npmrc|\.nvmrc|\.node-version|\.gitignore|\.gitattributes|\.env\.example|\.env\.sample|\.browserslistrc|babel\.config\..*|turbo\.json|pnpm-workspace\.yaml|lerna\.json|nx\.json|components\.json|deno\.jsonc?|bunfig\.toml)$/i;
 
 const CI_RE =
   /^(?:\.github\/|\.gitlab-ci|\.circleci\/|\.husky\/|\.changeset\/|vercel\.json$|netlify\.toml$|wrangler\.(?:toml|jsonc?)$|Dockerfile$|docker-compose|fly\.toml$|render\.yaml$|_redirects$|_headers$)/i;
@@ -314,7 +314,7 @@ export function classifyRole(path: string, ext: string): AtlasRole {
   if (SCRIPT_EXTENSIONS.has(ext)) return dirSegments.includes('src') ? 'lib' : 'script';
   if (STYLE_EXTENSIONS.has(ext)) return 'style';
   if (ext === '.md' || ext === '.mdx') return 'content';
-  if (CONTENT_EXTENSIONS.has(ext)) return 'data';
+  if (CONTENT_EXTENSIONS.has(ext) || ext === '.sql') return 'data';
   return 'other';
 }
 
