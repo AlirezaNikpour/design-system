@@ -1,0 +1,82 @@
+import { analyzeProject, type AtlasInputFile } from '@agency/atlas';
+import { describe, expect, it } from 'vitest';
+import { computeGalaxyLayout } from './layout';
+import { layoutInputFor } from './pipeline';
+import { computeFlowLayout, computeTreeLayout } from './scene/layouts';
+import { parseSnapshot } from './snapshot';
+import { buildIndex } from './store';
+
+const FILES: AtlasInputFile[] = [
+  {
+    path: 'package.json',
+    content: JSON.stringify({ name: 'demo', dependencies: { react: '19' } }),
+  },
+  { path: 'src/main.tsx', content: "import { App } from './App';\nApp();\n" },
+  {
+    path: 'src/App.tsx',
+    content: "import { Card } from './components/Card';\nexport const App = () => Card();\n",
+  },
+  {
+    path: 'src/components/Card.tsx',
+    content: "import './Card.css';\nexport const Card = () => null;\n",
+  },
+  { path: 'src/components/Card.css', content: '.card { color: red; }\n' },
+  { path: 'src/lib/format.ts', content: 'export const format = (n: number) => `${n}`;\n' },
+  { path: 'README.md', content: '# Demo\n' },
+];
+
+const manifest = analyzeProject(FILES, { projectName: 'demo' });
+
+describe('Atlas client helpers', () => {
+  it('indexes folders and their direct children', () => {
+    const index = buildIndex(manifest);
+    expect(index.files.size).toBe(manifest.files.length);
+    expect(index.children.get('.')?.folders).toContain('src');
+    expect(index.children.get('src/components')?.files).toEqual(
+      expect.arrayContaining(['src/components/Card.tsx', 'src/components/Card.css']),
+    );
+    expect(index.order.get(manifest.files[0]!.path)).toBe(0);
+  });
+
+  it('computes a deterministic, finite galaxy layout', () => {
+    const input = layoutInputFor(manifest);
+    const a = computeGalaxyLayout(input);
+    const b = computeGalaxyLayout(input);
+    expect(a).toHaveLength(manifest.files.length * 3);
+    expect(Array.from(a).every(Number.isFinite)).toBe(true);
+    expect(Array.from(a)).toEqual(Array.from(b));
+  });
+
+  it('lays out the expanded tree with the root above its children', () => {
+    const index = buildIndex(manifest);
+    const nodes = computeTreeLayout(index, new Set(['.', 'src', 'src/components']), 'demo');
+    const root = nodes.find((n) => n.parent === null);
+    const card = nodes.find((n) => n.path === 'src/components/Card.tsx');
+    expect(root).toBeDefined();
+    expect(card).toBeDefined();
+    expect(card!.position[1]).toBeLessThan(root!.position[1]);
+    // Collapsed folders hide their files
+    const collapsed = computeTreeLayout(index, new Set(['.']), 'demo');
+    expect(collapsed.some((n) => n.path === 'src/components/Card.tsx')).toBe(false);
+  });
+
+  it('places every flow stage file in its own lane', () => {
+    const { stages } = computeFlowLayout(manifest);
+    expect(stages.length).toBe(manifest.flow.stages.length);
+    const xs = stages.map((s) => s.x);
+    expect(new Set(xs).size).toBe(xs.length);
+  });
+
+  it('round-trips snapshots and rejects unrelated JSON', () => {
+    const wrapped = JSON.stringify({
+      format: 'agency-atlas-snapshot',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      manifest,
+    });
+    expect(parseSnapshot(wrapped).projectName).toBe('demo');
+    expect(parseSnapshot(JSON.stringify(manifest)).files).toHaveLength(manifest.files.length);
+    expect(() => parseSnapshot('{"hello":"world"}')).toThrow();
+    expect(() => parseSnapshot('not json')).toThrow();
+  });
+});

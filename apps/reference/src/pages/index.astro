@@ -1,69 +1,398 @@
 ---
+import type { AtlasManifest } from '@agency/atlas';
 import { TOKEN_CATALOG } from '@agency/tokens';
+import SplitText from '../components/SplitText.astro';
+import structureJson from '../generated/structure.json' with { type: 'json' };
 import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import { buildConstellation, projectPoster } from '../lib/constellation';
 import { getDiscoveredComponents } from '../lib/registry';
+import home from '../styles/Home.module.css';
 import styles from '../styles/Pages.module.css';
 
+const manifest = structureJson as unknown as AtlasManifest;
+const constellation = buildConstellation(manifest);
+const poster = projectPoster(constellation);
 const components = await getDiscoveredComponents();
+
 const layers = [
   {
     key: 'ui' as const,
-    title: 'UI Primitives',
+    index: '01',
+    title: 'UI primitives',
+    rule: 'Imports tokens only',
     description:
-      'Small foundational interactive and layout building blocks. Consume only semantic tokens and other UI primitives.',
+      'Buttons, cards, inputs and media frames. Small, accessible building blocks that read semantic tokens and nothing else.',
+    scale: 1,
   },
   {
     key: 'blocks' as const,
+    index: '02',
     title: 'Blocks',
+    rule: 'Imports UI primitives',
     description:
-      'Focused component compositions built on UI primitives and semantic tokens. Cannot import sections.',
+      'Focused compositions such as media cards and feature tiles. They combine primitives but never reach up into sections.',
+    scale: 0.62,
   },
   {
     key: 'sections' as const,
+    index: '03',
     title: 'Sections',
+    rule: 'Imports blocks and UI',
     description:
-      'Page-level responsive bands combining UI primitives, blocks, and optional scoped animation.',
+      'Full-width page bands: heroes, FAQs and call-to-action banners. Drop them into any client project and theme them with tokens.',
+    scale: 0.36,
   },
 ];
+
+const stats = [
+  { value: components.length, label: 'Components' },
+  { value: TOKEN_CATALOG.semantic.length, label: 'Semantic tokens' },
+  { value: TOKEN_CATALOG.themes.length, label: 'Themes' },
+  { value: manifest.totalFiles, label: 'Files mapped' },
+  { value: manifest.totalEdges, label: 'Import links' },
+];
+
+const showcaseThemes = ['default', 'dark', 'client-x', 'client-y'] as const;
+const fitWidth = { ui: '100%', blocks: '380px', sections: '1180px' } as const;
+const fitStyle = (layer: keyof typeof fitWidth, scale: number) =>
+  `--fit-width: ${fitWidth[layer]}; --preview-scale: ${scale}`;
+const marqueeTokens = TOKEN_CATALOG.semantic.slice(0, 24);
 ---
 
 <ReferenceLayout title="Overview" activeRoute="overview">
-  <section class={styles.heroIntro}>
-    <p class={styles.eyebrow}>Agency Frontend Platform</p>
-    <h1 class={styles.pageTitle}>Reusable Astro Design System &amp; Component Reference</h1>
-    <p class={styles.lead}>
-      Explore build-compiled Astro components, live semantic token themes, AST-extracted TypeScript
-      props, accessibility test results, and an isolated sandbox playground.
-    </p>
-    <div class={styles.badgeRow}>
-      <span class={styles.badge}>{components.length} Components</span>
-      <span class={styles.badge}>{TOKEN_CATALOG.themes.length} Themes</span>
-      <span class={styles.badge}>{TOKEN_CATALOG.semantic.length} Semantic Tokens</span>
+  <section class={home.hero} aria-labelledby="hero-title">
+    <div class={home.heroStage} data-hero-stage aria-hidden="true">
+      <svg class={home.poster} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <path d={poster.lines} class={home.posterLines}></path>
+        {poster.dots.map((dot) => (
+          <circle cx={dot.x} cy={dot.y} r={dot.r} fill={dot.color} />
+        ))}
+      </svg>
+      <canvas class={home.canvas} data-constellation></canvas>
+      <div class={home.nodeLabel} data-constellation-label data-visible="false"></div>
+      <div class={home.heroVignette}></div>
+    </div>
+
+    <div class:list={[styles.container, home.heroContent]}>
+      <p class={styles.eyebrow}>Agency design system · v0.1</p>
+      <h1 id="hero-title" class={home.heroTitle}>
+        <SplitText text="Interfaces built" />
+        <span class="ref-gradient-text">
+          <SplitText text="from one source." delay={2} />
+        </span>
+      </h1>
+      <p class={home.heroLead}>
+        Accessible Astro components, semantic tokens and four product themes, documented live. Every
+        star behind this text is a real file in this repository; hover one to see what it is.
+      </p>
+      <div class={home.heroActions}>
+        <a
+          href={`/components/${components[0]?.story.slug ?? 'button'}`}
+          class={styles.button}
+          data-magnetic="0.25"
+        >
+          Explore components{' '}
+          <span class={styles.arrow} aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a href="/structure" class:list={[styles.button, styles.buttonGhost]} data-magnetic="0.25">
+          Open Atlas 3D
+        </a>
+      </div>
+    </div>
+
+    <div class:list={[styles.container, home.heroMeta]}>
+      <span class={home.liveDot} aria-hidden="true"></span>
+      <span>
+        Live graph: {manifest.totalFiles} files, {manifest.totalEdges} imports
+      </span>
+      <span class={home.scrollCue} aria-hidden="true">
+        Scroll
+      </span>
     </div>
   </section>
 
-  {layers.map((layer) => {
-    const items = components.filter((c) => c.story.layer === layer.key);
-    return (
-      <section class={styles.section}>
-        <h2 class={styles.sectionTitle}>{layer.title}</h2>
-        <p class={styles.cardText}>{layer.description}</p>
-        <div class={styles.grid}>
-          {items.map((item) => (
-            <article class={styles.card}>
-              <div class={styles.badgeRow}>
-                <span class={styles.badge}>{item.story.layer}</span>
-                <span class={styles.badge}>{item.story.status}</span>
-              </div>
-              <h3 class={styles.cardTitle}>{item.story.name}</h3>
-              <p class={styles.cardText}>{item.story.summary}</p>
-              <a href={`/components/${item.story.slug}`} class={styles.linkButton}>
-                Inspect {item.story.name}
-              </a>
-            </article>
-          ))}
+  <section class={home.stats} aria-label="Design system in numbers">
+    <div class:list={[styles.container, home.statsGrid]}>
+      {stats.map((stat) => (
+        <div class={home.stat} data-reveal>
+          <span class={home.statValue} data-count={stat.value}>
+            {stat.value}
+          </span>
+          <span class={home.statLabel}>{stat.label}</span>
         </div>
-      </section>
-    );
-  })}
+      ))}
+    </div>
+  </section>
+
+  <section class={home.story} aria-labelledby="layers-title" data-layer-story>
+    <div class:list={[styles.container, home.storyGrid]}>
+      <div class={home.storySticky}>
+        <p class={styles.sectionKicker}>Architecture</p>
+        <h2 id="layers-title" class={home.storyTitle}>
+          Three layers. One direction.
+        </h2>
+        <p class={styles.sectionText}>
+          Dependencies only ever point down. Boundary checks fail the build if a primitive imports a
+          section, so the library stays easy to reason about.
+        </p>
+        <ol class={home.storyProgress}>
+          {layers.map((layer, i) => (
+            <li data-story-dot={i} data-active={i === 0 ? 'true' : 'false'}>
+              <span class={home.storyDotIndex}>{layer.index}</span>
+              {layer.title}
+            </li>
+          ))}
+        </ol>
+        <div class={home.storyBar} aria-hidden="true">
+          <span data-story-bar></span>
+        </div>
+      </div>
+
+      <div class={home.storySteps}>
+        {layers.map((layer, i) => {
+          const items = components.filter((c) => c.story.layer === layer.key);
+          const featured = items[0];
+          return (
+            <article class={home.step} data-story-step={i}>
+              <div class={home.stepHead}>
+                <span class={home.stepIndex}>{layer.index}</span>
+                <span class:list={[styles.badge, styles.badgeAccent]}>{layer.rule}</span>
+              </div>
+              <h3 class={home.stepTitle}>{layer.title}</h3>
+              <p class={styles.cardText}>{layer.description}</p>
+              {featured && (
+                <div
+                  class={home.stepPreview}
+                  data-preview-stage
+                  data-theme-locked
+                  data-theme="dark"
+                  inert
+                >
+                  <div
+                    class={home.stepPreviewInner}
+                    style={fitStyle(layer.key, layer.scale)}
+                    data-fit
+                  >
+                    {featured.story.defaultSlotHtml ? (
+                      <featured.Component
+                        {...featured.story.defaultProps}
+                        set:html={featured.story.defaultSlotHtml}
+                      />
+                    ) : (
+                      <featured.Component {...featured.story.defaultProps} />
+                    )}
+                  </div>
+                </div>
+              )}
+              <ul class={home.chips}>
+                {items.map((item) => (
+                  <li>
+                    <a href={`/components/${item.story.slug}`} class={home.chip}>
+                      {item.story.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class={styles.section} aria-labelledby="showcase-title">
+    <div class={styles.container}>
+      <div class={styles.sectionHead}>
+        <div>
+          <p class={styles.sectionKicker}>Live previews</p>
+          <h2 id="showcase-title" class={styles.sectionTitle}>
+            Every component, every theme.
+          </h2>
+        </div>
+        <p class={styles.sectionText}>
+          Rendered at build time from the same source the client projects import.
+        </p>
+      </div>
+      <div class={home.showcase}>
+        {components.map((item, i) => {
+          const theme = showcaseThemes[i % showcaseThemes.length];
+          const scale =
+            item.story.layer === 'ui' ? 0.9 : item.story.layer === 'blocks' ? 0.55 : 0.32;
+          return (
+            <article class={home.tile} data-tilt="7" data-reveal>
+              <div
+                class={home.tilePreview}
+                data-preview-stage
+                data-theme-locked
+                data-theme={theme}
+                inert
+              >
+                <div
+                  class={home.stepPreviewInner}
+                  style={fitStyle(item.story.layer, scale)}
+                  data-fit
+                >
+                  {item.story.defaultSlotHtml ? (
+                    <item.Component
+                      {...item.story.defaultProps}
+                      set:html={item.story.defaultSlotHtml}
+                    />
+                  ) : (
+                    <item.Component {...item.story.defaultProps} />
+                  )}
+                </div>
+              </div>
+              <div class={home.tileBody}>
+                <h3 class={home.tileName}>
+                  <a href={`/components/${item.story.slug}`} class={home.tileLink}>
+                    {item.story.name}
+                  </a>
+                </h3>
+                <span class={home.tileMeta}>
+                  {item.story.layer} · {theme}
+                </span>
+              </div>
+              <span class={home.tileGlare} aria-hidden="true" />
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class={home.marquee} aria-label="Semantic token names">
+    <div class={home.marqueeTrack}>
+      {[0, 1].map((copy) => (
+        <ul class={home.marqueeList} aria-hidden={copy === 1 ? 'true' : undefined}>
+          {marqueeTokens.map((token) => (
+            <li class={home.marqueeItem}>
+              <span
+                class={home.marqueeSwatch}
+                style={token.category === 'color' ? `background: var(${token.cssVar})` : undefined}
+                data-preview-stage
+                data-theme-locked
+                data-theme="client-x"
+              />
+              {token.cssVar}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </section>
+
+  <section class={styles.section} aria-labelledby="atlas-title">
+    <div class={styles.container}>
+      <div class={home.atlasCta} data-reveal>
+        <div class={home.orbits} aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <p class={styles.sectionKicker}>Atlas</p>
+        <h2 id="atlas-title" class={home.atlasTitle}>
+          Drop any project.
+          <br />
+          <span class="ref-gradient-text">Understand it in minutes.</span>
+        </h2>
+        <p class={styles.sectionText}>
+          Drag a folder or ZIP into Atlas and get a 3D galaxy of its files, the folder tree, the
+          architecture flow and a plain-language explanation of every part. It all runs in your
+          browser; nothing is uploaded.
+        </p>
+        <a href="/structure" class={styles.button} data-magnetic="0.3">
+          Launch Atlas{' '}
+          <span class={styles.arrow} aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script
+    type="application/json"
+    id="constellation-data"
+    set:html={JSON.stringify(constellation)}
+  />
+  <script>
+    import { navigate } from 'astro:transitions/client';
+    import type { ConstellationData } from '../lib/constellation';
+    import type { ConstellationHandle } from '../scripts/constellation';
+    import { detectGraphics } from '../lib/graphics';
+    import { ScrollTrigger } from '../scripts/motion';
+
+    let handle: ConstellationHandle | null = null;
+    let cancelled = false;
+
+    function startConstellation() {
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-constellation]');
+      const dataEl = document.getElementById('constellation-data');
+      if (!canvas || !dataEl) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Software renderers keep the static SVG poster; a live scene there just janks scrolling
+      const graphics = detectGraphics();
+      if (!graphics.webgl || graphics.lowTier) return;
+      cancelled = false;
+      const data = JSON.parse(dataEl.textContent ?? '{}') as ConstellationData;
+      const label = document.querySelector<HTMLElement>('[data-constellation-label]');
+      const start = () =>
+        import('../scripts/constellation').then(({ mountConstellation }) => {
+          if (cancelled || !canvas.isConnected) return;
+          handle = mountConstellation(canvas, data, label, (path) => {
+            void navigate(`/structure#path=${encodeURIComponent(path)}`);
+          });
+          canvas.closest<HTMLElement>('[data-hero-stage]')?.setAttribute('data-live', 'true');
+        });
+      const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+      idle(() => void start(), { timeout: 3000 });
+    }
+
+    function setupLayerStory() {
+      const root = document.querySelector('[data-layer-story]');
+      if (!root) return;
+      const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-story-dot]'));
+      const bar = root.querySelector<HTMLElement>('[data-story-bar]');
+      root.querySelectorAll<HTMLElement>('[data-story-step]').forEach((step, i) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 55%',
+          end: 'bottom 55%',
+          onToggle: (self) => {
+            if (!self.isActive) return;
+            dots.forEach((dot, j) => dot.setAttribute('data-active', j === i ? 'true' : 'false'));
+            root
+              .querySelectorAll('[data-story-step]')
+              .forEach((s, j) => s.setAttribute('data-active', j === i ? 'true' : 'false'));
+          },
+        });
+      });
+      if (bar) {
+        ScrollTrigger.create({
+          trigger: root,
+          start: 'top 60%',
+          end: 'bottom 60%',
+          onUpdate: (self) => {
+            bar.style.transform = `scaleY(${self.progress.toFixed(3)})`;
+          },
+        });
+      }
+    }
+
+    document.addEventListener('astro:page-load', () => {
+      if (!document.querySelector('[data-hero-stage]')) return;
+      startConstellation();
+      setupLayerStory();
+    });
+    document.addEventListener('astro:before-swap', () => {
+      cancelled = true;
+      handle?.dispose();
+      handle = null;
+    });
+  </script>
 </ReferenceLayout>

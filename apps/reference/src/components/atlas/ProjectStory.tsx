@@ -1,0 +1,200 @@
+import type { ReactNode } from 'react';
+import { roleColor } from '../../lib/role-colors';
+import { useAtlas } from './store';
+import styles from './Atlas.module.css';
+
+function FileButton({ path, children }: { path: string; children?: ReactNode }) {
+  const select = useAtlas((s) => s.select);
+  const setHovered = useAtlas((s) => s.setHovered);
+  return (
+    <button
+      type="button"
+      className={styles.pathButton}
+      onClick={() => select(path)}
+      onMouseEnter={() => setHovered(path)}
+      onMouseLeave={() => setHovered(null)}
+    >
+      <span className={styles.pathText}>{children ?? path}</span>
+    </button>
+  );
+}
+
+export default function ProjectStory() {
+  const manifest = useAtlas((s) => s.manifest);
+  const setView = useAtlas((s) => s.setView);
+  if (!manifest) return null;
+  const { story, stack, roles, metrics, flow, scripts } = manifest;
+  const roleTotal = roles.reduce((sum, r) => sum + r.count, 0) || 1;
+
+  return (
+    <div className={styles.story} data-lenis-prevent>
+      <header className={styles.inspectorHead}>
+        <p className={styles.kicker}>Project story</p>
+        <h2 className={styles.inspectorTitle}>{story.headline}</h2>
+      </header>
+      <p className={styles.explanation}>{story.summary}</p>
+
+      {story.facts.length > 0 && (
+        <ul className={styles.factList}>
+          {story.facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      )}
+
+      {stack.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Stack</h3>
+          <ul className={styles.chipList}>
+            {stack.map((item) => (
+              <li key={item.id} className={styles.chip} title={item.evidence}>
+                {item.name}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className={styles.block}>
+        <h3 className={styles.blockTitle}>What it is made of</h3>
+        <div className={styles.roleBar} aria-hidden="true">
+          {roles.map((r) => (
+            <span
+              key={r.role}
+              style={{ flexGrow: r.count, backgroundColor: roleColor(r.role) }}
+              title={`${r.label}: ${r.count}`}
+            />
+          ))}
+        </div>
+        <ul className={styles.legend}>
+          {roles.map((r) => (
+            <li key={r.role}>
+              <span
+                className={styles.dot}
+                style={{ backgroundColor: roleColor(r.role) }}
+                aria-hidden="true"
+              />
+              {r.label} <span className={styles.count}>{r.count}</span>
+              <span className="sr-only"> ({Math.round((r.count / roleTotal) * 100)}%)</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {flow.stages.length > 1 && (
+        <section className={styles.block}>
+          <div className={styles.blockHead}>
+            <h3 className={styles.blockTitle}>How data flows</h3>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => setView('flow')}>
+              View in 3D
+            </button>
+          </div>
+          <ol className={styles.flowList}>
+            {flow.stages.map((stage) => (
+              <li key={stage.id}>
+                <span className={styles.flowLabel}>{stage.label}</span>
+                <span className={styles.muted}>
+                  {stage.files.length} file{stage.files.length === 1 ? '' : 's'}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className={styles.muted}>
+            {flow.source === 'docs' && flow.sourcePath
+              ? `Taken from ${flow.sourcePath}.`
+              : 'Inferred from file roles; add an arrow chain to your architecture docs to customize it.'}
+          </p>
+        </section>
+      )}
+
+      {story.startHere.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Start reading here</h3>
+          <ol className={styles.stepList}>
+            {story.startHere.map((step) => (
+              <li key={step.path}>
+                <FileButton path={step.path} />
+                <span className={styles.muted}>{step.reason}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {story.editGuide.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Where to edit what</h3>
+          <ul className={styles.stepList}>
+            {story.editGuide.map((item) => (
+              <li key={`${item.task}-${item.path}`}>
+                <span className={styles.flowLabel}>{item.task}</span>
+                <FileButton path={item.path} />
+                <span className={styles.muted}>{item.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {metrics.hotspots.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Hot spots (most imported)</h3>
+          <ul className={styles.linkList}>
+            {metrics.hotspots.slice(0, 8).map((h) => (
+              <li key={h.path} className={styles.metricRow}>
+                <FileButton path={h.path} />
+                <span className={styles.count}>{h.dependents}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className={styles.block}>
+        <h3 className={styles.blockTitle}>Health</h3>
+        <ul className={styles.healthList}>
+          <li data-tone={metrics.cycles.length ? 'warn' : 'ok'}>
+            {metrics.cycles.length
+              ? `${metrics.cycles.length} import cycle(s)`
+              : 'No import cycles'}
+          </li>
+          <li data-tone={metrics.orphans.length ? 'warn' : 'ok'}>
+            {metrics.orphans.length
+              ? `${metrics.orphans.length} file(s) nothing imports`
+              : 'Every code file is used somewhere'}
+          </li>
+        </ul>
+        {metrics.cycles.slice(0, 3).map((cycle) => (
+          <p key={cycle.join('>')} className={styles.cycle}>
+            {cycle.map((p) => p.split('/').pop()).join(' → ')} → {cycle[0]?.split('/').pop()}
+          </p>
+        ))}
+        {metrics.orphans.length > 0 && (
+          <ul className={styles.linkList}>
+            {metrics.orphans.slice(0, 8).map((path) => (
+              <li key={path}>
+                <FileButton path={path} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {scripts.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Scripts</h3>
+          <dl className={styles.scriptList}>
+            {scripts.slice(0, 12).map((script) => (
+              <div key={script.name}>
+                <dt>
+                  <code>npm run {script.name}</code>
+                </dt>
+                <dd>{script.explanation}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+    </div>
+  );
+}

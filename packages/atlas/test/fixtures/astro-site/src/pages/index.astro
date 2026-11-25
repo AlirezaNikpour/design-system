@@ -1,0 +1,8 @@
+---
+import ProjectTemplate from '@/templates/ProjectTemplate.astro';
+import { getProjects } from '@/lib/content';
+
+const projects = await getProjects();
+---
+
+<ProjectTemplate title="Harbor Studio" projects={projects} />

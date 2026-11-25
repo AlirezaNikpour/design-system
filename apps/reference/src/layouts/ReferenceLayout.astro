@@ -1,6 +1,12 @@
 ---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import { TOKEN_CATALOG } from '@agency/tokens';
-import SearchBar from '../components/SearchBar';
+import { ClientRouter } from 'astro:transitions';
+import CommandPalette, { type PaletteItem } from '../components/CommandPalette';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { getDiscoveredComponents } from '../lib/registry';
 import styles from '../styles/ReferenceLayout.module.css';
@@ -9,25 +15,46 @@ import '../styles/reference.css';
 export interface Props {
   title: string;
   description?: string;
-  activeSlug?: string;
   activeRoute?: 'overview' | 'tokens' | 'structure' | 'component';
+  /** Full-viewport app pages (Atlas): no footer, native scrolling inside panels. */
+  immersive?: boolean;
+  /** Shows the preview theme control in the navigation. */
+  showPreviewTheme?: boolean;
 }
 
 const {
   title,
-  description = 'Interactive component documentation, playground, and design token explorer.',
-  activeSlug,
-  activeRoute = 'overview',
+  description = 'Interactive component documentation, playground, token explorer and 3D project atlas.',
+  activeRoute,
+  immersive = false,
+  showPreviewTheme = false,
 } = Astro.props;
 
 const components = await getDiscoveredComponents();
-const grouped = {
-  ui: components.filter((c) => c.story.layer === 'ui'),
-  blocks: components.filter((c) => c.story.layer === 'blocks'),
-  sections: components.filter((c) => c.story.layer === 'sections'),
-};
+const firstComponent = components[0]?.story.slug ?? 'button';
 
-const searchItems = [
+const paletteItems: PaletteItem[] = [
+  {
+    id: 'page-overview',
+    label: 'Overview',
+    category: 'Page',
+    summary: 'Design system home',
+    href: '/',
+  },
+  {
+    id: 'page-tokens',
+    label: 'Tokens',
+    category: 'Page',
+    summary: 'Colors, type, spacing and themes',
+    href: '/tokens',
+  },
+  {
+    id: 'page-atlas',
+    label: 'Atlas',
+    category: 'Page',
+    summary: 'Drop a project and explore it in 3D',
+    href: '/structure',
+  },
   ...components.map((c) => ({
     id: `component-${c.story.slug}`,
     label: c.story.name,
@@ -38,148 +65,150 @@ const searchItems = [
   ...TOKEN_CATALOG.semantic.map((t) => ({
     id: `token-${t.cssVar}`,
     label: t.cssVar,
-    category: `TOKEN (${t.category})`,
+    category: `Token (${t.category})`,
     summary: `${t.description} (${t.defaultResolvedValue})`,
     href: `/tokens#${t.cssVar.slice(2)}`,
   })),
 ];
+
+const navLinks = [
+  { href: '/', label: 'Overview', key: 'overview' },
+  { href: `/components/${firstComponent}`, label: 'Components', key: 'component' },
+  { href: '/tokens', label: 'Tokens', key: 'tokens' },
+  { href: '/structure', label: 'Atlas', key: 'structure' },
+] as const;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="default">
+<html lang="en" data-preview-theme="default">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05060a" />
     <title>{title} — Agency Design System</title>
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The hero headline reflows when these swap in late, so fetch them before first paint -->
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       (() => {
+        const allowed = { default: true, dark: true, 'client-x': true, 'client-y': true };
+        let theme = 'default';
         try {
-          const allowed = { default: true, dark: true, 'client-x': true, 'client-y': true };
           const stored = window.localStorage.getItem('agency-ds-theme');
-          if (stored && allowed[stored]) {
-            document.documentElement.setAttribute('data-theme', stored);
-          }
+          if (stored && allowed[stored]) theme = stored;
         } catch {
-          // Ignore storage restrictions
+          // Storage can be blocked; fall back to the default preview theme
         }
+        document.documentElement.setAttribute('data-preview-theme', theme);
+        const apply = () => {
+          const current = document.documentElement.getAttribute('data-preview-theme') || 'default';
+          document
+            .querySelectorAll('[data-preview-stage]:not([data-theme-locked])')
+            .forEach((el) => {
+              el.setAttribute('data-theme', current);
+            });
+        };
+        document.addEventListener('DOMContentLoaded', apply);
+        document.addEventListener('astro:after-swap', apply);
       })();
     </script>
+    <ClientRouter fallback="swap" />
   </head>
-  <body>
-    <div class={styles.shell}>
-      <a class="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+  <body data-immersive={immersive ? '' : undefined}>
+    <a class="skip-link" href="#main-content">
+      Skip to main content
+    </a>
+    <div class="ref-grain" aria-hidden="true" transition:persist="grain"></div>
+    <div class="ref-cursor" aria-hidden="true" transition:persist="cursor"></div>
 
-      <header class={styles.topbar}>
-        <div class={styles.topbarInner}>
-          <a href="/" class={styles.brand}>
-            <span>Agency Design System</span>
-            <span class={styles.brandBadge}>v0.1.0</span>
-          </a>
+    <header class:list={[styles.navWrap, immersive && styles.navWrapImmersive]}>
+      <div class={styles.nav}>
+        <a href="/" class={styles.brand} data-magnetic="0.2">
+          <svg class={styles.brandMark} viewBox="0 0 32 32" aria-hidden="true">
+            <path class={styles.brandLines} d="M6 22 L13 9 L21 14 L26 6 M13 9 L16 25 L21 14" />
+            <circle cx="6" cy="22" r="2.4" class={styles.brandNode} />
+            <circle cx="13" cy="9" r="2.4" class={styles.brandNode} />
+            <circle cx="21" cy="14" r="3" class={styles.brandNodeHot} />
+            <circle cx="26" cy="6" r="2" class={styles.brandNode} />
+            <circle cx="16" cy="25" r="2" class={styles.brandNode} />
+          </svg>
+          <span class={styles.brandText}>
+            Agency<span class={styles.brandDim}>/ds</span>
+          </span>
+          <span class="sr-only">Design System home</span>
+        </a>
 
-          <nav aria-label="Primary navigation" class={styles.topLinks}>
+        <nav aria-label="Primary navigation" class={styles.links}>
+          {navLinks.map((link) => (
             <a
-              href="/"
-              class:list={[styles.topLink, activeRoute === 'overview' && styles.topLinkActive]}
+              href={link.href}
+              class:list={[styles.link, activeRoute === link.key && styles.linkActive]}
+              aria-current={activeRoute === link.key ? 'page' : undefined}
             >
-              Overview
+              {link.label}
             </a>
-            <a
-              href="/tokens"
-              class:list={[styles.topLink, activeRoute === 'tokens' && styles.topLinkActive]}
-            >
-              Tokens
-            </a>
-            <a
-              href="/structure"
-              class:list={[styles.topLink, activeRoute === 'structure' && styles.topLinkActive]}
-            >
-              Structure
-            </a>
-          </nav>
+          ))}
+        </nav>
 
-          <div class={styles.topControls}>
-            {/* client:idle keeps initial page render static while enabling instant client search */}
-            <SearchBar client:idle items={searchItems} />
-            {/* client:idle persists theme preference and notifies interactive playgrounds */}
-            <ThemeSwitcher client:idle />
-          </div>
+        <div class={styles.controls}>
+          {showPreviewTheme && <ThemeSwitcher client:idle />}
+          <CommandPalette client:idle items={paletteItems} />
         </div>
-      </header>
-
-      <div class={styles.bodyGrid}>
-        <aside class={styles.sidebar} aria-label="Component library navigation">
-          <div class={styles.navGroup}>
-            <p class={styles.navGroupTitle}>UI Primitives</p>
-            <ul class={styles.navList}>
-              {grouped.ui.map((item) => (
-                <li>
-                  <a
-                    href={`/components/${item.story.slug}`}
-                    class:list={[
-                      styles.navItemLink,
-                      activeSlug === item.story.slug && styles.navItemActive,
-                    ]}
-                  >
-                    <span>{item.story.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div class={styles.navGroup}>
-            <p class={styles.navGroupTitle}>Blocks</p>
-            <ul class={styles.navList}>
-              {grouped.blocks.map((item) => (
-                <li>
-                  <a
-                    href={`/components/${item.story.slug}`}
-                    class:list={[
-                      styles.navItemLink,
-                      activeSlug === item.story.slug && styles.navItemActive,
-                    ]}
-                  >
-                    <span>{item.story.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div class={styles.navGroup}>
-            <p class={styles.navGroupTitle}>Sections</p>
-            <ul class={styles.navList}>
-              {grouped.sections.map((item) => (
-                <li>
-                  <a
-                    href={`/components/${item.story.slug}`}
-                    class:list={[
-                      styles.navItemLink,
-                      activeSlug === item.story.slug && styles.navItemActive,
-                    ]}
-                  >
-                    <span>{item.story.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-
-        <main id="main-content" class={styles.main} tabindex="-1">
-          <slot />
-        </main>
       </div>
+    </header>
 
+    <main
+      id="main-content"
+      class:list={[styles.main, immersive && styles.mainImmersive]}
+      tabindex="-1"
+    >
+      <slot />
+    </main>
+
+    {!immersive && (
       <footer class={styles.footer}>
         <div class={styles.footerInner}>
-          <span>Agency Frontend Platform — Astro 7 + Semantic Tokens + Strict TypeScript</span>
-          <span>Automated checks do not replace manual assistive-technology testing.</span>
+          <p class={styles.footerWordmark} aria-hidden="true">
+            Build it once.
+            <br />
+            <span class="ref-gradient-text">Ship it everywhere.</span>
+          </p>
+          <div class={styles.footerGrid}>
+            <div>
+              <p class={styles.footerLabel}>Platform</p>
+              <ul class={styles.footerList}>
+                <li>
+                  <a href="/">Overview</a>
+                </li>
+                <li>
+                  <a href="/tokens">Tokens</a>
+                </li>
+                <li>
+                  <a href="/structure">Atlas</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <p class={styles.footerLabel}>Stack</p>
+              <p class={styles.footerText}>
+                Astro 7 · Semantic tokens · Strict TypeScript · Three.js
+              </p>
+            </div>
+            <div>
+              <p class={styles.footerLabel}>Accessibility</p>
+              <p class={styles.footerText}>
+                Automated checks do not replace manual assistive-technology testing.
+              </p>
+            </div>
+          </div>
         </div>
       </footer>
-    </div>
+    )}
+
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

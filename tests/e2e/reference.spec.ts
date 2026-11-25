@@ -23,20 +23,28 @@ test.describe('Reference Website Interactions & Asset Integrity', () => {
       '/components/button',
       '/components/media-card',
       '/components/hero',
+      '/structure?demo',
     ]) {
       await page.goto(url);
       await expect(page.locator('h1').first()).toBeVisible();
     }
+    await expect(page.locator('[data-atlas-ready="true"]')).toBeVisible({ timeout: 20_000 });
 
     expect(errors).toEqual([]);
     expect(failedAssets).toEqual([]);
   });
 
-  test('search supports instant filtering and empty state reset', async ({ page }) => {
+  test('command palette supports instant filtering, empty state reset and Ctrl+K', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const searchInput = page.locator('input[data-search-ready="true"]');
-    await expect(searchInput).toBeVisible();
-    await searchInput.click();
+    const trigger = page.locator('button[data-search-ready="true"]');
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const searchInput = page.getByRole('combobox', {
+      name: 'Search components, tokens and pages',
+    });
+    await expect(searchInput).toBeFocused();
     await searchInput.fill('MediaCard');
     await expect(page.getByRole('region', { name: 'Search results' })).toContainText('MediaCard');
 
@@ -46,18 +54,27 @@ test.describe('Reference Website Interactions & Asset Integrity', () => {
     );
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(searchInput).toHaveValue('');
+
+    await page.keyboard.press('Escape');
+    await expect(searchInput).toBeHidden();
+    await page.keyboard.press('Control+K');
+    await expect(searchInput).toBeFocused();
   });
 
   test('theme switcher, viewport switcher, props controls, and sandboxed CodeMirror playground work', async ({
     page,
   }) => {
+    // Width changes are animated; reduced motion makes them land instantly
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/components/button');
 
     // Theme switcher
     const themeSelect = page.locator('select[data-theme-ready="true"]');
     await expect(themeSelect).toBeVisible();
     await themeSelect.selectOption('client-x');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'client-x');
+    // Only preview stages switch theme; the documentation frame stays cinematic
+    await expect(page.locator('#preview-frame-button')).toHaveAttribute('data-theme', 'client-x');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'client-x');
 
     // Scroll playground into view so client:visible hydrates
     const playgroundBanner = page.getByText('Astro components are compiled at build time.');
@@ -87,7 +104,8 @@ test.describe('Reference Website Interactions & Asset Integrity', () => {
     await expect(cmContent).toBeVisible();
     await cmContent.click();
     await page.keyboard.press('Control+A');
-    await page.keyboard.type('<button id="sandbox-edited">Live Edited Sandbox</button>');
+    // One input event, so the srcdoc iframe reloads once instead of once per keystroke
+    await page.keyboard.insertText('<button id="sandbox-edited">Live Edited Sandbox</button>');
 
     await expect(
       page

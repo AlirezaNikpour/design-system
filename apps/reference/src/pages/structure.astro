@@ -1,27 +1,23 @@
 ---
-import StructureExplorer, { type StructureManifest } from '../components/StructureExplorer';
-import structureJson from '../generated/structure.json';
+import AtlasApp from '../components/atlas/AtlasApp';
 import ReferenceLayout from '../layouts/ReferenceLayout.astro';
 import styles from '../styles/Pages.module.css';
-
-const manifest = structureJson as StructureManifest;
 ---
 
 <ReferenceLayout
-  title="Structure Explorer"
-  description="Interactive build-time repository tree and 2D dependency graph for the Astro design system."
+  title="Atlas"
+  description="Drop any project folder or ZIP and explore its files, dependencies and architecture as an interactive 3D map with plain-language explanations."
   activeRoute="structure"
+  immersive
 >
-  <section class={styles.heroIntro}>
-    <p class={styles.eyebrow}>Architecture Explorer</p>
-    <h1 class={styles.pageTitle}>Repository Structure &amp; Dependency Graph</h1>
-    <p class={styles.lead}>
-      Generated at build time from {manifest.totalFiles} workspace files and {manifest.totalEdges}{' '}
-      resolved internal edges. Selecting a file in either the Tree View or 2D Dependency Graph syncs
-      the shared URL hash (<code class={styles.inlineCode}>#path=...</code>) and links directly to
-      component docs.
-    </p>
-  </section>
-
-  <StructureExplorer client:visible manifest={manifest} />
+  <AtlasApp client:load />
+  <noscript>
+    <section class={styles.heroIntro}>
+      <h1 class={styles.pageTitle}>Atlas</h1>
+      <p class={styles.lead}>
+        Atlas analyses projects entirely in your browser, so it needs JavaScript. Enable it and
+        reload to explore this design system or drop in your own project.
+      </p>
+    </section>
+  </noscript>
 </ReferenceLayout>

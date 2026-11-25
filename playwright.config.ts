@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Software WebGL so the Atlas and homepage scenes render in headless CI
+    launchOptions: { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] },
   },
   webServer: {
     command: 'pnpm --filter @agency/reference preview --port 4173 --host 127.0.0.1',

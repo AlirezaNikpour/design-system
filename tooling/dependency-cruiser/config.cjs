@@ -49,7 +49,7 @@ module.exports = {
       path: 'node_modules',
     },
     exclude: {
-      path: '(^|/)dist/|(^|/)\\.astro/|(^|/)coverage/',
+      path: '(^|/)dist/|(^|/)\\.astro/|(^|/)coverage/|(^|/)test/fixtures/',
     },
     tsPreCompilationDeps: true,
     combinedDependencies: true,

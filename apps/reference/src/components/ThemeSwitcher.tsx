@@ -1,16 +1,14 @@
 import { useEffect, useId, useState } from 'react';
 import type { ThemeId } from '@agency/tokens';
+import {
+  getPreviewTheme,
+  PREVIEW_THEME_EVENT,
+  PREVIEW_THEMES,
+  setPreviewTheme,
+} from '../lib/preview-theme';
 import styles from './ThemeSwitcher.module.css';
 
-const THEME_OPTIONS: ReadonlyArray<{ id: ThemeId; label: string }> = [
-  { id: 'default', label: 'Default Light' },
-  { id: 'dark', label: 'Dark Slate' },
-  { id: 'client-x', label: 'Client X (Sample)' },
-  { id: 'client-y', label: 'Client Y (Sample)' },
-];
-
-const STORAGE_KEY = 'agency-ds-theme';
-
+/** Chooses the product theme for component preview stages. The site frame always stays cinematic. */
 export default function ThemeSwitcher() {
   const selectId = useId();
   const [theme, setTheme] = useState<ThemeId>('default');
@@ -18,45 +16,35 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     setHydrated(true);
-    const current = document.documentElement.getAttribute('data-theme') as ThemeId | null;
-    if (current && THEME_OPTIONS.some((t) => t.id === current)) {
-      setTheme(current);
-    }
-
+    setTheme(getPreviewTheme());
     const onExternalThemeChange = (event: Event) => {
       const next = (event as CustomEvent<ThemeId>).detail;
-      if (next && THEME_OPTIONS.some((t) => t.id === next)) {
-        setTheme(next);
-      }
+      if (next) setTheme(next);
     };
-    window.addEventListener('agency:themechange', onExternalThemeChange);
-    return () => window.removeEventListener('agency:themechange', onExternalThemeChange);
+    window.addEventListener(PREVIEW_THEME_EVENT, onExternalThemeChange);
+    return () => window.removeEventListener(PREVIEW_THEME_EVENT, onExternalThemeChange);
   }, []);
 
-  function applyTheme(next: ThemeId) {
-    setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage access errors
-    }
-    window.dispatchEvent(new CustomEvent<ThemeId>('agency:themechange', { detail: next }));
-  }
+  const active = PREVIEW_THEMES.find((t) => t.id === theme) ?? PREVIEW_THEMES[0];
 
   return (
     <div className={styles.wrapper}>
+      <span className={styles.dot} style={{ background: active?.swatch }} aria-hidden="true" />
       <label htmlFor={selectId} className={styles.label}>
-        Theme
+        Preview theme
       </label>
       <select
         id={selectId}
         data-theme-ready={hydrated ? 'true' : 'false'}
         value={theme}
-        onChange={(e) => applyTheme(e.target.value as ThemeId)}
+        onChange={(e) => {
+          const next = e.target.value as ThemeId;
+          setTheme(next);
+          setPreviewTheme(next);
+        }}
         className={styles.select}
       >
-        {THEME_OPTIONS.map((option) => (
+        {PREVIEW_THEMES.map((option) => (
           <option key={option.id} value={option.id}>
             {option.label}
           </option>

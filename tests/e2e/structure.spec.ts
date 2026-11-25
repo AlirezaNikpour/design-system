@@ -1,87 +1,170 @@
-import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
 
-test.describe('Project Structure Explorer (/structure)', () => {
-  test('syncs Tree View, 2D SVG Dependency Graph, Inspector, and URL hash state', async ({
-    page,
-  }) => {
-    await page.goto('/structure');
+const ready = (page: Page) => page.locator('[data-atlas-ready="true"]');
+/** First loads boot workers and software WebGL, which is slow on a cold CI runner. */
+const waitForAtlas = (page: Page) => expect(ready(page)).toBeVisible({ timeout: 20_000 });
+const inspector = (page: Page) => page.getByRole('region', { name: 'Selected module details' });
+const hashFor = (target: string) => `#path=${encodeURIComponent(target)}`;
 
-    const explorer = page.locator('[data-structure-ready="true"]');
-    await explorer.scrollIntoViewIfNeeded();
-    await expect(explorer).toBeVisible();
+test.describe('Atlas (/structure)', () => {
+  test('loads the demo and syncs search, tree, Inspector and URL hash', async ({ page }) => {
+    await page.goto('/structure?demo');
+    await waitForAtlas(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'design-system' })).toBeVisible();
+    await expect(page.locator('[data-atlas-file-count]')).toContainText('files');
 
-    // Default selection shows MediaCard inspector & component docs link
-    const inspector = page.getByLabel('Selected module details');
-    await expect(inspector).toContainText(
-      'packages/components/src/blocks/MediaCard/MediaCard.astro',
+    const target = 'packages/components/src/sections/Hero/Hero.astro';
+    await page.locator('#atlas-search').fill('Hero.astro');
+    await page.locator(`button[data-tree-path="${target}"]`).click();
+
+    await expect.poll(() => new URL(page.url()).hash).toBe(hashFor(target));
+    await expect(inspector(page)).toContainText(target);
+    await expect(
+      inspector(page).getByRole('link', { name: /Open Component Docs/ }),
+    ).toHaveAttribute('href', '/components/hero');
+
+    // Clearing search reveals the tree with the selection's folders expanded
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect(page.locator(`[role="treeitem"][data-tree-path="${target}"]`)).toHaveAttribute(
+      'aria-selected',
+      'true',
     );
-    await expect(inspector.getByRole('link', { name: /Open Component Docs/ })).toHaveAttribute(
-      'href',
-      '/components/media-card',
-    );
 
-    // Clicking a node in the 2D SVG Dependency Graph updates URL hash, Tree selection, and Inspector
-    const heroGraphNode = page.locator(
-      'g[data-graph-node="packages/components/src/sections/Hero/Hero.astro"]',
-    );
-    await heroGraphNode.click();
-
+    // Neighbours in the Inspector are navigable
+    await inspector(page)
+      .getByRole('button', { name: /Hero\.module\.css$/ })
+      .click();
     await expect
       .poll(() => new URL(page.url()).hash)
-      .toBe(`#path=${encodeURIComponent('packages/components/src/sections/Hero/Hero.astro')}`);
-    await expect(inspector).toContainText('packages/components/src/sections/Hero/Hero.astro');
-    await expect(
-      page.locator('button[data-tree-path="packages/components/src/sections/Hero/Hero.astro"]'),
-    ).toHaveAttribute('aria-pressed', 'true');
-
-    // Filtering the Tree View and selecting an item updates Graph + Inspector + Hash
-    const filterInput = page.getByPlaceholder('Filter files by path, layer, or folder summary...');
-    await filterInput.fill('CtaBanner.astro');
-
-    const ctaTreeBtn = page.locator(
-      'button[data-tree-path="packages/components/src/sections/CtaBanner/CtaBanner.astro"]',
-    );
-    await ctaTreeBtn.click();
-
-    await expect
-      .poll(() => new URL(page.url()).hash)
-      .toBe(
-        `#path=${encodeURIComponent('packages/components/src/sections/CtaBanner/CtaBanner.astro')}`,
-      );
-    await expect(inspector).toContainText(
-      'packages/components/src/sections/CtaBanner/CtaBanner.astro',
-    );
-    await expect(inspector.getByRole('link', { name: /Open Component Docs/ })).toHaveAttribute(
-      'href',
-      '/components/cta-banner',
-    );
-
-    // Zoom controls update SVG group transform cleanly
-    await page.getByRole('button', { name: 'Clear filter' }).click();
-    await page.getByRole('button', { name: 'Zoom in graph' }).click();
-    await expect(
-      page
-        .getByRole('region', {
-          name: '2D layered dependency graph showing module import direction',
-        })
-        .locator('svg > g')
-        .first(),
-    ).toHaveAttribute('transform', /scale\(1\)/);
+      .toBe(hashFor('packages/components/src/sections/Hero/Hero.module.css'));
   });
 
-  test('hydrates directly from #path=... URL hash deep link', async ({ page }) => {
+  test('hydrates the selection from a #path= deep link', async ({ page }) => {
     const target = 'packages/components/src/ui/Button/Button.astro';
-    await page.goto(`/structure#path=${encodeURIComponent(target)}`);
+    await page.goto(`/structure?demo${hashFor(target)}`);
+    await waitForAtlas(page);
+    await expect(inspector(page)).toContainText(target);
+    await expect(
+      inspector(page).getByRole('link', { name: /Open Component Docs/ }),
+    ).toHaveAttribute('href', '/components/button');
+  });
 
-    const explorer = page.locator('[data-structure-ready="true"]');
-    await explorer.scrollIntoViewIfNeeded();
-    await expect(explorer).toBeVisible();
+  test('tree supports roving focus and keyboard selection', async ({ page }) => {
+    await page.goto('/structure?demo');
+    await waitForAtlas(page);
 
-    const inspector = page.getByLabel('Selected module details');
-    await expect(inspector).toContainText(target);
-    await expect(inspector.getByRole('link', { name: /Open Component Docs/ })).toHaveAttribute(
-      'href',
-      '/components/button',
+    const items = page.locator('[role="tree"] [role="treeitem"]');
+    const focusedPath = () =>
+      page.evaluate(() => document.activeElement?.getAttribute('data-tree-path') ?? null);
+
+    await items.first().focus();
+    const first = await items.first().getAttribute('data-tree-path');
+    const second = await items.nth(1).getAttribute('data-tree-path');
+    expect(await focusedPath()).toBe(first);
+
+    await page.keyboard.press('ArrowDown');
+    expect(await focusedPath()).toBe(second);
+    await page.keyboard.press('End');
+    expect(await focusedPath()).toBe(await items.last().getAttribute('data-tree-path'));
+    await page.keyboard.press('Home');
+    expect(await focusedPath()).toBe(first);
+
+    // Walk down to the first file and select it with Enter
+    for (let step = 0; step < 40; step += 1) {
+      const isFolder = await page.evaluate(() =>
+        document.activeElement?.hasAttribute('aria-expanded'),
+      );
+      if (!isFolder) break;
+      await page.keyboard.press('ArrowDown');
+    }
+    const file = await focusedPath();
+    expect(file).toBeTruthy();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).hash).toBe(hashFor(file!));
+    await expect(inspector(page)).toContainText(file!);
+  });
+
+  test('renders the WebGL scene, or the 2D fallback when WebGL is off', async ({ page }) => {
+    await page.goto('/structure?demo');
+    await waitForAtlas(page);
+    await expect(page.locator('[data-atlas-canvas] canvas, [data-graph-node]').first()).toBeVisible(
+      { timeout: 15_000 },
     );
+
+    await page.goto('/structure?demo&webgl=0');
+    await waitForAtlas(page);
+    const nodes = page.locator('[data-graph-node]');
+    await expect(nodes.first()).toBeVisible();
+    expect(await nodes.count()).toBeGreaterThan(50);
+  });
+
+  test('analyzes a chosen folder in the browser', async ({ page }) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-e2e-'));
+    const project = path.join(root, 'folder-app');
+    const files: Record<string, string> = {
+      'package.json': JSON.stringify({ name: 'folder-app', dependencies: { react: '19.0.0' } }),
+      'src/main.tsx': "import { App } from './App';\nApp();\n",
+      'src/App.tsx':
+        "import { title } from './lib/title';\nexport function App() { return title; }\n",
+      'src/lib/title.ts': "export const title = 'Folder app';\n",
+      'README.md': '# Folder app\n',
+    };
+    for (const [file, content] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
+      fs.writeFileSync(path.join(project, file), content);
+    }
+
+    try {
+      await page.goto('/structure?demo');
+      await waitForAtlas(page);
+      await page.locator('[data-atlas-folder-input]').setInputFiles(project);
+
+      await expect(page.getByRole('heading', { level: 1, name: 'folder-app' })).toBeVisible();
+      await waitForAtlas(page);
+      await expect(page.locator('[data-atlas-file-count]')).toHaveAttribute(
+        'data-atlas-file-count',
+        '5',
+      );
+      await page.locator('#atlas-search').fill('App.tsx');
+      await page.locator('button[data-tree-path="src/App.tsx"]').click();
+      await expect(inspector(page)).toContainText('src/lib/title.ts');
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('analyzes a ZIP, skips dependencies, and restores it from IndexedDB', async ({ page }) => {
+    const zip = zipSync({
+      'zip-app/package.json': strToU8(JSON.stringify({ name: 'zip-app' })),
+      'zip-app/src/index.ts': strToU8("import { add } from './math';\nadd(1, 2);\n"),
+      'zip-app/src/math.ts': strToU8('export const add = (a: number, b: number) => a + b;\n'),
+      'zip-app/node_modules/left-pad/index.js': strToU8('module.exports = () => {};\n'),
+      'zip-app/dist/bundle.js': strToU8('console.log(1);\n'),
+    });
+
+    await page.goto('/structure?demo');
+    await waitForAtlas(page);
+    await page.locator('[data-atlas-zip-input]').setInputFiles({
+      name: 'zip-app.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from(zip),
+    });
+
+    await expect(page.getByRole('heading', { level: 1, name: 'zip-app' })).toBeVisible();
+    await waitForAtlas(page);
+    await expect(page.locator('[data-atlas-file-count]')).toHaveAttribute(
+      'data-atlas-file-count',
+      '3',
+    );
+
+    // A plain visit restores the last project instead of the demo
+    await page.goto('/structure');
+    await waitForAtlas(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'zip-app' })).toBeVisible();
+    await expect(page.getByText(/restored/i).first()).toBeVisible();
   });
 });

@@ -36,7 +36,7 @@ const { story, Component, variantsHtml } = item;
       })();
     </script>
   </head>
-  <body style="padding: var(--space-8); background-color: var(--color-surface); color: var(--color-text);">
+  <body data-preview-stage style="padding: var(--space-8);">
     <main aria-label={`${story.name} isolated story preview`}>
       <div id="story-preview-root" data-story-preview>
         {story.defaultSlotHtml ? (

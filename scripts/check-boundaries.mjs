@@ -19,6 +19,7 @@ function walk(dir) {
       continue;
     }
     const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory() && entry.name === 'fixtures' && path.basename(dir) === 'test') continue;
     if (entry.isDirectory()) {
       results.push(...walk(fullPath));
     } else if (/\.(astro|ts|tsx|mjs|js)$/.test(entry.name)) {

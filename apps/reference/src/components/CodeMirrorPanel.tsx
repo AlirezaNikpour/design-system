@@ -54,42 +54,42 @@ export default function CodeMirrorPanel({
 
       // Semantic-token-backed highlight style ensuring >= 4.5:1 WCAG AA contrast across all themes
       const accessibleHighlight = HighlightStyle.define([
-        { tag: [tags.keyword, tags.operatorKeyword, tags.tagName], color: 'var(--color-primary)' },
-        { tag: [tags.string, tags.attributeValue], color: 'var(--color-success)' },
+        { tag: [tags.keyword, tags.operatorKeyword, tags.tagName], color: 'var(--ref-accent-2)' },
+        { tag: [tags.string, tags.attributeValue], color: 'var(--ref-accent)' },
         {
           tag: [tags.attributeName, tags.propertyName, tags.variableName],
-          color: 'var(--color-info)',
+          color: 'var(--ref-accent-3)',
         },
-        { tag: [tags.number, tags.bool, tags.atom], color: 'var(--color-warning)' },
-        { tag: [tags.comment, tags.meta], color: 'var(--color-text-muted)', fontStyle: 'italic' },
-        { tag: [tags.invalid], color: 'var(--color-danger)' },
+        { tag: [tags.number, tags.bool, tags.atom], color: 'var(--ref-warn)' },
+        { tag: [tags.comment, tags.meta], color: 'var(--ref-text-dim)', fontStyle: 'italic' },
+        { tag: [tags.invalid], color: 'var(--ref-danger)' },
         {
           tag: [tags.punctuation, tags.bracket, tags.angleBracket],
-          color: 'var(--color-text)',
+          color: 'var(--ref-text)',
         },
       ]);
 
       const accessibleEditorTheme = CmView.theme({
         '&': {
-          backgroundColor: 'var(--color-surface)',
-          color: 'var(--color-text)',
-          fontFamily: 'var(--font-mono)',
+          backgroundColor: 'var(--ref-bg-raised)',
+          color: 'var(--ref-text)',
+          fontFamily: 'var(--ref-font-mono)',
           fontSize: '0.8125rem',
         },
         '.cm-gutters': {
-          backgroundColor: 'var(--color-surface-sunken)',
-          color: 'var(--color-text-muted)',
-          borderRight: '1px solid var(--color-border)',
+          backgroundColor: 'var(--ref-bg)',
+          color: 'var(--ref-text-dim)',
+          borderRight: '1px solid var(--ref-line)',
         },
         '.cm-activeLine': {
-          backgroundColor: 'var(--color-surface-raised)',
+          backgroundColor: 'var(--ref-panel-hover)',
         },
         '.cm-activeLineGutter': {
-          backgroundColor: 'var(--color-surface-raised)',
-          color: 'var(--color-text)',
+          backgroundColor: 'var(--ref-panel-hover)',
+          color: 'var(--ref-text)',
         },
         '.cm-cursor': {
-          borderLeftColor: 'var(--color-text)',
+          borderLeftColor: 'var(--ref-text)',
         },
       });
 

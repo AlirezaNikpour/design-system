@@ -1,21 +1,23 @@
-# `@agency/reference` — Design System Reference & Structure Explorer
+# `@agency/reference` — Design System Reference & Project Atlas
 
-Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and repository architecture.
+Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and any project's architecture through Atlas.
 
 ## Build-Time Generators (`pnpm generate:data`)
 
 1. `scripts/generate-props-ast.mjs` — Parses every component `.astro` / `Props` type with `ts-morph` to emit structured prop names, types, defaults, required flags, and JSDoc descriptions into `src/generated/props-ast.json`.
 2. `scripts/render-story-fixtures.mjs` — Pre-renders every `.story.ts` default and variant using `astro/container` so previews reflect authentic build-time Astro HTML output.
-3. `scripts/build-structure.mjs` — Scans the monorepo (`packages/`, `apps/`, `scripts/`, `tooling/`) and emits `src/generated/structure.json` with folder descriptions, file line counts, import/dependent edges, and component doc links.
+3. `../../scripts/build-structure.mjs` — Scans the monorepo (`packages/`, `apps/`, `scripts/`, `tooling/`) with `@agency/atlas`, emitting `src/generated/structure.json` for the homepage constellation and the Atlas demo manifest (with sources) under `public/atlas/`.
 
 ## Interactive Islands Strategy
 
-Pure documentation routes remain zero-JS HTML. Client hydration is restricted to three purposeful islands:
+Documentation routes ship as static HTML plus a small shared motion layer (`src/scripts/motion.ts`: Lenis smooth scroll, GSAP reveals, View Transitions), all disabled under `prefers-reduced-motion`. Client hydration is restricted to purposeful islands:
 
-- `SearchBar.tsx` (`client:idle`) — Instant keyboard-accessible filter across components and pages.
-- `ThemeSwitcher.tsx` (`client:idle`) — Live switching across `default`, `dark`, `client-x`, and `client-y` themes.
+- `CommandPalette.tsx` (`client:idle`) — **Ctrl/Cmd + K** search across components, tokens and pages.
+- `ThemeSwitcher.tsx` (`client:idle`) — Live preview switching across `default`, `dark`, `client-x`, and `client-y` themes. The cinematic site chrome stays fixed; only previews change.
 - `ComponentPlayground.tsx` (`client:visible`) — Story variant selector, viewport width preview (`390px`, `768px`, `1440px`), and CodeMirror 6 HTML/CSS editor rendering into `<iframe sandbox="allow-scripts">` (without `allow-same-origin`) protected by a restrictive CSP.
-- `StructureExplorer.tsx` (`client:visible`) — Searchable Tree View + 2D SVG Dependency Graph synchronized via `#path=...` URL hashes.
+- `atlas/AtlasApp.tsx` (`client:load`, `/structure` only) — Project Atlas: folder/ZIP/snapshot ingest, Galaxy, Tree and Flow 3D views (React Three Fiber, lazy-loaded), accessible tree list, Inspector, Project Story and optional BYOK AI. See [Guide D](../../docs/guide-d-atlas.md).
+
+The homepage constellation (`src/scripts/constellation.ts`) starts on idle only when hardware-accelerated WebGL is available; otherwise its pre-rendered SVG poster remains.
 
 ## Commands
 

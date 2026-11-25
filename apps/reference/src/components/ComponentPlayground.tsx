@@ -4,6 +4,7 @@ import type {
   StoryControl,
   StoryVariant,
 } from '../../../../packages/components/src/story-types.js';
+import { getPreviewTheme, setPreviewTheme } from '../lib/preview-theme';
 import CodeMirrorPanel, { type CodePanelLanguage } from './CodeMirrorPanel';
 import styles from './ComponentPlayground.module.css';
 
@@ -92,10 +93,7 @@ export default function ComponentPlayground({
   }, []);
 
   useEffect(() => {
-    const initialTheme = document.documentElement.getAttribute('data-theme') as ThemeId | null;
-    if (initialTheme && THEME_OPTIONS.some((t) => t.id === initialTheme)) {
-      setTheme(initialTheme);
-    }
+    setTheme(getPreviewTheme());
 
     const onThemeChange = (event: Event) => {
       const next = (event as CustomEvent<ThemeId>).detail;
@@ -189,13 +187,7 @@ export default function ComponentPlayground({
 
   function handleSwitchTheme(nextTheme: ThemeId) {
     setTheme(nextTheme);
-    document.documentElement.setAttribute('data-theme', nextTheme);
-    try {
-      window.localStorage.setItem('agency-ds-theme', nextTheme);
-    } catch {
-      // Ignore storage failures
-    }
-    window.dispatchEvent(new CustomEvent<ThemeId>('agency:themechange', { detail: nextTheme }));
+    setPreviewTheme(nextTheme);
   }
 
   async function handleCopy(text: string, label: string) {

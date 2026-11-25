@@ -20,7 +20,20 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2',
 };
+
+/**
+ * Per-route overrides of the global threshold. Atlas boots a WebGL scene and analysis
+ * workers on load, so its performance floor is lower; every other category stays strict.
+ */
+const ROUTE_THRESHOLDS = {
+  '/structure': { performance: 90 },
+};
+
+function thresholdFor(route, metric, fallback) {
+  return ROUTE_THRESHOLDS[route]?.[metric] ?? fallback;
+}
 
 function startStaticServer(distDir) {
   return new Promise((resolve, reject) => {
@@ -112,6 +125,7 @@ const summary = {
     preset: 'lighthouse:default (simulated throttling)',
   },
   threshold,
+  routeThresholds: ROUTE_THRESHOLDS,
   results: [],
 };
 
@@ -144,7 +158,7 @@ try {
 
     for (const [metric, val] of Object.entries(scores)) {
       if (metric === 'route') continue;
-      if (typeof val === 'number' && val < threshold) {
+      if (typeof val === 'number' && val < thresholdFor(route, metric, threshold)) {
         failed = true;
       }
     }
@@ -157,7 +171,9 @@ try {
 fs.mkdirSync(path.dirname(reportOut), { recursive: true });
 fs.writeFileSync(reportOut, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
 
-console.log('\nLighthouse Measured Scores (threshold >= ' + threshold + '):');
+console.log(
+  `\nLighthouse Measured Scores (threshold >= ${threshold}; overrides: ${JSON.stringify(ROUTE_THRESHOLDS)}):`,
+);
 console.table(summary.results);
 
 if (failed) {

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@components/sections/Hero.astro';
+import ProjectGrid from '@components/sections/ProjectGrid.astro';
+
+const { title, projects } = Astro.props;
+---
+
+<BaseLayout title={title}>
+  <Hero title={title} />
+  <ProjectGrid projects={projects} />
+</BaseLayout>

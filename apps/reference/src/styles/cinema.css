@@ -1,0 +1,401 @@
+/*
+ * Cinematic site frame for the reference app. Raw values live only in these
+ * --ref-* custom properties; every other stylesheet consumes var(--ref-*).
+ * Component previews keep using the product themes via [data-theme] on their stage.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Canvas */
+  --ref-bg: #05060a;
+  --ref-bg-raised: #0a0c13;
+  --ref-bg-elevated: #10131d;
+  --ref-panel: rgb(14 17 27 / 72%);
+  --ref-panel-solid: #0e111b;
+  --ref-panel-hover: rgb(24 28 42 / 80%);
+  --ref-scrim: rgb(3 4 8 / 72%);
+
+  /* Lines */
+  --ref-line: rgb(255 255 255 / 8%);
+  --ref-line-strong: rgb(255 255 255 / 16%);
+  --ref-line-accent: rgb(124 247 212 / 40%);
+
+  /* Text */
+  --ref-text: #f3f4f8;
+  --ref-text-muted: #a3a9be;
+  --ref-text-dim: #8a91a8;
+  --ref-text-inverse: #05060a;
+
+  /* Luminous accents */
+  --ref-accent: #7cf7d4;
+  --ref-accent-soft: rgb(124 247 212 / 14%);
+  --ref-accent-2: #a597ff;
+  --ref-accent-2-soft: rgb(165 151 255 / 16%);
+  --ref-accent-3: #ff8cc6;
+  --ref-accent-3-soft: rgb(255 140 198 / 14%);
+  --ref-warn: #ffcf7a;
+  --ref-warn-soft: rgb(255 207 122 / 14%);
+  --ref-danger: #ff7a88;
+  --ref-danger-soft: rgb(255 122 136 / 14%);
+  --ref-success: #7cf7a0;
+  --ref-success-soft: rgb(124 247 160 / 14%);
+  --ref-focus: #7cf7d4;
+
+  /* Glow and depth */
+  --ref-glow: 0 0 0 1px rgb(124 247 212 / 30%), 0 0 32px rgb(124 247 212 / 22%);
+  --ref-glow-violet: 0 0 0 1px rgb(165 151 255 / 30%), 0 0 40px rgb(165 151 255 / 24%);
+  --ref-shadow: 0 24px 60px rgb(0 0 0 / 45%), 0 2px 8px rgb(0 0 0 / 35%);
+  --ref-shadow-soft: 0 12px 32px rgb(0 0 0 / 35%);
+  --ref-gradient-aurora:
+    radial-gradient(60% 50% at 20% 0%, rgb(124 247 212 / 16%), transparent 70%),
+    radial-gradient(50% 40% at 85% 10%, rgb(165 151 255 / 18%), transparent 70%),
+    radial-gradient(40% 40% at 50% 100%, rgb(255 140 198 / 10%), transparent 70%);
+  --ref-gradient-text: linear-gradient(100deg, #f3f4f8 10%, #7cf7d4 45%, #a597ff 75%, #ff8cc6 100%);
+  --ref-gradient-line: linear-gradient(90deg, transparent, rgb(124 247 212 / 60%), transparent);
+  --ref-stage-grid: radial-gradient(circle, rgb(255 255 255 / 7%) 1px, transparent 1.5px) 0 0 / 22px
+    22px;
+
+  /* Type */
+  --ref-font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --ref-font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ref-font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --ref-text-2xs: 0.6875rem;
+  --ref-text-xs: 0.75rem;
+  --ref-text-sm: 0.875rem;
+  --ref-text-base: 1rem;
+  --ref-text-md: 1.125rem;
+  --ref-text-lg: 1.375rem;
+  --ref-text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --ref-text-2xl: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --ref-text-3xl: clamp(2.6rem, 1.6rem + 4.4vw, 5.5rem);
+  --ref-text-4xl: clamp(3rem, 1.6rem + 6vw, 7.5rem);
+  --ref-text-mega: clamp(3.4rem, 1.4rem + 9vw, 10.5rem);
+
+  /* Space */
+  --ref-space-1: 0.25rem;
+  --ref-space-2: 0.5rem;
+  --ref-space-3: 0.75rem;
+  --ref-space-4: 1rem;
+  --ref-space-5: 1.5rem;
+  --ref-space-6: 2rem;
+  --ref-space-7: 3rem;
+  --ref-space-8: 4rem;
+  --ref-space-9: 6rem;
+  --ref-space-10: 9rem;
+  --ref-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --ref-container: 1320px;
+
+  /* Radius */
+  --ref-radius-xs: 6px;
+  --ref-radius-sm: 10px;
+  --ref-radius-md: 16px;
+  --ref-radius-lg: 24px;
+  --ref-radius-xl: 36px;
+  --ref-radius-pill: 999px;
+
+  /* Motion */
+  --ref-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ref-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ref-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ref-dur-fast: 160ms;
+  --ref-dur: 320ms;
+  --ref-dur-slow: 700ms;
+  --ref-dur-reveal: 1100ms;
+
+  /* Layers */
+  --ref-z-base: 1;
+  --ref-z-raised: 10;
+  --ref-z-nav: 50;
+  --ref-z-overlay: 80;
+  --ref-z-grain: 90;
+  --ref-z-cursor: 100;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--ref-bg);
+  scrollbar-color: var(--ref-line-strong) transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--ref-bg);
+  background-image: var(--ref-gradient-aurora);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--ref-text);
+  font-family: var(--ref-font-body);
+  font-size: var(--ref-text-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+::selection {
+  background-color: var(--ref-accent);
+  color: var(--ref-text-inverse);
+}
+
+a {
+  color: var(--ref-accent);
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--ref-font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--ref-font-mono);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ref-focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: var(--ref-space-3);
+  z-index: var(--ref-z-cursor);
+  padding: var(--ref-space-2) var(--ref-space-4);
+  background-color: var(--ref-accent);
+  color: var(--ref-text-inverse);
+  border-radius: var(--ref-radius-pill);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: var(--ref-space-4);
+}
+
+/* Film grain: a tiny SVG noise tile layered over everything, never intercepting input */
+.ref-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: var(--ref-z-grain);
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: ref-grain 1.2s steps(6) infinite;
+}
+
+@keyframes ref-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-3%, 2%);
+  }
+
+  40% {
+    transform: translate(2%, -4%);
+  }
+
+  60% {
+    transform: translate(-4%, -1%);
+  }
+
+  80% {
+    transform: translate(3%, 3%);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Custom cursor (fine pointers only; the native cursor stays visible) */
+.ref-cursor {
+  --cursor-offset: -18px;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--ref-z-cursor);
+  width: 36px;
+  height: 36px;
+  margin: var(--cursor-offset) 0 0 var(--cursor-offset);
+  pointer-events: none;
+  border: 1px solid var(--ref-line-accent);
+  border-radius: 50%;
+  opacity: 0;
+  transition-property: width, height, margin, opacity, background-color, border-color;
+  transition-duration: var(--ref-dur);
+  transition-timing-function: var(--ref-ease-out);
+  mix-blend-mode: screen;
+}
+
+.ref-cursor[data-visible='true'] {
+  opacity: 1;
+}
+
+.ref-cursor[data-hover='true'] {
+  --cursor-offset: -32px;
+
+  width: 64px;
+  height: 64px;
+  background-color: var(--ref-accent-soft);
+  border-color: var(--ref-accent);
+}
+
+@media (pointer: coarse), (hover: none) {
+  .ref-cursor {
+    display: none;
+  }
+}
+
+/* Word-by-word headline reveal used by SplitText.astro */
+.ref-split {
+  --split-descender: 0.08em;
+
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: var(--split-descender);
+}
+
+.ref-split > span {
+  display: inline-block;
+  animation: ref-rise var(--ref-dur-reveal) var(--ref-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+@keyframes ref-rise {
+  from {
+    transform: translateY(110%) rotate(4deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* Scaled live previews: the frame is positioned, motion.ts measures --fit-scale */
+[data-fit] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--fit-width, 100%);
+  transform: translate(-50%, -50%) scale(var(--fit-scale, var(--preview-scale, 1)));
+  transform-origin: center;
+}
+
+.ref-gradient-text,
+.ref-gradient-text .ref-split > span {
+  background-image: var(--ref-gradient-text);
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: ref-sheen 8s var(--ref-ease-in-out) infinite alternate;
+}
+
+/* Split words are separate layers, so each word carries its own gradient */
+.ref-gradient-text:has(.ref-split) {
+  background-image: none;
+  animation: none;
+}
+
+.ref-gradient-text .ref-split > span {
+  animation:
+    ref-rise var(--ref-dur-reveal) var(--ref-ease-out) both,
+    ref-sheen 8s var(--ref-ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i, 0) * 70ms + 120ms), 0s;
+}
+
+@keyframes ref-sheen {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* Page transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--ref-dur-slow);
+  animation-timing-function: var(--ref-ease-out);
+}
+
+::view-transition-old(root) {
+  animation-name: ref-vt-out;
+}
+
+::view-transition-new(root) {
+  animation-name: ref-vt-in;
+}
+
+@keyframes ref-vt-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.985);
+  }
+}
+
+@keyframes ref-vt-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ref-grain,
+  .ref-cursor {
+    display: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

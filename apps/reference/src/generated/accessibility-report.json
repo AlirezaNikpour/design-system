@@ -1,43 +1,43 @@
 {
   "status": "pass",
-  "generatedAt": "2026-11-24T21:03:48.215Z",
+  "generatedAt": "2026-11-25T12:39:07.286Z",
   "note": "Automated axe-core checks passed on tested viewports and themes. Automated testing does not replace manual assistive-technology testing.",
   "components": {
     "button": {
       "status": "pass",
       "violations": [],
       "keyboardTested": true,
-      "lastRunAt": "2026-11-24T21:03:38.356Z"
+      "lastRunAt": "2026-11-25T12:38:49.286Z"
     },
     "card": {
       "status": "pass",
       "violations": [],
       "keyboardTested": false,
-      "lastRunAt": "2026-11-24T21:03:39.462Z"
+      "lastRunAt": "2026-11-25T12:38:50.445Z"
     },
     "media-card": {
       "status": "pass",
       "violations": [],
       "keyboardTested": true,
-      "lastRunAt": "2026-11-24T21:03:40.595Z"
+      "lastRunAt": "2026-11-25T12:38:51.753Z"
     },
     "hero": {
       "status": "pass",
       "violations": [],
       "keyboardTested": true,
-      "lastRunAt": "2026-11-24T21:03:41.780Z"
+      "lastRunAt": "2026-11-25T12:38:52.980Z"
     },
     "faq": {
       "status": "pass",
       "violations": [],
       "keyboardTested": true,
-      "lastRunAt": "2026-11-24T21:03:42.935Z"
+      "lastRunAt": "2026-11-25T12:38:54.222Z"
     },
     "cta-banner": {
       "status": "pass",
       "violations": [],
       "keyboardTested": true,
-      "lastRunAt": "2026-11-24T21:03:44.050Z"
+      "lastRunAt": "2026-11-25T12:38:55.390Z"
     }
   },
   "pages": {

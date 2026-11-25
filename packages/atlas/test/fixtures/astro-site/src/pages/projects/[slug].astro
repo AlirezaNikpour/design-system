@@ -1,0 +1,13 @@
+---
+import ProjectTemplate from '../../templates/ProjectTemplate.astro';
+import { getProjects } from '../../lib/content.ts';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+---
+
+<ProjectTemplate title={project.title} projects={[project]} />

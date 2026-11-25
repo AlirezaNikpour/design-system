@@ -1,0 +1,62 @@
+import { OrbitControls } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import { useAtlas } from '../store';
+import CameraRig from './CameraRig';
+import FlowScene from './FlowScene';
+import Galaxy from './Galaxy';
+import { Starfield } from './primitives';
+import TreeScene from './TreeScene';
+
+interface SceneProps {
+  reduced: boolean;
+  lowTier: boolean;
+}
+
+/** The WebGL half of Atlas. Loaded lazily so three.js never blocks first paint. */
+export default function Scene({ reduced, lowTier }: SceneProps) {
+  const view = useAtlas((s) => s.view);
+  const positions = useAtlas((s) => s.positions);
+  const manifest = useAtlas((s) => s.manifest);
+  const selected = useAtlas((s) => s.selected);
+
+  return (
+    <Canvas
+      data-atlas-canvas
+      dpr={[1, lowTier ? 1 : 1.75]}
+      camera={{ position: [0, 40, 140], fov: 50, near: 0.1, far: 2500 }}
+      frameloop={reduced ? 'demand' : 'always'}
+      gl={{ antialias: !lowTier, powerPreference: 'high-performance', alpha: false }}
+    >
+      <color attach="background" args={['#05060a']} />
+      <fog attach="fog" args={['#05060a', 140, 520]} />
+      <Starfield reduced={reduced} />
+      {manifest && view === 'galaxy' && positions && (
+        <Galaxy key={manifest.generatedAt} reduced={reduced} lowTier={lowTier} />
+      )}
+      {manifest && view === 'tree' && <TreeScene key={manifest.generatedAt} reduced={reduced} />}
+      {manifest && view === 'flow' && <FlowScene key={manifest.generatedAt} reduced={reduced} />}
+      <OrbitControls
+        makeDefault
+        enableDamping
+        dampingFactor={0.08}
+        autoRotate={!reduced && !selected}
+        autoRotateSpeed={0.35}
+        minDistance={3}
+        maxDistance={700}
+      />
+      <CameraRig reduced={reduced} />
+      {!lowTier && (
+        <EffectComposer multisampling={0}>
+          <Bloom
+            mipmapBlur
+            intensity={1.05}
+            luminanceThreshold={0.6}
+            luminanceSmoothing={0.25}
+            radius={0.72}
+          />
+        </EffectComposer>
+      )}
+    </Canvas>
+  );
+}

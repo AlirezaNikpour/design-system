@@ -1,0 +1,9 @@
+---
+import Card from '../ui/Card.astro';
+
+const { projects = [] } = Astro.props;
+---
+
+<div>
+  {projects.map((p: { title: string }) => <Card title={p.title} />)}
+</div>
