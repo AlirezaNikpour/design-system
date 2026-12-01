@@ -1,6 +1,10 @@
-import type { AtlasRole } from './roles';
-import { parseUserRole } from './roles';
+import { resolveAuthConfig } from './config';
 import { getAuthDatabase } from './database';
+import {
+  effectiveRole,
+  shouldPromoteStoredRole,
+  type AtlasRole,
+} from './roles';
 
 export type AdminUserRow = {
   id: string;
@@ -51,7 +55,7 @@ export function mapAdminUserRow(row: Record<string, unknown>): AdminUserRow {
     id: String(row.id ?? ''),
     name,
     email,
-    role: parseUserRole(row.role),
+    role: effectiveRole({ email, role: row.role }, resolveAuthConfig().adminEmails),
     createdAt: toIsoDate(row.createdAt),
     lastActiveAt: toIsoDate(row.lastActiveAt),
     banned: asBoolean(row.banned),
@@ -65,18 +69,39 @@ function isPostgres(): boolean {
   return url.startsWith('postgres://') || url.startsWith('postgresql://');
 }
 
-async function queryRows(sql: string): Promise<Record<string, unknown>[]> {
-  const db = getAuthDatabase() as {
-    query?: (sql: string) => Promise<{ rows: Record<string, unknown>[] }>;
-    prepare?: (sql: string) => { all: () => Record<string, unknown>[] };
+type AuthDb = {
+  query?: (sql: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount?: number }>;
+  prepare?: (sql: string) => {
+    all: (...params: unknown[]) => Record<string, unknown>[];
+    run: (...params: unknown[]) => { changes?: number };
   };
+};
+
+function getDb(): AuthDb {
+  return getAuthDatabase() as AuthDb;
+}
+
+async function queryRows(sql: string, params: unknown[] = []): Promise<Record<string, unknown>[]> {
+  const db = getDb();
   if (isPostgres()) {
     if (!db.query) throw new Error('Postgres pool is not available');
-    const result = await db.query(sql);
+    const result = await db.query(sql, params);
     return result.rows;
   }
   if (!db.prepare) throw new Error('SQLite database is not available');
-  return db.prepare(sql).all();
+  return params.length ? db.prepare(sql).all(...params) : db.prepare(sql).all();
+}
+
+async function execute(sql: string, params: unknown[]): Promise<number> {
+  const db = getDb();
+  if (isPostgres()) {
+    if (!db.query) throw new Error('Postgres pool is not available');
+    const result = await db.query(sql, params);
+    return result.rowCount ?? 0;
+  }
+  if (!db.prepare) throw new Error('SQLite database is not available');
+  const info = db.prepare(sql).run(...params);
+  return info.changes ?? 0;
 }
 
 const LIST_SQL = `
@@ -102,4 +127,32 @@ export async function listAdminUsers(): Promise<AdminUserList> {
   const rows = await queryRows(LIST_SQL);
   const users = rows.map((row) => mapAdminUserRow(row)).filter((row) => row.id);
   return { total: users.length, users };
+}
+
+/** If the email is in BETTER_AUTH_ADMIN_EMAILS but the stored role is not admin, persist it. */
+export async function promoteStoredAdminRole(user: {
+  id: string;
+  email?: string | null;
+  role?: unknown;
+}): Promise<AtlasRole> {
+  const adminEmails = resolveAuthConfig().adminEmails;
+  const role = effectiveRole(user, adminEmails);
+  if (!user.id || !shouldPromoteStoredRole(user, adminEmails)) return role;
+  const sql = isPostgres()
+    ? `UPDATE "user" SET role = 'admin' WHERE id = $1 AND (role IS DISTINCT FROM 'admin')`
+    : `UPDATE "user" SET role = 'admin' WHERE id = ? AND (role IS NULL OR role <> 'admin')`;
+  await execute(sql, [user.id]);
+  return 'admin';
+}
+
+export async function promoteAdminRoleByUserId(userId: string): Promise<void> {
+  if (!userId) return;
+  const sql = isPostgres()
+    ? `SELECT id, email, role FROM "user" WHERE id = $1 LIMIT 1`
+    : `SELECT id, email, role FROM "user" WHERE id = ? LIMIT 1`;
+  const rows = await queryRows(sql, [userId]);
+  const row = rows[0];
+  if (!row) return;
+  const email = typeof row.email === 'string' ? row.email : undefined;
+  await promoteStoredAdminRole({ id: String(row.id ?? userId), email, role: row.role });
 }

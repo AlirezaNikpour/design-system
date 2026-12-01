@@ -61,7 +61,7 @@ Vercel → **atlas** → **Settings → Domains** → add e.g. `atlas.yourdomain
 
 ## Admin
 
-`/admin` is limited to users with the `admin` role. No extra environment variables are required beyond `BETTER_AUTH_ADMIN_EMAILS` (already used to assign that role at sign-up). After a schema change, production `auth:migrate` adds the Better Auth admin columns (`banned`, `banReason`, `banExpires`, and `session.impersonatedBy`).
+`/admin` is limited to users with the `admin` role, including emails in `BETTER_AUTH_ADMIN_EMAILS` even if they signed up before that list or the role column existed. Existing listed accounts are promoted to `admin` on sign-in or session load. No extra environment variables are required beyond `BETTER_AUTH_ADMIN_EMAILS`. After a schema change, production `auth:migrate` adds the Better Auth admin columns (`banned`, `banReason`, `banExpires`, and `session.impersonatedBy`).
 
 ## Web Analytics
 

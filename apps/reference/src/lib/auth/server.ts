@@ -3,6 +3,7 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { admin, captcha } from 'better-auth/plugins';
 import { isEmailAllowed } from './allowlist';
 import { resolveAuthConfig } from './config';
+import { promoteAdminRoleByUserId } from './admin';
 import { getAuthDatabase } from './database';
 import { resolveUserRole } from './roles';
 import { userAdditionalFields } from './schema';
@@ -114,6 +115,17 @@ export function getAuth() {
                   role: resolveUserRole(user.email, latest.adminEmails),
                 },
               };
+            },
+          },
+        },
+        session: {
+          create: {
+            after: async (session) => {
+              try {
+                await promoteAdminRoleByUserId(session.userId);
+              } catch {
+                // Do not block sign-in if the stored-role write fails.
+              }
             },
           },
         },

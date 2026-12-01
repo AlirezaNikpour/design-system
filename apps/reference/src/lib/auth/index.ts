@@ -2,7 +2,13 @@ export { getAuthPublicConfig, resolveAuthConfig, type AuthPublicConfig } from '.
 export { sanitizeNextPath } from './redirect';
 export { jsonError, jsonResponse } from './http';
 export { getAuth, isAuthOperational } from './server';
-export { parseUserRole, resolveUserRole, type AtlasRole } from './roles';
+export {
+  effectiveRole,
+  isAtlasAdmin,
+  parseUserRole,
+  resolveUserRole,
+  type AtlasRole,
+} from './roles';
 export {
   getAtlasSession,
   requireAtlasAdmin,
@@ -12,4 +18,10 @@ export {
   type PublicUser,
 } from './session';
 export { resolveAdminPageAccess, decideAdminPageAccess, type AdminPageAccess } from './gate';
-export { listAdminUsers, canModerateUser, type AdminUserList, type AdminUserRow } from './admin';
+export {
+  listAdminUsers,
+  canModerateUser,
+  promoteStoredAdminRole,
+  type AdminUserList,
+  type AdminUserRow,
+} from './admin';

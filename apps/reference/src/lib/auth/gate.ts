@@ -1,4 +1,5 @@
-import { parseUserRole } from './roles';
+import { resolveAuthConfig } from './config';
+import { isAtlasAdmin } from './roles';
 import { getAtlasSession, type AtlasSession } from './session';
 import { isAuthOperational } from './server';
 
@@ -10,6 +11,8 @@ export type AdminPageAccess =
 export function decideAdminPageAccess(args: {
   authOperational: boolean;
   role: unknown;
+  email?: string;
+  adminEmails?: readonly string[];
   hasSession: boolean;
   nextPath?: string;
 }): Exclude<AdminPageAccess, { status: 'ok' }> | { status: 'ok' } {
@@ -18,7 +21,7 @@ export function decideAdminPageAccess(args: {
   if (!args.authOperational || !args.hasSession) {
     return { status: 'redirect', location };
   }
-  if (parseUserRole(args.role) !== 'admin') {
+  if (!isAtlasAdmin({ role: args.role, email: args.email }, args.adminEmails ?? [])) {
     return { status: 'forbidden' };
   }
   return { status: 'ok' };
@@ -28,22 +31,36 @@ export async function resolveAdminPageAccess(
   request: Request,
   nextPath = '/admin',
 ): Promise<AdminPageAccess> {
-  const decision = decideAdminPageAccess({
-    authOperational: isAuthOperational(),
-    hasSession: false,
-    role: undefined,
-    nextPath,
-  });
-  if (!isAuthOperational()) return decision;
+  if (!isAuthOperational()) {
+    const decision = decideAdminPageAccess({
+      authOperational: false,
+      hasSession: false,
+      role: undefined,
+      nextPath,
+    });
+    if (decision.status === 'ok') {
+      return { status: 'redirect', location: `/sign-in?next=${encodeURIComponent(nextPath)}` };
+    }
+    return decision;
+  }
 
   const session = await getAtlasSession(request);
+  const user = session?.user as { email?: string; role?: unknown } | undefined;
   const next = decideAdminPageAccess({
     authOperational: true,
     hasSession: Boolean(session),
-    role: session ? (session.user as { role?: unknown }).role : undefined,
+    role: user?.role,
+    email: user?.email,
+    adminEmails: resolveAuthConfig().adminEmails,
     nextPath,
   });
-  if (next.status === 'ok' && session) {
+  if (next.status === 'ok') {
+    if (!session) {
+      return {
+        status: 'redirect',
+        location: `/sign-in?next=${encodeURIComponent(nextPath.startsWith('/') ? nextPath : '/admin')}`,
+      };
+    }
     return { status: 'ok', session };
   }
   return next;

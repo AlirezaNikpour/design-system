@@ -25,4 +25,28 @@ describe('decideAdminPageAccess', () => {
       decideAdminPageAccess({ authOperational: true, hasSession: true, role: 'admin' }),
     ).toEqual({ status: 'ok' });
   });
+
+  it('allows a listed admin email even when the stored role is null', () => {
+    expect(
+      decideAdminPageAccess({
+        authOperational: true,
+        hasSession: true,
+        role: null,
+        email: '  ALIREZANIKPOURSTAN@GMAIL.COM ',
+        adminEmails: ['alirezanikpourstan@gmail.com'],
+      }),
+    ).toEqual({ status: 'ok' });
+  });
+
+  it('forbids a signed-in user whose email is not on the admin list', () => {
+    expect(
+      decideAdminPageAccess({
+        authOperational: true,
+        hasSession: true,
+        role: null,
+        email: 'other@example.com',
+        adminEmails: ['alirezanikpourstan@gmail.com'],
+      }),
+    ).toEqual({ status: 'forbidden' });
+  });
 });
