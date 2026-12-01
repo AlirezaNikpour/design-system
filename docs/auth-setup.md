@@ -31,21 +31,23 @@ Auth on Vercel needs a **persistent database** (SQLite is local-only). Use Verce
 | Variable | Value |
 | -------- | ----- |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | `https://design-system-reference-tau.vercel.app` (or your custom `atlas.*` alias) |
+| `BETTER_AUTH_URL` | `https://atlas-alirezanikpours-projects.vercel.app` |
 | `BETTER_AUTH_SECRET_REQUIRED` | `1` |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | same as `BETTER_AUTH_URL` |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | production URL, plus the legacy alias if it is still attached |
 | `DATABASE_URL` | `postgresql://…` |
 | `DATABASE_SSL` | `1` |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app (production callback) |
 
 After env vars are set, redeploy. Run migrations in CI via `pnpm --filter @agency/reference auth:migrate` (uses `DATABASE_URL` when Postgres).
 
-Optional email on production:
+Email on production (recommended: an allowlist, not open sign-up):
 
 ```env
 BETTER_AUTH_EMAIL_PASSWORD=1
-BETTER_AUTH_ALLOW_SIGN_UP=0
+BETTER_AUTH_ALLOWED_EMAILS=you@example.com
 ```
+
+`BETTER_AUTH_ALLOWED_EMAILS` is a comma-separated list of exact emails (and optional `@domain.com` entries). Sign-up is offered only so allowlisted people can create their own account. Anyone else is rejected server-side. Do not set `BETTER_AUTH_ALLOW_SIGN_UP=1` on production — that would open public registration.
 
 ## Verify
 

@@ -20,14 +20,16 @@ Use these in the GitHub OAuth app and in Vercel env vars:
 Set in **Project → Settings → Environment Variables** (Production):
 
 ```env
-BETTER_AUTH_SECRET=<openssl rand -base64 32>
+BETTER_AUTH_SECRET=<openssl rand -base64 48>
 BETTER_AUTH_URL=https://atlas-alirezanikpours-projects.vercel.app
 BETTER_AUTH_SECRET_REQUIRED=1
-BETTER_AUTH_TRUSTED_ORIGINS=https://atlas-alirezanikpours-projects.vercel.app
-GITHUB_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
+BETTER_AUTH_TRUSTED_ORIGINS=https://atlas-alirezanikpours-projects.vercel.app,https://design-system-reference-tau.vercel.app
+BETTER_AUTH_EMAIL_PASSWORD=1
+BETTER_AUTH_ALLOWED_EMAILS=you@example.com
 DATABASE_URL=postgresql://…
 DATABASE_SSL=1
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
 ```
 
 Redeploy after saving env vars (`vercel deploy --prod`).

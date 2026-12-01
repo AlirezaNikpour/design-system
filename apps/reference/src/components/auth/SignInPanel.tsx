@@ -11,6 +11,9 @@ function providerErrorMessage(code: string | undefined): string {
       return 'Email or password is incorrect.';
     case 'USER_ALREADY_EXISTS':
       return 'An account with this email already exists. Try signing in.';
+    case 'FORBIDDEN':
+    case 'EMAIL_NOT_ALLOWED':
+      return 'This email is not allowed to use this application.';
     default:
       return 'We could not complete that request. Try again or use GitHub.';
   }
