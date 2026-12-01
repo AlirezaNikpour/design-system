@@ -13,19 +13,44 @@ function providerErrorMessage(code: string | undefined, message?: string): strin
     /captcha/i.test(code ?? '') ||
     /captcha/i.test(message ?? '')
   ) {
-    return 'Please complete the captcha and try again.';
+    return 'Complete the captcha, then try again.';
   }
   switch (code) {
     case 'INVALID_EMAIL_OR_PASSWORD':
-      return 'Email or password is incorrect.';
+      return 'That email and password do not match.';
+    case 'INVALID_EMAIL':
+      return 'Enter a valid email address.';
+    case 'PASSWORD_TOO_SHORT':
+    case 'PASSWORD_TOO_LONG':
+      return 'Use a password of at least 12 characters.';
     case 'USER_ALREADY_EXISTS':
-      return 'An account with this email already exists. Try signing in.';
+      return 'An account with this email already exists. Sign in instead.';
+    case 'USER_NOT_FOUND':
+      return 'No account uses that email. Create one, or sign in with GitHub.';
+    case 'BANNED_USER':
+    case 'USER_BANNED':
+      return 'This account is suspended. Contact an administrator.';
     case 'FORBIDDEN':
     case 'EMAIL_NOT_ALLOWED':
-      return 'This email is not allowed to use this application.';
+      return 'This email is not on the allowlist for this app.';
+    case 'TOO_MANY_REQUESTS':
+      return 'Too many attempts. Wait a minute, then try again.';
     default:
-      return 'We could not complete that request. Try again or use GitHub.';
+      if (message && message.length < 160 && !/stack|error/i.test(message)) return message;
+      return 'Sign-in failed. Check your details, or use GitHub.';
   }
+}
+
+function fieldErrors(email: string, password: string, mode: Mode): { email?: string; password?: string } {
+  const errors: { email?: string; password?: string } = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    errors.email = 'Enter a valid email address.';
+  }
+  if (password.length < 12) {
+    errors.password =
+      mode === 'sign-up' ? 'Use at least 12 characters.' : 'Password must be at least 12 characters.';
+  }
+  return errors;
 }
 
 export default function SignInPanel({
@@ -42,6 +67,7 @@ export default function SignInPanel({
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<{ email?: string; password?: string }>({});
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
@@ -62,17 +88,23 @@ export default function SignInPanel({
     setBusy(true);
     setError(null);
     try {
-      await signIn.social({ provider: 'github', callbackURL: nextUrl });
+      const result = await signIn.social({ provider: 'github', callbackURL: nextUrl });
+      if (result?.error) {
+        setError(providerErrorMessage(result.error.code, result.error.message));
+      }
     } catch {
-      setError('GitHub sign-in could not start. Check OAuth callback URL and credentials.');
+      setError('GitHub sign-in did not start. Confirm the OAuth callback URL matches this site.');
     } finally {
       setBusy(false);
     }
   }, [nextUrl]);
 
   const runEmail = useCallback(async () => {
+    const local = fieldErrors(email, password, mode);
+    setFields(local);
+    if (local.email || local.password) return;
     if (captchaSiteKey && !captchaToken) {
-      setError('Please complete the captcha and try again.');
+      setError('Complete the captcha, then try again.');
       return;
     }
     setBusy(true);
@@ -137,13 +169,13 @@ export default function SignInPanel({
   return (
     <div className={styles.card}>
       <header className={styles.header}>
-        <p className={styles.kicker}>Optional account</p>
+        <p className={styles.kicker}>Required</p>
         <h1 className={styles.title} id={`${formId}-title`}>
           Sign in to Atlas
         </h1>
         <p className={styles.lead}>
-          Local analysis never requires login. An account reserves your seat for hosted snapshots
-          and team APIs as they launch.
+          Atlas stays locked until you sign in. Use GitHub, or email if it is enabled for this
+          environment.
         </p>
       </header>
 
@@ -184,9 +216,19 @@ export default function SignInPanel({
                 inputMode="email"
                 autoComplete="email"
                 required
+                aria-invalid={fields.email ? true : undefined}
+                aria-describedby={fields.email ? `${formId}-email-error` : undefined}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFields((f) => ({ ...f, email: undefined }));
+                }}
               />
+              {fields.email ? (
+                <span className={styles.fieldError} id={`${formId}-email-error`}>
+                  {fields.email}
+                </span>
+              ) : null}
             </label>
             <label className={styles.field} htmlFor={`${formId}-password`}>
               <span className={styles.label}>Password</span>
@@ -197,9 +239,20 @@ export default function SignInPanel({
                 autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                 required
                 minLength={12}
+                aria-invalid={fields.password ? true : undefined}
+                aria-describedby={`${formId}-password-hint`}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setFields((f) => ({ ...f, password: undefined }));
+                }}
               />
+              <span
+                className={fields.password ? styles.fieldError : styles.hint}
+                id={`${formId}-password-hint`}
+              >
+                {fields.password ?? 'At least 12 characters.'}
+              </span>
             </label>
             {captchaSiteKey ? (
               <TurnstileField

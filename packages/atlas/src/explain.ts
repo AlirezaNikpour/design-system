@@ -285,6 +285,16 @@ export function explainFile(
   const external = externalSentence(file);
   if (external && !['content', 'asset', 'doc'].includes(file.role)) parts.push(external);
 
+  if (file.dependents.length >= 5) {
+    const first = file.dependents[0];
+    parts.push(
+      `High-impact file: ${file.dependents.length} others depend on it. Read ${first ?? 'its callers'} before changing it.`,
+    );
+  } else if (file.dependents.length === 0 && file.imports.length > 0 && file.role !== 'route') {
+    const next = file.imports.find((p) => fileIndex.has(p));
+    if (next) parts.push(`Nothing calls this yet. Follow ${next} to see the code it relies on.`);
+  }
+
   if (!['route', 'api', 'config', 'test', 'script', 'doc', 'ci'].includes(file.role)) {
     const usage = usageSentence(file);
     if (usage) parts.push(usage);

@@ -1,4 +1,29 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseAllowedEmails } from './allowlist';
+
+function loadLocalEnvFile() {
+  if (process.env.VITEST) return;
+  const envPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env');
+  if (!existsSync(envPath)) return;
+  for (const rawLine of readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq < 1) continue;
+    const key = line.slice(0, eq).trim();
+    if (process.env[key] !== undefined) continue;
+    let value = line.slice(eq + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    process.env[key] = value;
+  }
+}
 
 export type AuthCaptchaPublicConfig = {
   provider: 'cloudflare-turnstile';
@@ -98,6 +123,7 @@ export function parseTrustedOrigins(baseUrl: string): string[] {
 }
 
 export function resolveAuthConfig(): ResolvedAuthConfig {
+  loadLocalEnvFile();
   const isProduction = process.env.NODE_ENV === 'production';
   const baseUrl = resolveBaseUrl();
   const secret = resolveSecret(isProduction);

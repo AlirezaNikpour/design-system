@@ -3,6 +3,25 @@ import { isAtlasAdmin } from './roles';
 import { getAtlasSession, type AtlasSession } from './session';
 import { isAuthOperational } from './server';
 
+/** Atlas itself (`/`) is private. Docs and auth routes stay reachable. */
+export function atlasPathRequiresAuth(pathname: string): boolean {
+  const path = pathname.split('?')[0] ?? pathname;
+  return path === '/' || path === '';
+}
+
+export function decideAtlasAccess(args: {
+  authOperational: boolean;
+  hasSession: boolean;
+  pathname: string;
+}): { status: 'ok' } | { status: 'redirect'; location: string } {
+  if (!atlasPathRequiresAuth(args.pathname)) return { status: 'ok' };
+  if (!args.authOperational || !args.hasSession) {
+    const next = args.pathname.startsWith('/') ? args.pathname : '/';
+    return { status: 'redirect', location: `/sign-in?next=${encodeURIComponent(next || '/')}` };
+  }
+  return { status: 'ok' };
+}
+
 export type AdminPageAccess =
   | { status: 'ok'; session: AtlasSession }
   | { status: 'redirect'; location: string }
