@@ -5,6 +5,7 @@ const FALLBACK: AuthPublicConfig = {
   enabled: false,
   methods: { github: false, email: false },
   signUpAllowed: false,
+  captcha: null,
 };
 
 export function useAuthConfig(): { config: AuthPublicConfig | null; error: boolean } {
@@ -22,7 +23,18 @@ export function useAuthConfig(): { config: AuthPublicConfig | null; error: boole
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as AuthPublicConfig;
         if (!cancelled) {
-          setConfig(data);
+          setConfig({
+            enabled: Boolean(data.enabled),
+            methods: {
+              github: Boolean(data.methods?.github),
+              email: Boolean(data.methods?.email),
+            },
+            signUpAllowed: Boolean(data.signUpAllowed),
+            captcha:
+              data.captcha?.provider === 'cloudflare-turnstile' && data.captcha.siteKey
+                ? { provider: 'cloudflare-turnstile', siteKey: data.captcha.siteKey }
+                : null,
+          });
           setError(false);
         }
       } catch {

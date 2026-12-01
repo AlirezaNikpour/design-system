@@ -4,6 +4,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { resolveAuthConfig } from './config';
 import { getAuthDatabase } from './database';
+import { userAdditionalFields } from './schema';
 
 const config = resolveAuthConfig();
 
@@ -12,4 +13,7 @@ export const auth = betterAuth({
   baseURL: config.baseUrl,
   secret: config.secret,
   database: getAuthDatabase() as BetterAuthOptions['database'],
+  user: {
+    additionalFields: userAdditionalFields,
+  },
 } satisfies BetterAuthOptions);

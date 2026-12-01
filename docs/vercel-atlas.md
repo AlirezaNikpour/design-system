@@ -1,12 +1,12 @@
 # Vercel — Project Atlas
 
-| Item | Value |
-| ---- | ----- |
-| **Project name** | `atlas` |
-| **Production URL (use for auth)** | `https://atlas-alirezanikpours-projects.vercel.app` |
-| **Legacy alias** | `https://design-system-reference-tau.vercel.app` (still attached; remove after OAuth/env cutover) |
-| **Root directory** | `apps/reference` |
-| **Dashboard** | [vercel.com/…/atlas](https://vercel.com/alirezanikpours-projects/atlas) |
+| Item                              | Value                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Project name**                  | `atlas`                                                                                           |
+| **Production URL (use for auth)** | `https://atlas-alirezanikpours-projects.vercel.app`                                               |
+| **Legacy alias**                  | `https://design-system-reference-tau.vercel.app` (still attached; remove after OAuth/env cutover) |
+| **Root directory**                | `apps/reference`                                                                                  |
+| **Dashboard**                     | [vercel.com/…/atlas](https://vercel.com/alirezanikpours-projects/atlas)                           |
 
 ## GitHub OAuth (production)
 
@@ -31,6 +31,19 @@ DATABASE_SSL=1
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 ```
+
+To open public email sign-up (only after Cloudflare Turnstile is ready):
+
+```env
+PUBLIC_TURNSTILE_SITE_KEY=0x...
+TURNSTILE_SECRET_KEY=0x...
+BETTER_AUTH_PUBLIC_SIGN_UP=1
+BETTER_AUTH_ADMIN_EMAILS=you@example.com
+```
+
+Register these hostnames on the Turnstile widget: `atlas-alirezanikpours-projects.vercel.app`, the legacy alias `design-system-reference-tau.vercel.app`, and optionally `*.alirezanikpours-projects.vercel.app` for preview deployments.
+
+If the public-sign-up flag is set without both Turnstile keys, the app keeps the allowlist lock. `BETTER_AUTH_ALLOW_SIGN_UP` is not enough to open production registration.
 
 Redeploy after saving env vars (`vercel deploy --prod`).
 

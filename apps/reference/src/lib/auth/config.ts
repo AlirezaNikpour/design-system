@@ -1,13 +1,19 @@
 import { parseAllowedEmails } from './allowlist';
 
+export type AuthCaptchaPublicConfig = {
+  provider: 'cloudflare-turnstile';
+  siteKey: string;
+} | null;
+
 export type AuthPublicConfig = {
   enabled: boolean;
   methods: {
     github: boolean;
     email: boolean;
   };
-  /** Email self-serve registration (off in production unless allowlisted or explicitly enabled). */
+  /** Email self-serve registration (allowlisted, or public when Turnstile is configured). */
   signUpAllowed: boolean;
+  captcha: AuthCaptchaPublicConfig;
 };
 
 export type ResolvedAuthConfig = {
@@ -17,6 +23,16 @@ export type ResolvedAuthConfig = {
   secret: string;
   trustedOrigins: string[];
   allowedEmails: string[];
+  adminEmails: string[];
+  /** True when an allowlist is set and public sign-up is not active. */
+  allowlistEnforced: boolean;
+  /** True only when the public-sign-up flag is on and Turnstile is fully configured. */
+  publicSignUpEnabled: boolean;
+  captcha: {
+    configured: boolean;
+    siteKey: string | null;
+    secretKey: string | null;
+  };
   github: { clientId: string; clientSecret: string } | null;
   email: {
     enabled: boolean;
@@ -55,6 +71,14 @@ function resolveSecret(isProduction: boolean): string | null {
   return DEV_FALLBACK_SECRET;
 }
 
+function resolveTurnstile(): { siteKey: string; secretKey: string } | null {
+  const siteKey =
+    trim(process.env.PUBLIC_TURNSTILE_SITE_KEY) ?? trim(process.env.TURNSTILE_SITE_KEY);
+  const secretKey = trim(process.env.TURNSTILE_SECRET_KEY);
+  if (!siteKey || !secretKey) return null;
+  return { siteKey, secretKey };
+}
+
 export function parseTrustedOrigins(baseUrl: string): string[] {
   const list: string[] = [];
   const add = (value: string | undefined) => {
@@ -78,6 +102,9 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
   const baseUrl = resolveBaseUrl();
   const secret = resolveSecret(isProduction);
   const allowedEmails = parseAllowedEmails(process.env.BETTER_AUTH_ALLOWED_EMAILS);
+  const adminEmails = parseAllowedEmails(process.env.BETTER_AUTH_ADMIN_EMAILS);
+  const turnstile = resolveTurnstile();
+  const captchaConfigured = Boolean(turnstile);
 
   const githubId = trim(process.env.GITHUB_CLIENT_ID);
   const githubSecret = trim(process.env.GITHUB_CLIENT_SECRET);
@@ -88,14 +115,23 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
   const emailDevFallback = !isProduction && !github;
   const emailEnabled = emailExplicit || emailDevFallback;
 
+  const publicSignUpRequested =
+    process.env.BETTER_AUTH_PUBLIC_SIGN_UP === '1' || process.env.BETTER_AUTH_ALLOW_SIGN_UP === '1';
+  // Fail-safe: never open public sign-up without a working Turnstile pair.
+  const publicSignUpEnabled = publicSignUpRequested && captchaConfigured;
+  const allowlistEnforced = allowedEmails.length > 0 && !publicSignUpEnabled;
+  const devOpenSignUp =
+    !isProduction && (process.env.BETTER_AUTH_ALLOW_SIGN_UP === '1' || emailDevFallback);
+
   const signUpAllowed =
-    emailEnabled &&
-    (allowedEmails.length > 0 ||
-      process.env.BETTER_AUTH_ALLOW_SIGN_UP === '1' ||
-      (!isProduction && emailDevFallback));
+    emailEnabled && (publicSignUpEnabled || allowedEmails.length > 0 || devOpenSignUp);
 
   const hasProvider = Boolean(github || emailEnabled);
   const enabled = Boolean(secret && hasProvider);
+
+  const publicCaptcha: AuthCaptchaPublicConfig = turnstile
+    ? { provider: 'cloudflare-turnstile', siteKey: turnstile.siteKey }
+    : null;
 
   const publicConfig: AuthPublicConfig = {
     enabled,
@@ -104,6 +140,7 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
       email: emailEnabled,
     },
     signUpAllowed,
+    captcha: publicCaptcha,
   };
 
   return {
@@ -113,6 +150,14 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
     secret: secret ?? DEV_FALLBACK_SECRET,
     trustedOrigins: parseTrustedOrigins(baseUrl),
     allowedEmails,
+    adminEmails,
+    allowlistEnforced,
+    publicSignUpEnabled,
+    captcha: {
+      configured: captchaConfigured,
+      siteKey: turnstile?.siteKey ?? null,
+      secretKey: turnstile?.secretKey ?? null,
+    },
     github,
     email: {
       enabled: emailEnabled,
@@ -123,7 +168,8 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
   };
 }
 
-/** Env-only snapshot for APIs and client bootstrapping (no database, no allowlist emails). */
+/** Env-only snapshot for APIs and client bootstrapping (no secrets, no allowlist or admin emails). */
 export function getAuthPublicConfig(): AuthPublicConfig {
-  return resolveAuthConfig().public;
+  const { public: publicConfig } = resolveAuthConfig();
+  return publicConfig;
 }

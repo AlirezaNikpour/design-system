@@ -2,10 +2,19 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { signIn, signUp, useSession } from '../../lib/auth-client';
 import type { AuthPublicConfig } from '../../lib/auth/config';
 import styles from '../../styles/Auth.module.css';
+import TurnstileField from './TurnstileField';
 
 type Mode = 'sign-in' | 'sign-up';
 
-function providerErrorMessage(code: string | undefined): string {
+function providerErrorMessage(code: string | undefined, message?: string): string {
+  if (
+    code === 'MISSING_RESPONSE' ||
+    code === 'VERIFICATION_FAILED' ||
+    /captcha/i.test(code ?? '') ||
+    /captcha/i.test(message ?? '')
+  ) {
+    return 'Please complete the captcha and try again.';
+  }
   switch (code) {
     case 'INVALID_EMAIL_OR_PASSWORD':
       return 'Email or password is incorrect.';
@@ -33,12 +42,21 @@ export default function SignInPanel({
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+
+  const captchaSiteKey = config.captcha?.siteKey ?? null;
 
   useEffect(() => {
     if (session?.user) {
       window.location.replace(nextUrl);
     }
   }, [session?.user, nextUrl]);
+
+  const resetCaptcha = useCallback(() => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((n) => n + 1);
+  }, []);
 
   const runGitHub = useCallback(async () => {
     setBusy(true);
@@ -53,8 +71,15 @@ export default function SignInPanel({
   }, [nextUrl]);
 
   const runEmail = useCallback(async () => {
+    if (captchaSiteKey && !captchaToken) {
+      setError('Please complete the captcha and try again.');
+      return;
+    }
     setBusy(true);
     setError(null);
+    const fetchOptions = captchaToken
+      ? { headers: { 'x-captcha-response': captchaToken } }
+      : undefined;
     try {
       const result =
         mode === 'sign-in'
@@ -62,29 +87,34 @@ export default function SignInPanel({
               email: email.trim(),
               password,
               callbackURL: nextUrl,
+              fetchOptions,
             })
           : await signUp.email({
               email: email.trim(),
               password,
               name: email.trim().split('@')[0] ?? 'Atlas user',
               callbackURL: nextUrl,
+              fetchOptions,
             });
       if (result.error) {
-        setError(providerErrorMessage(result.error.code));
+        setError(providerErrorMessage(result.error.code, result.error.message));
+        resetCaptcha();
       }
     } catch {
       setError('Something went wrong. Try again in a moment.');
+      resetCaptcha();
     } finally {
       setBusy(false);
     }
-  }, [email, mode, password, nextUrl]);
+  }, [captchaSiteKey, captchaToken, email, mode, password, nextUrl, resetCaptcha]);
 
   if (!config.enabled) {
     return (
       <div className={styles.card}>
         <h1 className={styles.title}>Sign-in unavailable</h1>
         <p className={styles.lead}>
-          Authentication is not configured for this environment. You can still use Atlas without an account.
+          Authentication is not configured for this environment. You can still use Atlas without an
+          account.
         </p>
       </div>
     );
@@ -112,8 +142,8 @@ export default function SignInPanel({
           Sign in to Atlas
         </h1>
         <p className={styles.lead}>
-          Local analysis never requires login. An account reserves your seat for hosted snapshots and team APIs as they
-          launch.
+          Local analysis never requires login. An account reserves your seat for hosted snapshots
+          and team APIs as they launch.
         </p>
       </header>
 
@@ -171,7 +201,18 @@ export default function SignInPanel({
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <button type="submit" className={styles.submitBtn} disabled={busy}>
+            {captchaSiteKey ? (
+              <TurnstileField
+                siteKey={captchaSiteKey}
+                onToken={setCaptchaToken}
+                resetKey={`${mode}-${captchaResetKey}`}
+              />
+            ) : null}
+            <button
+              type="submit"
+              className={styles.submitBtn}
+              disabled={busy || Boolean(captchaSiteKey && !captchaToken)}
+            >
               {mode === 'sign-in' ? 'Sign in' : 'Create account'}
             </button>
             {canSignUp ? (
@@ -181,6 +222,7 @@ export default function SignInPanel({
                 disabled={busy}
                 onClick={() => {
                   setError(null);
+                  resetCaptcha();
                   setMode((m) => (m === 'sign-in' ? 'sign-up' : 'sign-in'));
                 }}
               >

@@ -23,13 +23,13 @@ The homepage constellation (`src/scripts/constellation.ts`) starts on idle only 
 
 Atlas remains **local-first without login**. The auth stack lives under `src/lib/auth/` ([Better Auth](https://www.better-auth.com/)):
 
-| Piece | Role |
-| ----- | ---- |
-| `config.ts` | Typed env, production gates, public method flags |
-| `server.ts` | Lazy Better Auth instance, secure cookies in prod |
-| `session.ts` | `getAtlasSession` / `requireAtlasSession` for APIs |
-| `redirect.ts` | Open-redirect-safe `?next=` handling |
-| `components/auth/` | Nav menu, account popover, sign-in page |
+| Piece              | Role                                               |
+| ------------------ | -------------------------------------------------- |
+| `config.ts`        | Typed env, production gates, public method flags   |
+| `server.ts`        | Lazy Better Auth instance, secure cookies in prod  |
+| `session.ts`       | `getAtlasSession` / `requireAtlasSession` for APIs |
+| `redirect.ts`      | Open-redirect-safe `?next=` handling               |
+| `components/auth/` | Nav menu, account popover, sign-in page            |
 
 **Setup (automated)**
 
@@ -39,7 +39,7 @@ pnpm --filter @agency/reference dev
 
 `auth:setup` creates `apps/reference/.env` (secret + dev email auth) and runs migrations. Full checklist: [`docs/auth-setup.md`](../../docs/auth-setup.md).
 
-**Production defaults:** auth stays **off** until secret + provider are set; email sign-up requires `BETTER_AUTH_ALLOW_SIGN_UP=1`; min password length 12. APIs return structured JSON errors (`401`, `503`) with `cache-control: no-store`.
+**Production defaults:** auth stays **off** until secret + provider are set; email sign-up is allowlist-only unless `BETTER_AUTH_PUBLIC_SIGN_UP=1` **and** Cloudflare Turnstile is configured; min password length 12; new users get role `user` (emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`). APIs return structured JSON errors (`401`, `503`) with `cache-control: no-store`.
 
 **Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `POST /api/atlas/snapshots` (auth-gated stub).
 

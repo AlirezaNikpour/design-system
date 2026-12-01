@@ -8,7 +8,7 @@ pnpm --filter @agency/reference dev
 
 `pnpm dev` runs **`auth:setup`** once: creates `apps/reference/.env` (if missing), generates `BETTER_AUTH_SECRET`, enables dev email sign-in, and migrates the SQLite schema.
 
-Sign in at [/sign-in](http://127.0.0.1:4321/sign-in) → **Create an account** (password ≥ 12 characters).
+Sign in at [/sign-in](http://127.0.0.1:4321/sign-in) → **Create an account** (password ≥ 12 characters). Local sign-up does not require Turnstile.
 
 ## GitHub OAuth (recommended for teams)
 
@@ -28,30 +28,58 @@ Restart `pnpm dev`.
 
 Auth on Vercel needs a **persistent database** (SQLite is local-only). Use Vercel Postgres, Neon, or Supabase and set:
 
-| Variable | Value |
-| -------- | ----- |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL` | `https://atlas-alirezanikpours-projects.vercel.app` |
-| `BETTER_AUTH_SECRET_REQUIRED` | `1` |
-| `BETTER_AUTH_TRUSTED_ORIGINS` | production URL, plus the legacy alias if it is still attached |
-| `DATABASE_URL` | `postgresql://…` |
-| `DATABASE_SSL` | `1` |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app (production callback) |
+| Variable                                    | Value                                                         |
+| ------------------------------------------- | ------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                        | `openssl rand -base64 32`                                     |
+| `BETTER_AUTH_URL`                           | `https://atlas-alirezanikpours-projects.vercel.app`           |
+| `BETTER_AUTH_SECRET_REQUIRED`               | `1`                                                           |
+| `BETTER_AUTH_TRUSTED_ORIGINS`               | production URL, plus the legacy alias if it is still attached |
+| `DATABASE_URL`                              | `postgresql://…`                                              |
+| `DATABASE_SSL`                              | `1`                                                           |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app (production callback)                               |
 
 After env vars are set, redeploy. Run migrations in CI via `pnpm --filter @agency/reference auth:migrate` (uses `DATABASE_URL` when Postgres).
 
-Email on production (recommended: an allowlist, not open sign-up):
+### Email on production
+
+Start with an allowlist so only named people can create an account:
 
 ```env
 BETTER_AUTH_EMAIL_PASSWORD=1
 BETTER_AUTH_ALLOWED_EMAILS=you@example.com
 ```
 
-`BETTER_AUTH_ALLOWED_EMAILS` is a comma-separated list of exact emails (and optional `@domain.com` entries). Sign-up is offered only so allowlisted people can create their own account. Anyone else is rejected server-side. Do not set `BETTER_AUTH_ALLOW_SIGN_UP=1` on production — that would open public registration.
+`BETTER_AUTH_ALLOWED_EMAILS` is a comma-separated list of exact emails (and optional `@domain.com` entries). Anyone else is rejected server-side.
+
+To open **public** email sign-up, Cloudflare Turnstile must be fully configured. Public sign-up is honored only when both the site key and the secret are present:
+
+```env
+PUBLIC_TURNSTILE_SITE_KEY=0x...
+TURNSTILE_SECRET_KEY=0x...
+BETTER_AUTH_PUBLIC_SIGN_UP=1
+BETTER_AUTH_ADMIN_EMAILS=you@example.com
+```
+
+If `BETTER_AUTH_PUBLIC_SIGN_UP=1` (or the legacy `BETTER_AUTH_ALLOW_SIGN_UP=1`) is set without a working Turnstile pair, sign-up stays restricted to the allowlist. Never open production sign-up without captcha. Do not set public sign-up until the Turnstile widget hostnames include the production host and any live aliases.
+
+Register these hostnames on the Turnstile widget:
+
+- `atlas-alirezanikpours-projects.vercel.app`
+- `design-system-reference-tau.vercel.app` (legacy alias, while it is still attached)
+- `*.alirezanikpours-projects.vercel.app` (preview deployments, if the widget allows a wildcard)
+- `localhost` (optional, for local widget testing)
+
+The site key is exposed to the browser via `GET /api/atlas/config` (`captcha.siteKey`). The secret stays server-side only.
+
+New users get the `user` role. Emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`. The role cannot be set from the sign-up form. There is currently no admin-only route; `POST /api/atlas/snapshots` requires any signed-in session. Use `requireAtlasAdmin` for any future admin API.
+
+Password minimum remains 12 characters. Rate limits stay at 20 requests / 60s globally, and 5 / 60s for `/sign-in/email` and `/sign-up/email`. Turnstile also protects `/request-password-reset`, `/forget-password`, and `/reset-password` when keys are configured.
 
 ## Verify
 
 ```bash
-curl -s http://127.0.0.1:4321/api/atlas/config
-# {"enabled":true,"methods":{"github":false,"email":true},"signUpAllowed":true}
+curl -s https://atlas-alirezanikpours-projects.vercel.app/api/atlas/config
+# {"enabled":true,"methods":{"github":false,"email":true},"signUpAllowed":true,"captcha":{"provider":"cloudflare-turnstile","siteKey":"0x..."}}
 ```
+
+A sign-up POST without `x-captcha-response` must be rejected once Turnstile is on.
