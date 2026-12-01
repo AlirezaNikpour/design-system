@@ -71,7 +71,7 @@ Register these hostnames on the Turnstile widget:
 
 The site key is exposed to the browser via `GET /api/atlas/config` (`captcha.siteKey`). The secret stays server-side only.
 
-New users get the `user` role. Emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`. The role cannot be set from the sign-up form. There is currently no admin-only route; `POST /api/atlas/snapshots` requires any signed-in session. Use `requireAtlasAdmin` for any future admin API.
+New users get the `user` role. Emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`. The role cannot be set from the sign-up form. `/admin` is admin-only: logged-out visitors are redirected to `/sign-in`, and a signed-in plain user receives 403. The page lists accounts and last activity (from the session table) and can ban or unban a user (Better Auth admin plugin; ban revokes sessions). An admin cannot ban or demote themselves. `GET`/`POST /api/atlas/admin/users` use `requireAtlasAdmin`. `POST /api/atlas/snapshots` still requires any signed-in session, not an admin role.
 
 Password minimum remains 12 characters. Rate limits stay at 20 requests / 60s globally, and 5 / 60s for `/sign-in/email` and `/sign-up/email`. Turnstile also protects `/request-password-reset`, `/forget-password`, and `/reset-password` when keys are configured.
 

@@ -71,6 +71,11 @@ export default function AccountMenu() {
       {open ? (
         <div className={styles.menuPopover} role="menu">
           <p className={styles.menuMeta}>{user.email}</p>
+          {user.role === 'admin' ? (
+            <a role="menuitem" className={styles.menuItem} href="/admin">
+              Admin
+            </a>
+          ) : null}
           <button
             type="button"
             role="menuitem"

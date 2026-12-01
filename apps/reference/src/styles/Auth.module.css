@@ -149,6 +149,12 @@
   word-break: break-word;
 }
 
+a.menuItem {
+  display: block;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .menuItem {
   width: 100%;
   padding: var(--ref-space-2) var(--ref-space-3);

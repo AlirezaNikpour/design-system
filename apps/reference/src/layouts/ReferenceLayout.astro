@@ -10,6 +10,7 @@ import AuthMenu from '../components/auth/AuthMenu';
 import CommandPalette, { type PaletteItem } from '../components/CommandPalette';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { getDiscoveredComponents } from '../lib/registry';
+import Analytics from '@vercel/analytics/astro';
 import styles from '../styles/ReferenceLayout.module.css';
 import '../styles/reference.css';
 
@@ -183,7 +184,7 @@ const navLinks = [
               <ul class={styles.footerList}>
                 <li>
                   <a href="/system/overview">Overview</a>
-                  </li>
+                </li>
                 <li>
                   <a href="/">Atlas</a>
                 </li>
@@ -212,5 +213,6 @@ const navLinks = [
     <script>
       import '../scripts/motion';
     </script>
+    <Analytics />
   </body>
 </html>

@@ -58,3 +58,11 @@ vercel alias rm design-system-reference-tau.vercel.app --confirm-name design-sys
 ## Optional: short custom domain
 
 Vercel → **atlas** → **Settings → Domains** → add e.g. `atlas.yourdomain.com` or claim `atlas.vercel.app` if available.
+
+## Admin
+
+`/admin` is limited to users with the `admin` role. No extra environment variables are required beyond `BETTER_AUTH_ADMIN_EMAILS` (already used to assign that role at sign-up). After a schema change, production `auth:migrate` adds the Better Auth admin columns (`banned`, `banReason`, `banExpires`, and `session.impersonatedBy`).
+
+## Web Analytics
+
+The reference app includes `@vercel/analytics` in both `ReferenceLayout` and `AtlasLayout`, so every page (including `/admin` and `/sign-in`) loads the Web Analytics script. In the Vercel dashboard, enable **Web Analytics** for the `atlas` project if it is not already on. The Hobby Web Analytics toggle is enough; do not upgrade the plan just to turn this on.

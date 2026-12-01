@@ -41,7 +41,7 @@ pnpm --filter @agency/reference dev
 
 **Production defaults:** auth stays **off** until secret + provider are set; email sign-up is allowlist-only unless `BETTER_AUTH_PUBLIC_SIGN_UP=1` **and** Cloudflare Turnstile is configured; min password length 12; new users get role `user` (emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`). APIs return structured JSON errors (`401`, `503`) with `cache-control: no-store`.
 
-**Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `POST /api/atlas/snapshots` (auth-gated stub).
+**Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `POST /api/atlas/snapshots` (session-gated stub), `/admin` and `GET`/`POST /api/atlas/admin/users` (admin-only).
 
 ## Commands
 

@@ -1,0 +1,149 @@
+.root {
+  margin-top: var(--ref-space-8);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ref-space-3);
+  margin: 0 0 var(--ref-space-6);
+}
+
+.statValue {
+  font-size: var(--ref-text-3xl);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.statLabel {
+  color: var(--ref-text-muted);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.roleAdmin,
+.roleUser {
+  display: inline-block;
+  padding: 0.15em 0.55em;
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-sm);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roleAdmin {
+  border-color: var(--ref-accent);
+  color: var(--ref-accent);
+}
+
+.roleUser {
+  color: var(--ref-text-muted);
+}
+
+.you,
+.banned {
+  display: inline-block;
+  margin-left: var(--ref-space-2);
+  color: var(--ref-text-dim);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.banned {
+  color: #f87171;
+}
+
+.action,
+.actionDanger {
+  min-height: 2.25rem;
+  padding: var(--ref-space-2) var(--ref-space-3);
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-sm);
+  background: transparent;
+  color: var(--ref-text);
+  font: inherit;
+  font-size: var(--ref-text-sm);
+  cursor: pointer;
+}
+
+.action:hover,
+.actionDanger:hover {
+  background-color: var(--ref-panel-hover);
+}
+
+.action:disabled,
+.actionDanger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.actionDanger {
+  border-color: #f87171;
+  color: #f87171;
+}
+
+.error {
+  margin: var(--ref-space-4) 0 0;
+  color: #f87171;
+  font-size: var(--ref-text-sm);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--ref-space-4);
+  background: rgb(0 0 0 / 50%);
+}
+
+.dialogCard {
+  width: min(28rem, 100%);
+  padding: var(--ref-space-5);
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-lg);
+  background-color: var(--ref-panel);
+  box-shadow: var(--ref-shadow-soft);
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: var(--ref-text-lg);
+  letter-spacing: -0.03em;
+}
+
+.dialogText {
+  margin: var(--ref-space-3) 0 0;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+  line-height: 1.55;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ref-space-3);
+  margin-top: var(--ref-space-5);
+}
+
+@media (min-width: 40rem) {
+  .dialog {
+    align-items: center;
+  }
+}
+
+@media (max-width: 40rem) {
+  .root :global(table) {
+    min-width: 40rem;
+  }
+}

@@ -1,6 +1,6 @@
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
-import { captcha } from 'better-auth/plugins';
+import { admin, captcha } from 'better-auth/plugins';
 import { isEmailAllowed } from './allowlist';
 import { resolveAuthConfig } from './config';
 import { getAuthDatabase } from './database';
@@ -71,8 +71,12 @@ export function getAuth() {
           '/sign-up/email': { window: 60, max: 5 },
         },
       },
-      plugins:
-        config.captcha.configured && config.captcha.secretKey
+      plugins: [
+        admin({
+          defaultRole: 'user',
+          adminRoles: ['admin'],
+        }),
+        ...(config.captcha.configured && config.captcha.secretKey
           ? [
               captcha({
                 provider: 'cloudflare-turnstile',
@@ -80,7 +84,8 @@ export function getAuth() {
                 endpoints: CAPTCHA_ENDPOINTS,
               }),
             ]
-          : [],
+          : []),
+      ],
       hooks: {
         before: createAuthMiddleware(async (ctx) => {
           const latest = resolveAuthConfig();

@@ -1,0 +1,44 @@
+---
+import AdminUsersPanel from '../components/auth/AdminUsersPanel';
+import AtlasLayout from '../layouts/AtlasLayout.astro';
+import { listAdminUsers } from '../lib/auth/admin';
+import { resolveAdminPageAccess } from '../lib/auth/gate';
+import pageStyles from '../styles/Pages.module.css';
+
+export const prerender = false;
+
+const access = await resolveAdminPageAccess(Astro.request);
+if (access.status === 'redirect') {
+  return Astro.redirect(access.location, 302);
+}
+
+if (access.status === 'forbidden') {
+  Astro.response.status = 403;
+}
+
+const list = access.status === 'ok' ? await listAdminUsers() : null;
+---
+
+<AtlasLayout title="Admin — Project Atlas" article>
+  {access.status === 'forbidden' ? (
+    <section class:list={[pageStyles.container, pageStyles.pageHero]}>
+      <p class={pageStyles.eyebrow}>Admin</p>
+      <h1 class={pageStyles.pageTitle}>Access denied</h1>
+      <p class={pageStyles.lead}>This page is limited to administrators.</p>
+    </section>
+  ) : list && access.status === 'ok' ? (
+    <section class:list={[pageStyles.container, pageStyles.pageHero]}>
+      <p class={pageStyles.eyebrow}>Admin</p>
+      <h1 class={pageStyles.pageTitle}>Users</h1>
+      <p class={pageStyles.lead}>
+        Review accounts, last activity, and ban or restore access. You cannot ban your own account.
+      </p>
+      <AdminUsersPanel
+        client:load
+        total={list.total}
+        users={list.users}
+        currentUserId={access.session.user.id}
+      />
+    </section>
+  ) : null}
+</AtlasLayout>

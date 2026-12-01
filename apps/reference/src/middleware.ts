@@ -12,7 +12,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const path = new URL(context.request.url).pathname;
   const shouldResolveSession =
-    path.startsWith('/api/atlas/') || path === '/sign-in' || path.startsWith('/api/auth/');
+    path.startsWith('/api/atlas/') ||
+    path === '/sign-in' ||
+    path.startsWith('/admin') ||
+    path.startsWith('/api/auth/');
 
   if (!shouldResolveSession) {
     return next();

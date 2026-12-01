@@ -11,3 +11,5 @@ export {
   type AtlasSession,
   type PublicUser,
 } from './session';
+export { resolveAdminPageAccess, decideAdminPageAccess, type AdminPageAccess } from './gate';
+export { listAdminUsers, canModerateUser, type AdminUserList, type AdminUserRow } from './admin';
