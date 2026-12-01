@@ -1,0 +1,177 @@
+{
+  "workspace": "C:\\Users\\pc\\Desktop\\Guide\\design-system",
+  "cursorCliBin": "agent",
+  "models": {
+    "strongest": null,
+    "composer2": "composer-2"
+  },
+  "bots": [
+    {
+      "id": "atlas-lead",
+      "name": "Atlas Lead (Chief of Staff)",
+      "team": "oversight",
+      "runtime": "cursor-cli",
+      "modelKey": "strongest",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-lead.md",
+      "outputDir": "docs/agents",
+      "outputFile": "docs/agents/sprint.md",
+      "defaultTask": "Review docs/guide-d-atlas.md, docs/agents/ops-audit.md, and docs/agents/specs/. Update docs/agents/sprint.md with the top 3 priorities, active handoffs, and weekly founder digest."
+    },
+    {
+      "id": "atlas-ops-auditor",
+      "name": "Atlas Operations Auditor",
+      "team": "oversight",
+      "runtime": "cursor-cli",
+      "modelKey": "strongest",
+      "readonly": true,
+      "configFile": ".cursor/agents/atlas-ops-auditor.md",
+      "outputDir": "docs/agents",
+      "outputFile": "docs/agents/ops-audit.md",
+      "defaultTask": "Audit all 13 other Atlas agents, docs/agents/** handoff files, and recent git status/log. Report Healthy items, Warnings, Red Flags, and Stalled Handoffs."
+    },
+    {
+      "id": "atlas-product-planner",
+      "name": "Atlas Product Planner",
+      "team": "product",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-product-planner.md",
+      "outputDir": "docs/agents/specs",
+      "defaultTask": "Read docs/agents/sprint.md, docs/agents/feedback/, and packages/atlas/src/types.ts. Draft the next highest-priority 1-page feature spec with acceptance criteria and handoff block."
+    },
+    {
+      "id": "atlas-qa",
+      "name": "Atlas QA & Dogfooder",
+      "team": "product",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-qa.md",
+      "outputDir": "docs/agents/bugs",
+      "defaultTask": "Check tests/e2e/structure.spec.ts and packages/atlas/src/. Report test coverage gaps or reproducible bugs with minimal fixtures and a handoff block."
+    },
+    {
+      "id": "atlas-analyst",
+      "name": "Atlas Product & Growth Analyst",
+      "team": "product",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-analyst.md",
+      "outputDir": "docs/agents/metrics",
+      "defaultTask": "Review docs/agents/metrics/ and docs/agents/support/. Produce a structured weekly KPI template or metrics snapshot with 1-3 concrete experiments."
+    },
+    {
+      "id": "atlas-engine-engineer",
+      "name": "Atlas Engine Engineer",
+      "team": "engineering",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-engine-engineer.md",
+      "outputDir": "docs/agents/runs",
+      "defaultTask": "Inspect docs/agents/specs/ and packages/atlas/src/. Implement or plan the top engine task, run typecheck/tests, and note any types.ts manifest diffs."
+    },
+    {
+      "id": "atlas-3d-ui-engineer",
+      "name": "Atlas 3D & UI Engineer",
+      "team": "engineering",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-3d-ui-engineer.md",
+      "outputDir": "docs/agents/runs",
+      "defaultTask": "Inspect docs/agents/specs/ and apps/reference/src/components/atlas/. Check WebGL/2D fallback readiness and implement or propose the top UI task."
+    },
+    {
+      "id": "atlas-backend-infra",
+      "name": "Atlas Backend & Infra Engineer",
+      "team": "engineering",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-backend-infra.md",
+      "outputDir": "docs/agents/runs",
+      "defaultTask": "Inspect docs/agents/specs/ and .github/workflows/. Prepare or update the top backend/OAuth/PR-comment/infra task and document API/telemetry contracts."
+    },
+    {
+      "id": "atlas-bugfix",
+      "name": "Atlas Bug-Fix Agent",
+      "team": "engineering",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-bugfix.md",
+      "outputDir": "docs/agents/runs",
+      "defaultTask": "Check docs/agents/bugs/ for open bug reports. Triage the highest-priority bug and produce an isolated fix with a regression test."
+    },
+    {
+      "id": "atlas-code-reviewer",
+      "name": "Atlas Code Reviewer & Security Guard",
+      "team": "engineering",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": true,
+      "configFile": ".cursor/agents/atlas-code-reviewer.md",
+      "outputDir": "docs/agents/releases",
+      "defaultTask": "Inspect git diff and recent changes in packages/atlas and apps/reference. Output line-referenced review findings, security checks, and release-note bullets."
+    },
+    {
+      "id": "atlas-docs-demos",
+      "name": "Atlas Docs & Demo Builder",
+      "team": "growth",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-docs-demos.md",
+      "outputDir": "docs/agents/releases",
+      "defaultTask": "Verify docs/guide-d-atlas.md against packages/atlas and docs/agents/releases/. Summarize any doc drift and prepare a release brief for Marketing and Content."
+    },
+    {
+      "id": "atlas-sales-support",
+      "name": "Atlas Sales & Support Agent",
+      "team": "growth",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-sales-support.md",
+      "outputDir": "docs/agents/support",
+      "defaultTask": "Review docs/guide-d-atlas.md and docs/agents/marketing/. Draft an agency onboarding checklist and security/privacy FAQ response for human approval."
+    },
+    {
+      "id": "atlas-community-scout",
+      "name": "Atlas Community & Feedback Scout",
+      "team": "growth",
+      "runtime": "cursor-cli",
+      "modelKey": "composer2",
+      "readonly": false,
+      "configFile": ".cursor/agents/atlas-community-scout.md",
+      "outputDir": "docs/agents/feedback",
+      "defaultTask": "Review docs/agents/feedback/ and docs/agents/content/. Summarize open feedback themes and separate bugs, feature requests, and support needs."
+    },
+    {
+      "id": "atlas-marketing-bot",
+      "name": "Atlas Marketing Bot (Free ChatGPT)",
+      "team": "growth",
+      "runtime": "chatgpt",
+      "modelKey": "chatgpt-free",
+      "readonly": false,
+      "configFile": "docs/agents/chatgpt/atlas-marketing-bot.md",
+      "outputDir": "docs/agents/marketing",
+      "defaultTask": "Turn the latest Atlas release brief and metrics into landing page copy, positioning bullets, and a launch checklist."
+    },
+    {
+      "id": "atlas-content-bot",
+      "name": "Atlas Content Bot (Free ChatGPT)",
+      "team": "growth",
+      "runtime": "chatgpt",
+      "modelKey": "chatgpt-free",
+      "readonly": false,
+      "configFile": "docs/agents/chatgpt/atlas-content-bot.md",
+      "outputDir": "docs/agents/content",
+      "defaultTask": "Turn the latest Atlas release brief into an X thread, a LinkedIn post, and a 45-second screen-recording demo script."
+    }
+  ]
+}

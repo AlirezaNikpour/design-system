@@ -18,16 +18,16 @@ test.describe('Reference Website Interactions & Asset Integrity', () => {
     });
 
     for (const url of [
-      '/',
+      '/system/overview',
       '/tokens',
       '/components/button',
       '/components/media-card',
       '/components/hero',
-      '/structure?demo',
     ]) {
       await page.goto(url);
       await expect(page.locator('h1').first()).toBeVisible();
     }
+    await page.goto('/?demo');
     await expect(page.locator('[data-atlas-ready="true"]')).toBeVisible({ timeout: 20_000 });
 
     expect(errors).toEqual([]);
@@ -37,7 +37,7 @@ test.describe('Reference Website Interactions & Asset Integrity', () => {
   test('command palette supports instant filtering, empty state reset and Ctrl+K', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/system/overview');
     const trigger = page.locator('button[data-search-ready="true"]');
     await expect(trigger).toBeVisible();
     await trigger.click();

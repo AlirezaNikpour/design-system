@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import AuthMenu from '../components/auth/AuthMenu';
+import styles from '../styles/ReferenceLayout.module.css';
+import '../styles/reference.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** Standard page padding instead of full-viewport Atlas grid. */
+  article?: boolean;
+}
+
+const {
+  title = 'Project Atlas',
+  description = 'Drop any project folder or ZIP and explore its files, dependencies, and architecture as an interactive 3D map with plain-language explanations. Everything runs locally in your browser.',
+  article = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-preview-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05060a" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body
+    data-immersive={article ? undefined : ''}
+    data-atlas-home={article ? undefined : ''}
+    data-atlas-nav-compact
+  >
+    <a class="skip-link" href="#main-content">
+      Skip to main content
+    </a>
+    <div class="ref-grain" aria-hidden="true"></div>
+
+    <header class:list={[styles.navWrap, styles.navWrapImmersive]}>
+      <div class:list={[styles.nav, styles.navCompact]}>
+        <a href="/" class={styles.brand} data-magnetic="0.2">
+          <svg class={styles.brandMark} viewBox="0 0 32 32" aria-hidden="true">
+            <path class={styles.brandLines} d="M6 22 L13 9 L21 14 L26 6 M13 9 L16 25 L21 14" />
+            <circle cx="6" cy="22" r="2.4" class={styles.brandNode} />
+            <circle cx="13" cy="9" r="2.4" class={styles.brandNode} />
+            <circle cx="21" cy="14" r="3" class={styles.brandNodeHot} />
+            <circle cx="26" cy="6" r="2" class={styles.brandNode} />
+            <circle cx="16" cy="25" r="2" class={styles.brandNode} />
+          </svg>
+          <span class={styles.brandText}>Project Atlas</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class={styles.links}>
+          <a href="/guide" class={styles.link}>
+            Guide
+          </a>
+        </nav>
+        <div class={styles.controls}>
+          <AuthMenu client:idle />
+        </div>
+      </div>
+    </header>
+
+    <main
+      id="main-content"
+      class:list={[styles.main, !article && styles.mainImmersive]}
+      tabindex="-1"
+    >
+      <slot />
+    </main>
+  </body>
+</html>

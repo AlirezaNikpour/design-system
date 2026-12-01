@@ -5,23 +5,28 @@ import AiSettingsDialog from './ai/AiSettingsDialog';
 import AskPanel from './ai/AskPanel';
 import Fallback2D from './Fallback2D';
 import FlowGuide from './FlowGuide';
+import MobileAtmosphere from './MobileAtmosphere';
+import MobileDock from './MobileDock';
+import MobileHeader from './MobileHeader';
+import MobileAsideSheet from './MobileAsideSheet';
+import DesktopAsideFrame from './DesktopAsideFrame';
+import { useDesktopAsideLayout } from './useDesktopAsideLayout';
+import MobileHud from './MobileHud';
+import TreeMap2D from './TreeMap2D';
+import TreeToolbar from './TreeToolbar';
+import { useMobileAtlas } from './useMobileAtlas';
 import Inspector from './Inspector';
 import LoaderDialog, { handleDataTransfer, LoaderInputs } from './LoaderDialog';
 import { loadDemo, restoreLastProject } from './loader';
 import ProjectStory from './ProjectStory';
 import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/capabilities';
 import { exportSnapshot } from './snapshot';
-import { useAtlas, type AtlasView, type SidePanel } from './store';
+import { useAtlas, type SidePanel } from './store';
 import TreeList from './TreeList';
+import { VIEWS } from './viewModes';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
-
-const VIEWS: Array<{ id: AtlasView; label: string; hint: string }> = [
-  { id: 'galaxy', label: 'Galaxy', hint: 'Every file as a star, wired by imports' },
-  { id: 'tree', label: 'Tree', hint: 'The folder hierarchy as a 3D tree' },
-  { id: 'flow', label: 'Flow', hint: 'How data moves through the layers' },
-];
 
 const PANELS: Array<{ id: SidePanel; label: string }> = [
   { id: 'inspector', label: 'Inspector' },
@@ -30,7 +35,7 @@ const PANELS: Array<{ id: SidePanel; label: string }> = [
 ];
 
 const ORIGIN_LABEL = {
-  demo: 'Demo · this design system',
+  demo: 'Sample project',
   drop: 'Your project · local only',
   cache: 'Your project · restored',
   snapshot: 'Snapshot · no source',
@@ -104,6 +109,30 @@ function StatusOverlay() {
   );
 }
 
+function WelcomeHero() {
+  const setLoaderOpen = useAtlas((s) => s.setLoaderOpen);
+  return (
+    <div className={styles.welcome} aria-labelledby="atlas-welcome-title">
+      <p className={styles.welcomeKicker}>Local only · nothing uploaded</p>
+      <h2 id="atlas-welcome-title" className={styles.welcomeTitle}>
+        Map any codebase in 3D
+      </h2>
+      <p className={styles.welcomeText}>
+        Drop a project folder or ZIP. Atlas reads files on your device, builds a graph of imports,
+        and explains roles, routes, and hotspots in plain language.
+      </p>
+      <div className={styles.welcomeActions}>
+        <button type="button" className={styles.primaryButtonSm} onClick={() => setLoaderOpen(true)}>
+          Load project
+        </button>
+        <button type="button" className={styles.ghostButtonSm} onClick={() => void loadDemo()}>
+          Try sample
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Legend() {
   const manifest = useAtlas((s) => s.manifest);
   if (!manifest) return null;
@@ -124,11 +153,17 @@ function Legend() {
 }
 
 function Stage() {
+  const manifest = useAtlas((s) => s.manifest);
+  const status = useAtlas((s) => s.status);
   const view = useAtlas((s) => s.view);
   const setView = useAtlas((s) => s.setView);
+  const mobile = useMobileAtlas();
+  const mobilePane = useAtlas((s) => s.mobilePane);
   const positions = useAtlas((s) => s.positions);
   const selected = useAtlas((s) => s.selected);
   const select = useAtlas((s) => s.select);
+  const treeMap = useAtlas((s) => s.treeMap);
+  const setViewStore = useAtlas((s) => s.setView);
   const reduced = useReducedMotion();
   const [graphics, setGraphics] = useState<GraphicsSupport | null>(null);
 
@@ -138,10 +173,22 @@ function Stage() {
     return () => window.cancelAnimationFrame(id);
   }, []);
 
+  useEffect(() => {
+    if (mobile && view === 'tree') setViewStore('galaxy');
+  }, [mobile, view, setViewStore]);
+
+  const showWelcome = !manifest && status.phase === 'idle';
+  const treeFlat =
+    !mobile && manifest && view === 'tree' && (treeMap === '2d' || graphics?.webgl === false);
   return (
-    <section className={styles.stage} aria-label="3D project view">
-      {graphics?.webgl !== false && (
-        <div className={styles.viewTabs} role="group" aria-label="3D view mode">
+    <section className={styles.stage} aria-label="3D project view" data-atlas-stage={view}>
+      {manifest && view === 'tree' && !mobile && <TreeToolbar />}
+      {graphics?.webgl !== false && manifest && !mobile && (
+        <div
+          className={styles.viewTabs}
+          role="group"
+          aria-label="3D view mode"
+        >
           {VIEWS.map((v) => (
             <button
               key={v.id}
@@ -151,6 +198,9 @@ function Stage() {
               title={v.hint}
               onClick={() => setView(v.id)}
             >
+              <span className={styles.viewTabIcon} aria-hidden="true">
+                {v.icon}
+              </span>
               {v.label}
             </button>
           ))}
@@ -162,11 +212,15 @@ function Stage() {
         aria-hidden={graphics?.webgl ? 'true' : undefined}
         data-atlas-view={view}
       >
-        {graphics?.webgl && positions ? (
+        {showWelcome ? (
+          <WelcomeHero />
+        ) : treeFlat ? (
+          <TreeMap2D />
+        ) : graphics?.webgl && positions ? (
           <Suspense fallback={<div className={styles.poster} />}>
             <Scene reduced={reduced} lowTier={graphics.lowTier} />
           </Suspense>
-        ) : graphics && !graphics.webgl ? (
+        ) : graphics && !graphics.webgl && manifest ? (
           <Fallback2D />
         ) : (
           <div className={styles.poster} />
@@ -184,6 +238,8 @@ function Stage() {
               <button type="button" className={styles.ghostButtonSm} onClick={() => select(null)}>
                 Clear selection
               </button>
+            ) : view === 'tree' ? (
+              <span>Use the file list or map · expand folders with +</span>
             ) : graphics?.webgl === false ? (
               <span>Click a dot to inspect it</span>
             ) : (
@@ -258,8 +314,12 @@ export default function AtlasApp() {
     setHydrated(true);
     void (async () => {
       const forceDemo = new URLSearchParams(window.location.search).has('demo');
-      if (!forceDemo && (await restoreLastProject())) return;
-      await loadDemo();
+      if (forceDemo) {
+        await loadDemo();
+        return;
+      }
+      if (await restoreLastProject()) return;
+      useAtlas.getState().setStatus({ phase: 'idle', message: '', progress: null });
     })();
   }, []);
 
@@ -278,104 +338,202 @@ export default function AtlasApp() {
   }, [select]);
 
   const routes = useMemo(() => manifest?.files.filter((f) => f.route).length ?? 0, [manifest]);
+  const mobile = useMobileAtlas();
+  const mobilePane = useAtlas((s) => s.mobilePane);
+  const mobileAsideSnap = useAtlas((s) => s.mobileAsideSnap);
+  const selected = useAtlas((s) => s.selected);
+  const index = useAtlas((s) => s.index);
+
+  const asideCollapsed = mobile && mobilePane === 'files' && mobileAsideSnap.files === 'collapsed';
+  const desktopAside = useAtlas((s) => s.desktopAside);
+  const toggleDesktopAside = useAtlas((s) => s.toggleDesktopAside);
+
+  useDesktopAsideLayout(!mobile);
+
+  const selectedLabel = selected
+    ? (index?.files.get(selected)?.name ?? index?.folders.get(selected)?.name ?? selected)
+    : undefined;
 
   return (
     <div
-      className={styles.app}
+      className={mobile ? `${styles.app} atlas-mobile-award` : styles.app}
       data-atlas-ready={hydrated && status.phase === 'ready' ? 'true' : 'false'}
+      data-mobile={mobile || undefined}
+      data-mobile-pane={mobile ? mobilePane : undefined}
+      data-aside-collapsed={asideCollapsed ? 'true' : undefined}
+      data-desktop-left={!mobile ? desktopAside.left : undefined}
+      data-desktop-right={!mobile ? desktopAside.right : undefined}
     >
-      <header className={styles.toolbar}>
-        <div className={styles.titleBlock}>
-          <p className={styles.kicker}>Atlas{origin ? ` · ${ORIGIN_LABEL[origin]}` : ''}</p>
-          <h1 className={styles.projectTitle}>{manifest?.projectName ?? 'Loading…'}</h1>
-          {manifest && (
-            <p className={styles.projectStats} data-atlas-stats>
-              <span data-atlas-file-count={manifest.totalFiles}>
-                {manifest.totalFiles.toLocaleString('en-US')} files
-              </span>
-              <span>{manifest.totalEdges.toLocaleString('en-US')} links</span>
-              {routes > 0 && <span>{routes} routes</span>}
-              <span>{manifest.totalLines.toLocaleString('en-US')} lines</span>
-            </p>
-          )}
-        </div>
-        <div className={styles.toolbarActions}>
-          <button
-            type="button"
-            className={styles.primaryButtonSm}
-            onClick={() => setLoaderOpen(true)}
-          >
-            Load project
-          </button>
-          <button
-            type="button"
-            className={styles.ghostButtonSm}
-            disabled={!manifest}
-            onClick={() => manifest && exportSnapshot(manifest)}
-          >
-            Export snapshot
-          </button>
-          <button
-            type="button"
-            className={styles.ghostButtonSm}
-            onClick={() => setAiSettingsOpen(true)}
-            aria-label="AI settings"
-          >
-            ✦ AI
-          </button>
-        </div>
-      </header>
+      {mobile && <MobileAtmosphere />}
+      {mobile && mobilePane === 'map' ? <MobileHud /> : null}
+      {mobile && mobilePane !== 'map' && !asideCollapsed ? <MobileHeader /> : null}
+      {!mobile && (
+        <header className={styles.toolbar}>
+          <div className={styles.titleBlock}>
+            <p className={styles.kicker}>Atlas{origin ? ` · ${ORIGIN_LABEL[origin]}` : ''}</p>
+            <h1 className={styles.projectTitle}>
+              {manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…')}
+            </h1>
+            {manifest && (
+              <p className={styles.projectStats} data-atlas-stats>
+                <span data-atlas-file-count={manifest.totalFiles}>
+                  {manifest.totalFiles.toLocaleString('en-US')} files
+                </span>
+                <span>{manifest.totalEdges.toLocaleString('en-US')} links</span>
+                {routes > 0 && <span>{routes} routes</span>}
+                <span>{manifest.totalLines.toLocaleString('en-US')} lines</span>
+              </p>
+            )}
+          </div>
+          <div className={styles.toolbarActions}>
+            <button
+              type="button"
+              className={styles.primaryButtonSm}
+              onClick={() => setLoaderOpen(true)}
+            >
+              Load project
+            </button>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              disabled={!manifest}
+              onClick={() => manifest && exportSnapshot(manifest)}
+            >
+              Export snapshot
+            </button>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              onClick={() => setAiSettingsOpen(true)}
+              aria-label="AI settings"
+            >
+              ✦ AI
+            </button>
+          </div>
+        </header>
+      )}
 
       <aside className={styles.left} aria-label="Project files">
-        <TreeList />
+        {mobile && mobilePane === 'files' ? (
+          <MobileAsideSheet
+            id="files"
+            title="Files"
+            subtitle={selectedLabel ? `Selected · ${selectedLabel}` : 'Search and browse folders'}
+          >
+            <TreeList />
+          </MobileAsideSheet>
+        ) : mobile ? null : (
+          <DesktopAsideFrame
+            title="Project files"
+            shortLabel="Files"
+            collapsed={desktopAside.left === 'collapsed'}
+            onToggle={() => toggleDesktopAside('left')}
+          >
+            <TreeList />
+          </DesktopAsideFrame>
+        )}
       </aside>
 
       <Stage />
 
       <aside className={styles.right} aria-label="Details">
-        <div className={styles.panelTabs} role="tablist" aria-label="Details panels">
-          {PANELS.map((p) => (
-            <button
-              key={p.id}
-              id={`atlas-tab-${p.id}`}
-              type="button"
-              role="tab"
-              aria-selected={panel === p.id}
-              aria-controls={`atlas-panel-${p.id}`}
-              tabIndex={panel === p.id ? 0 : -1}
-              className={styles.panelTab}
-              onClick={() => setPanel(p.id)}
-              onKeyDown={(event) => {
-                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-                const i = PANELS.findIndex((x) => x.id === panel);
-                const next =
-                  PANELS[
-                    (i + (event.key === 'ArrowRight' ? 1 : PANELS.length - 1)) % PANELS.length
-                  ]!;
-                setPanel(next.id);
-                document.getElementById(`atlas-tab-${next.id}`)?.focus();
-              }}
+        {mobile ? (
+          <>
+            <div className={styles.panelTabs} role="tablist" aria-label="Details panels">
+              {PANELS.map((p) => (
+                <button
+                  key={p.id}
+                  id={`atlas-tab-${p.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={panel === p.id}
+                  aria-controls={`atlas-panel-${p.id}`}
+                  tabIndex={panel === p.id ? 0 : -1}
+                  className={styles.panelTab}
+                  onClick={() => setPanel(p.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                    const i = PANELS.findIndex((x) => x.id === panel);
+                    const next =
+                      PANELS[
+                        (i + (event.key === 'ArrowRight' ? 1 : PANELS.length - 1)) % PANELS.length
+                      ]!;
+                    setPanel(next.id);
+                    document.getElementById(`atlas-tab-${next.id}`)?.focus();
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div
+              id={`atlas-panel-${panel}`}
+              role="tabpanel"
+              aria-labelledby={`atlas-tab-${panel}`}
+              className={styles.panelBody}
             >
-              {p.label}
-            </button>
-          ))}
-        </div>
-        <div
-          id={`atlas-panel-${panel}`}
-          role="tabpanel"
-          aria-labelledby={`atlas-tab-${panel}`}
-          className={styles.panelBody}
-        >
-          {panel === 'inspector' && <Inspector />}
-          {panel === 'story' && <ProjectStory />}
-          {panel === 'ask' && <AskPanel />}
-        </div>
+              <div key={panel} className={styles.panelBodyInner}>
+                {panel === 'inspector' && <Inspector />}
+                {panel === 'story' && <ProjectStory />}
+                {panel === 'ask' && <AskPanel />}
+              </div>
+            </div>
+          </>
+        ) : (
+          <DesktopAsideFrame
+            title="Details"
+            shortLabel="Info"
+            collapsed={desktopAside.right === 'collapsed'}
+            onToggle={() => toggleDesktopAside('right')}
+          >
+            <div className={styles.panelTabs} role="tablist" aria-label="Details panels">
+              {PANELS.map((p) => (
+                <button
+                  key={p.id}
+                  id={`atlas-tab-${p.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={panel === p.id}
+                  aria-controls={`atlas-panel-${p.id}`}
+                  tabIndex={panel === p.id ? 0 : -1}
+                  className={styles.panelTab}
+                  onClick={() => setPanel(p.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                    const i = PANELS.findIndex((x) => x.id === panel);
+                    const next =
+                      PANELS[
+                        (i + (event.key === 'ArrowRight' ? 1 : PANELS.length - 1)) % PANELS.length
+                      ]!;
+                    setPanel(next.id);
+                    document.getElementById(`atlas-tab-${next.id}`)?.focus();
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div
+              id={`atlas-panel-${panel}`}
+              role="tabpanel"
+              aria-labelledby={`atlas-tab-${panel}`}
+              className={styles.panelBody}
+            >
+              <div key={panel} className={styles.panelBodyInner}>
+                {panel === 'inspector' && <Inspector />}
+                {panel === 'story' && <ProjectStory />}
+                {panel === 'ask' && <AskPanel />}
+              </div>
+            </div>
+          </DesktopAsideFrame>
+        )}
       </aside>
 
       <LoaderInputs />
       <LoaderDialog />
       <AiSettingsDialog />
       <DropOverlay />
+      {mobile && <MobileDock />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { analyzeProject, type AtlasInputFile } from '@agency/atlas';
 import { describe, expect, it } from 'vitest';
 import { computeGalaxyLayout } from './layout';
 import { layoutInputFor } from './pipeline';
-import { computeFlowLayout, computeTreeLayout } from './scene/layouts';
+import { computeFlowLayout, computeTree2DLayout, computeTreeLayout } from './scene/layouts';
 import { parseSnapshot } from './snapshot';
 import { buildIndex } from './store';
 
@@ -58,6 +58,21 @@ describe('Atlas client helpers', () => {
     // Collapsed folders hide their files
     const collapsed = computeTreeLayout(index, new Set(['.']), 'demo');
     expect(collapsed.some((n) => n.path === 'src/components/Card.tsx')).toBe(false);
+  });
+
+  it('hides file leaves in compact tree mode', () => {
+    const index = buildIndex(manifest);
+    const dense = computeTreeLayout(index, new Set(['.', 'src', 'src/components']), 'demo', 'compact');
+    expect(dense.some((n) => n.kind === 'file')).toBe(false);
+    expect(dense.some((n) => n.kind === 'folder')).toBe(true);
+  });
+
+  it('builds a 2D icicle with positive dimensions', () => {
+    const index = buildIndex(manifest);
+    const map = computeTree2DLayout(index, new Set(['.', 'src', 'src/components']), 'demo', 'files');
+    expect(map.width).toBeGreaterThan(0);
+    expect(map.height).toBeGreaterThan(0);
+    expect(map.nodes.some((n) => n.kind === 'file')).toBe(true);
   });
 
   it('spaces the files of an open folder so no two tree dots overlap', () => {

@@ -1,0 +1,16 @@
+---
+import SignInPage from '../components/auth/SignInPage';
+import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import styles from '../styles/Pages.module.css';
+import { sanitizeNextPath } from '../lib/auth/redirect';
+
+export const prerender = false;
+
+const nextUrl = sanitizeNextPath(Astro.url.searchParams.get('next'));
+---
+
+<ReferenceLayout title="Sign in" showPreviewTheme={false}>
+  <section class:list={[styles.container, styles.pageHero]}>
+    <SignInPage client:load nextUrl={nextUrl} />
+  </section>
+</ReferenceLayout>

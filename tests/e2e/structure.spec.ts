@@ -10,9 +10,9 @@ const waitForAtlas = (page: Page) => expect(ready(page)).toBeVisible({ timeout: 
 const inspector = (page: Page) => page.getByRole('region', { name: 'Selected module details' });
 const hashFor = (target: string) => `#path=${encodeURIComponent(target)}`;
 
-test.describe('Atlas (/structure)', () => {
+test.describe('Atlas (/)', () => {
   test('loads the demo and syncs search, tree, Inspector and URL hash', async ({ page }) => {
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await waitForAtlas(page);
     await expect(page.getByRole('heading', { level: 1, name: 'design-system' })).toBeVisible();
     await expect(page.locator('[data-atlas-file-count]')).toContainText('files');
@@ -45,7 +45,7 @@ test.describe('Atlas (/structure)', () => {
 
   test('hydrates the selection from a #path= deep link', async ({ page }) => {
     const target = 'packages/components/src/ui/Button/Button.astro';
-    await page.goto(`/structure?demo${hashFor(target)}`);
+    await page.goto(`/?demo${hashFor(target)}`);
     await waitForAtlas(page);
     await expect(inspector(page)).toContainText(target);
     await expect(
@@ -54,7 +54,7 @@ test.describe('Atlas (/structure)', () => {
   });
 
   test('tree supports roving focus and keyboard selection', async ({ page }) => {
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await waitForAtlas(page);
 
     const items = page.locator('[role="tree"] [role="treeitem"]');
@@ -89,21 +89,50 @@ test.describe('Atlas (/structure)', () => {
   });
 
   test('renders the WebGL scene, or the 2D fallback when WebGL is off', async ({ page }) => {
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await waitForAtlas(page);
     await expect(page.locator('[data-atlas-canvas] canvas, [data-graph-node]').first()).toBeVisible(
       { timeout: 15_000 },
     );
 
-    await page.goto('/structure?demo&webgl=0');
+    await page.goto('/?demo&webgl=0');
     await waitForAtlas(page);
     const nodes = page.locator('[data-graph-node]');
     await expect(nodes.first()).toBeVisible();
     expect(await nodes.count()).toBeGreaterThan(50);
   });
 
+  test('mobile layout uses the dock and file list', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?demo');
+    await waitForAtlas(page);
+    await expect(page.locator('[data-mobile]')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Atlas panels' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tree', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Files', exact: true }).click();
+    await expect(page.getByRole('searchbox', { name: 'Search files' })).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse Files' }).click();
+    await expect(page.locator('[data-aside-collapsed="true"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Expand Files' }).click();
+    await page.getByRole('button', { name: 'Details', exact: true }).click();
+    await expect(page.getByRole('tablist', { name: 'Details panels' })).toBeVisible();
+    await page.getByRole('button', { name: 'Map', exact: true }).click();
+  });
+
+  test('tree toolbar switches density and 2D map', async ({ page }) => {
+    await page.goto('/?demo');
+    await waitForAtlas(page);
+    await page.getByRole('button', { name: 'Tree', exact: true }).click();
+    await expect(page.locator('[data-atlas-stage="tree"]')).toBeVisible();
+    await expect(page.locator('[data-atlas-tree-toolbar]')).toBeVisible();
+    await page.getByRole('button', { name: '2D map', exact: true }).click();
+    await expect(page.locator('[data-atlas-tree-map]')).toBeVisible();
+    await page.getByRole('button', { name: 'Folders', exact: true }).click();
+    await page.getByRole('button', { name: '3D branches', exact: true }).click();
+  });
+
   test('flow guide steps through the layers and explains each one', async ({ page }) => {
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await waitForAtlas(page);
     await page.getByRole('button', { name: 'Flow', exact: true }).click();
 
@@ -135,7 +164,7 @@ test.describe('Atlas (/structure)', () => {
     }
 
     try {
-      await page.goto('/structure?demo');
+      await page.goto('/?demo');
       await waitForAtlas(page);
       await page.locator('[data-atlas-folder-input]').setInputFiles(project);
 
@@ -162,7 +191,7 @@ test.describe('Atlas (/structure)', () => {
       'zip-app/dist/bundle.js': strToU8('console.log(1);\n'),
     });
 
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await waitForAtlas(page);
     await page.locator('[data-atlas-zip-input]').setInputFiles({
       name: 'zip-app.zip',
@@ -178,7 +207,7 @@ test.describe('Atlas (/structure)', () => {
     );
 
     // A plain visit restores the last project instead of the demo
-    await page.goto('/structure');
+    await page.goto('/');
     await waitForAtlas(page);
     await expect(page.getByRole('heading', { level: 1, name: 'zip-app' })).toBeVisible();
     await expect(page.getByText(/restored/i).first()).toBeVisible();

@@ -1,0 +1,27 @@
+/* Shared motion for Atlas chrome — expand/collapse, overlays, panels */
+:root {
+  --atlas-surface-dur: 0.34s;
+  --atlas-surface-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@property --atlas-left {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 300px;
+}
+
+@property --atlas-right {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 390px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --atlas-surface-dur: 1ms;
+  }
+
+  .app {
+    transition: none;
+  }
+}

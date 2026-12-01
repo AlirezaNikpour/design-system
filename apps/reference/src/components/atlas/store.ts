@@ -4,6 +4,10 @@ import { create } from 'zustand';
 export type AtlasView = 'galaxy' | 'tree' | 'flow';
 export type AtlasOrigin = 'demo' | 'drop' | 'snapshot' | 'cache';
 export type SidePanel = 'inspector' | 'story' | 'ask';
+export type TreeDensity = 'compact' | 'files';
+export type TreeMapMode = '3d' | '2d';
+export type MobilePane = 'map' | 'files' | 'details';
+export type MobileAsideSnap = 'collapsed' | 'expanded';
 export type LoadPhase = 'idle' | 'loading' | 'reading' | 'analyzing' | 'layout' | 'ready' | 'error';
 
 export interface LoadStatus {
@@ -89,6 +93,18 @@ interface AtlasState {
   focus: FocusTarget | null;
   /** Flow view: index of the layer being explained, or null for the whole pipeline. */
   flowStep: number | null;
+  /** Folders only vs folders + file halos in the 3D tree. */
+  treeDensity: TreeDensity;
+  /** 3D branches or flat icicle map in the tree view. */
+  treeMap: TreeMapMode;
+  /** Which region fills the screen on narrow viewports. */
+  mobilePane: MobilePane;
+  /** Accordion snap for Files / Details sheets on mobile. */
+  mobileAsideSnap: Record<'files' | 'details', MobileAsideSnap>;
+  /** Collapsible left/right rails on desktop when the stage needs more room. */
+  desktopAside: Record<'left' | 'right', MobileAsideSnap>;
+  /** Pulse Details in the dock when the user picked something on Map without opening Details. */
+  mobileDetailGlow: boolean;
 
   setProject: (input: {
     manifest: AtlasManifest;
@@ -101,6 +117,12 @@ interface AtlasState {
   setSources: (sources: Record<string, string>) => void;
   setView: (view: AtlasView) => void;
   setFlowStep: (step: number | null) => void;
+  setTreeDensity: (density: TreeDensity) => void;
+  setTreeMap: (mode: TreeMapMode) => void;
+  setMobilePane: (pane: MobilePane) => void;
+  setMobileAsideSnap: (which: 'files' | 'details', snap: MobileAsideSnap) => void;
+  setDesktopAside: (which: 'left' | 'right', snap: MobileAsideSnap) => void;
+  toggleDesktopAside: (which: 'left' | 'right') => void;
   setPanel: (panel: SidePanel) => void;
   select: (path: string | null) => void;
   setHovered: (path: string | null) => void;
@@ -131,11 +153,17 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   hovered: null,
   expanded: new Set(['.']),
   query: '',
-  status: { phase: 'loading', message: 'Opening Atlas…', progress: null },
+  status: { phase: 'idle', message: '', progress: null },
   loaderOpen: false,
   aiSettingsOpen: false,
   focus: null,
   flowStep: null,
+  treeDensity: 'files',
+  treeMap: '3d',
+  mobilePane: 'map',
+  mobileAsideSnap: { files: 'expanded', details: 'expanded' },
+  desktopAside: { left: 'expanded', right: 'expanded' },
+  mobileDetailGlow: false,
 
   setProject: ({ manifest, origin, positions, sources, sourcesUrl = null }) =>
     set({
@@ -153,21 +181,72 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       view: 'galaxy',
       focus: null,
       flowStep: null,
+      treeDensity: manifest.totalFiles > 200 ? 'compact' : 'files',
+      treeMap: '3d',
+      mobilePane: 'map',
+      mobileAsideSnap: { files: 'expanded', details: 'expanded' },
+      desktopAside: { left: 'expanded', right: 'expanded' },
+      mobileDetailGlow: false,
     }),
   setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
   setView: (view) => set({ view, flowStep: null }),
   setFlowStep: (flowStep) => set({ flowStep }),
+  setTreeDensity: (treeDensity) => set({ treeDensity }),
+  setTreeMap: (treeMap) => set({ treeMap }),
+  setMobilePane: (mobilePane) =>
+    set((state) => ({
+      mobilePane,
+      mobileDetailGlow: mobilePane === 'details' ? false : state.mobileDetailGlow,
+      mobileAsideSnap:
+        mobilePane === 'map'
+          ? state.mobileAsideSnap
+          : { ...state.mobileAsideSnap, [mobilePane]: 'expanded' as const },
+    })),
+  setMobileAsideSnap: (which, snap) =>
+    set((state) => ({
+      mobileAsideSnap: { ...state.mobileAsideSnap, [which]: snap },
+      mobileDetailGlow:
+        which === 'details' && snap === 'expanded' ? false : state.mobileDetailGlow,
+    })),
+  setDesktopAside: (which, snap) =>
+    set((state) => ({
+      desktopAside: { ...state.desktopAside, [which]: snap },
+    })),
+  toggleDesktopAside: (which) =>
+    set((state) => ({
+      desktopAside: {
+        ...state.desktopAside,
+        [which]: state.desktopAside[which] === 'collapsed' ? 'expanded' : 'collapsed',
+      },
+    })),
   setPanel: (panel) => set({ panel }),
   select: (path) => {
     const { index, expanded } = get();
     if (!path || !index || (!index.files.has(path) && !index.folders.has(path))) {
-      set({ selected: null });
+      set({ selected: null, mobileDetailGlow: false });
       return;
     }
     const next = new Set(expanded);
     for (const folder of ancestorFolders(path)) next.add(folder);
-    set({ selected: path, expanded: next, panel: 'inspector' });
+    const mobile =
+      typeof window !== 'undefined' && window.matchMedia('(width <= 860px)').matches;
+    const pane = get().mobilePane;
+    if (mobile && (pane === 'map' || pane === 'files')) {
+      set({
+        selected: path,
+        expanded: next,
+        panel: 'inspector',
+        mobileDetailGlow: true,
+      });
+      return;
+    }
+    set({
+      selected: path,
+      expanded: next,
+      panel: 'inspector',
+      mobileDetailGlow: false,
+    });
   },
   setHovered: (path) => {
     if (get().hovered !== path) set({ hovered: path });

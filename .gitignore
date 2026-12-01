@@ -10,6 +10,7 @@ apps/reference/public/atlas/
 .env
 .env.*
 !.env.example
+apps/reference/data/
 .DS_Store
 Thumbs.db
 .vercel

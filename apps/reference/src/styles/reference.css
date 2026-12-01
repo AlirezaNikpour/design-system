@@ -4,6 +4,7 @@
 @import url('@agency/tokens/themes/client-x.css');
 @import url('@agency/tokens/themes/client-y.css');
 @import url('./cinema.css');
+@import url('./atlas-motion.css');
 
 /* Preview stages render components in a product theme, isolated from the cinematic frame */
 [data-preview-stage] {

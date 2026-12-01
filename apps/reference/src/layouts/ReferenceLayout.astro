@@ -6,6 +6,7 @@ import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.w
 import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import { TOKEN_CATALOG } from '@agency/tokens';
 import { ClientRouter } from 'astro:transitions';
+import AuthMenu from '../components/auth/AuthMenu';
 import CommandPalette, { type PaletteItem } from '../components/CommandPalette';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { getDiscoveredComponents } from '../lib/registry';
@@ -39,7 +40,7 @@ const paletteItems: PaletteItem[] = [
     label: 'Overview',
     category: 'Page',
     summary: 'Design system home',
-    href: '/',
+    href: '/system/overview',
   },
   {
     id: 'page-tokens',
@@ -53,7 +54,7 @@ const paletteItems: PaletteItem[] = [
     label: 'Atlas',
     category: 'Page',
     summary: 'Drop a project and explore it in 3D',
-    href: '/structure',
+    href: '/',
   },
   ...components.map((c) => ({
     id: `component-${c.story.slug}`,
@@ -72,10 +73,10 @@ const paletteItems: PaletteItem[] = [
 ];
 
 const navLinks = [
-  { href: '/', label: 'Overview', key: 'overview' },
+  { href: '/system/overview', label: 'Overview', key: 'overview' },
   { href: `/components/${firstComponent}`, label: 'Components', key: 'component' },
   { href: '/tokens', label: 'Tokens', key: 'tokens' },
-  { href: '/structure', label: 'Atlas', key: 'structure' },
+  { href: '/', label: 'Atlas', key: 'structure' },
 ] as const;
 ---
 
@@ -153,6 +154,7 @@ const navLinks = [
         </nav>
 
         <div class={styles.controls}>
+          <AuthMenu client:idle />
           {showPreviewTheme && <ThemeSwitcher client:idle />}
           <CommandPalette client:idle items={paletteItems} />
         </div>
@@ -180,13 +182,13 @@ const navLinks = [
               <p class={styles.footerLabel}>Platform</p>
               <ul class={styles.footerList}>
                 <li>
-                  <a href="/">Overview</a>
+                  <a href="/system/overview">Overview</a>
+                  </li>
+                <li>
+                  <a href="/">Atlas</a>
                 </li>
                 <li>
                   <a href="/tokens">Tokens</a>
-                </li>
-                <li>
-                  <a href="/structure">Atlas</a>
                 </li>
               </ul>
             </div>

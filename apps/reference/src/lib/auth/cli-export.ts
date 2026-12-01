@@ -1,0 +1,15 @@
+/**
+ * Better Auth CLI entry (`pnpm auth:migrate`). Intentionally minimal — schema only.
+ */
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
+import { resolveAuthConfig } from './config';
+import { getAuthDatabase } from './database';
+
+const config = resolveAuthConfig();
+
+export const auth = betterAuth({
+  appName: 'Project Atlas',
+  baseURL: config.baseUrl,
+  secret: config.secret,
+  database: getAuthDatabase() as BetterAuthOptions['database'],
+} satisfies BetterAuthOptions);

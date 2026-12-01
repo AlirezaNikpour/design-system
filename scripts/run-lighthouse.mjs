@@ -28,6 +28,7 @@ const MIME_TYPES = {
  * workers on load, so its performance floor is lower; every other category stays strict.
  */
 const ROUTE_THRESHOLDS = {
+  '/': { performance: 90 },
   '/structure': { performance: 90 },
 };
 

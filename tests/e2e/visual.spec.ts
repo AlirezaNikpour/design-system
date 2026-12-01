@@ -43,9 +43,9 @@ test.describe('Visual Regression Baselines', () => {
     // Reduced motion renders the final state of scroll and text reveals deterministically
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
-    // The constellation swaps its SVG poster for WebGL at an arbitrary moment, so drop both
-    await hideWebGl(page, '[data-hero-stage]');
+    await page.goto('/?demo');
+    await expect(page.locator('[data-atlas-ready="true"]')).toBeVisible({ timeout: 20_000 });
+    await hideWebGl(page, '[data-atlas-view]');
     await expect(page).toHaveScreenshot('reference-home-1440.png', {
       animations: 'disabled',
       maxDiffPixelRatio: 0.01,
@@ -62,7 +62,7 @@ test.describe('Visual Regression Baselines', () => {
   test('Atlas panels match the desktop baseline with the 3D stage hidden', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/structure?demo');
+    await page.goto('/?demo');
     await expect(page.locator('[data-atlas-ready="true"]')).toBeVisible({ timeout: 20_000 });
     await hideWebGl(page, '[data-atlas-view]');
     await expect(page).toHaveScreenshot('reference-atlas-1440.png', {

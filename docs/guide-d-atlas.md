@@ -1,12 +1,12 @@
 # Guide D: Understanding a Project with Atlas
 
-Atlas (`/structure` on the reference site) turns any project folder into an interactive 3D map with plain-language explanations. Use it to onboard onto a client repo, review an unfamiliar codebase, or find where to make a change before opening an editor.
+Atlas (the site home at `/`) turns any project folder into an interactive 3D map with plain-language explanations. Use it to onboard onto a client repo, review an unfamiliar codebase, or find where to make a change before opening an editor.
 
 Everything runs in your browser. Source files are read locally, analyzed in a Web Worker, and cached in IndexedDB on your machine. Nothing is uploaded unless you explicitly send a question to an AI provider you configured yourself (see section 5).
 
 ## 1. Load a Project
 
-Open `/structure`. The site's own monorepo loads as a demo so there is always something to explore. To load your own project, choose **Load project** and either:
+Open `/` and choose **Load project** (or drop a folder anywhere on the page). To try the built-in sample first, open `/?demo`. To load your own project, choose **Load project** and either:
 
 - **Drop a folder** (or pick one): the whole tree is read, keeping relative paths.
 - **Drop a ZIP**: for example a GitHub "Download ZIP" of a private repo. A single shared top-level folder (`my-repo-main/`) is stripped automatically.
@@ -40,7 +40,7 @@ The right panel has three tabs:
 - **Story**: a generated overview of the whole project: detected stack, layer breakdown, request flow, routes, and hotspots (the files most other files depend on, which are the riskiest to change).
 - **Ask AI**: optional, see section 5.
 
-Every selection updates the URL (`/structure#path=src/components/Hero.astro`), so you can share a link that opens on the exact file you are discussing.
+Every selection updates the URL (`/#path=src/components/Hero.astro`), so you can share a link that opens on the exact file you are discussing.
 
 ## 4. Scan from the Command Line
 

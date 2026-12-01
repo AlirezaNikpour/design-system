@@ -7,8 +7,9 @@ const THEMES = ['default', 'dark', 'client-x', 'client-y'] as const;
 const COMPONENT_SLUGS = ['button', 'card', 'media-card', 'hero', 'faq', 'cta-banner'] as const;
 const DOC_PAGES = [
   '/',
+  '/guide',
+  '/system/overview',
   '/tokens',
-  '/structure',
   '/components/button',
   '/components/hero',
   '/components/faq',

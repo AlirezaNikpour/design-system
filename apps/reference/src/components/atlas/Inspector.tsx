@@ -98,16 +98,21 @@ function SourceBlock({ file }: { file: AtlasFile }) {
           {loading ? 'Loading…' : open ? 'Hide source' : 'Show source'}
         </button>
       </div>
-      {open &&
-        (code !== undefined ? (
-          <Suspense fallback={<p className={styles.muted}>Loading editor…</p>}>
-            <div className={styles.codeWrap}>
-              <CodePreview path={file.path} code={code} />
-            </div>
-          </Suspense>
-        ) : (
-          <p className={styles.muted}>Source is not available for this file.</p>
-        ))}
+      <div className={styles.surfaceReveal} data-open={open || undefined}>
+        <div className={styles.surfaceRevealInner}>
+          {loading ? (
+            <p className={styles.muted}>Loading…</p>
+          ) : code !== undefined ? (
+            <Suspense fallback={<p className={styles.muted}>Loading editor…</p>}>
+              <div className={styles.codeWrap}>
+                <CodePreview path={file.path} code={code} />
+              </div>
+            </Suspense>
+          ) : open ? (
+            <p className={styles.muted}>Source is not available for this file.</p>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

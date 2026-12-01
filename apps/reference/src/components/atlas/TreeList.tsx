@@ -92,6 +92,14 @@ export default function TreeList() {
   const activePath =
     focused && rows.some((r) => r.path === focused) ? focused : (selected ?? rows[0]?.path ?? null);
 
+  const view = useAtlas((s) => s.view);
+
+  useEffect(() => {
+    if (!selected) return;
+    const el = rowRefs.current.get(selected);
+    el?.scrollIntoView({ block: 'nearest', behavior: view === 'tree' ? 'smooth' : 'auto' });
+  }, [selected, view]);
+
   useEffect(() => {
     if (!selected) return;
     rowRefs.current.get(selected)?.scrollIntoView({ block: 'nearest' });
@@ -150,6 +158,14 @@ export default function TreeList() {
     event.preventDefault();
   };
 
+  if (!manifest || !index) {
+    return (
+      <div className={styles.treePanel}>
+        <p className={styles.treeEmpty}>Load a project to browse its files here.</p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.treePanel}>
       <div className={styles.searchWrap}>
@@ -186,7 +202,7 @@ export default function TreeList() {
                 ? `No files match “${query}”.`
                 : `${matches.length}${matches.length === 150 ? '+' : ''} matching files`}
             </p>
-            <ul className={styles.resultList} aria-label="Search results">
+            <ul key={query} className={styles.resultList} aria-label="Search results">
               {matches.map((file) => (
                 <li key={file.path}>
                   <button

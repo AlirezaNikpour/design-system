@@ -20,5 +20,9 @@ export default defineConfig({
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    env: {
+      BETTER_AUTH_SECRET: 'ci-e2e-test-secret-minimum-32-chars',
+      BETTER_AUTH_URL: 'http://127.0.0.1:4173',
+    },
   },
 });

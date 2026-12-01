@@ -1,23 +1,6 @@
 ---
-import AtlasApp from '../components/atlas/AtlasApp';
-import ReferenceLayout from '../layouts/ReferenceLayout.astro';
-import styles from '../styles/Pages.module.css';
----
+export const prerender = true;
 
-<ReferenceLayout
-  title="Atlas"
-  description="Drop any project folder or ZIP and explore its files, dependencies and architecture as an interactive 3D map with plain-language explanations."
-  activeRoute="structure"
-  immersive
->
-  <AtlasApp client:load />
-  <noscript>
-    <section class={styles.heroIntro}>
-      <h1 class={styles.pageTitle}>Atlas</h1>
-      <p class={styles.lead}>
-        Atlas analyses projects entirely in your browser, so it needs JavaScript. Enable it and
-        reload to explore this design system or drop in your own project.
-      </p>
-    </section>
-  </noscript>
-</ReferenceLayout>
+// Legacy URL from early releases; the product home is `/`.
+return Astro.redirect(`/${Astro.url.search}${Astro.url.hash}`);
+---

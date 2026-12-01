@@ -1,6 +1,6 @@
 # `@agency/reference` — Design System Reference & Project Atlas
 
-Static Astro 7 documentation website (`output: 'static'`) for browsing components, design tokens, interactive previews, accessibility audit data, and any project's architecture through Atlas.
+Astro 7 documentation website (`output: 'server'`, Node adapter) for browsing components, design tokens, interactive previews, accessibility audit data, and any project's architecture through Atlas. Most pages are prerendered; auth and team APIs are server routes.
 
 ## Build-Time Generators (`pnpm generate:data`)
 
@@ -19,10 +19,35 @@ Documentation routes ship as static HTML plus a small shared motion layer (`src/
 
 The homepage constellation (`src/scripts/constellation.ts`) starts on idle only when hardware-accelerated WebGL is available; otherwise its pre-rendered SVG poster remains.
 
+## Authentication (optional)
+
+Atlas remains **local-first without login**. The auth stack lives under `src/lib/auth/` ([Better Auth](https://www.better-auth.com/)):
+
+| Piece | Role |
+| ----- | ---- |
+| `config.ts` | Typed env, production gates, public method flags |
+| `server.ts` | Lazy Better Auth instance, secure cookies in prod |
+| `session.ts` | `getAtlasSession` / `requireAtlasSession` for APIs |
+| `redirect.ts` | Open-redirect-safe `?next=` handling |
+| `components/auth/` | Nav menu, account popover, sign-in page |
+
+**Setup (automated)**
+
+```bash
+pnpm --filter @agency/reference dev
+```
+
+`auth:setup` creates `apps/reference/.env` (secret + dev email auth) and runs migrations. Full checklist: [`docs/auth-setup.md`](../../docs/auth-setup.md).
+
+**Production defaults:** auth stays **off** until secret + provider are set; email sign-up requires `BETTER_AUTH_ALLOW_SIGN_UP=1`; min password length 12. APIs return structured JSON errors (`401`, `503`) with `cache-control: no-store`.
+
+**Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `POST /api/atlas/snapshots` (auth-gated stub).
+
 ## Commands
 
 ```bash
 pnpm --filter @agency/reference dev
+pnpm --filter @agency/reference auth:migrate
 pnpm --filter @agency/reference generate:data
 pnpm --filter @agency/reference build
 pnpm --filter @agency/reference check

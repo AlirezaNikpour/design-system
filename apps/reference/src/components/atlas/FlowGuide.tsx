@@ -1,9 +1,13 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { LANE_COLORS } from './scene/layouts';
+import { useReducedMotion } from './scene/capabilities';
 import { useAtlas } from './store';
+import { useMobileAtlas } from './useMobileAtlas';
 import styles from './Atlas.module.css';
 
 const SAMPLE_FILES = 4;
+const FLOW_ANIM_MS = 340;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -16,6 +20,58 @@ export default function FlowGuide() {
   const step = useAtlas((s) => s.flowStep);
   const setFlowStep = useAtlas((s) => s.setFlowStep);
   const select = useAtlas((s) => s.select);
+  const mobilePane = useAtlas((s) => s.mobilePane);
+  const mobile = useMobileAtlas();
+  const onMapPane = !mobile || mobilePane === 'map';
+  const reducedMotion = useReducedMotion();
+  const rootRef = useRef<HTMLElement>(null);
+  const expanded = mobile && step !== null;
+  const [portaled, setPortaled] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [paneExiting, setPaneExiting] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const showOnMap = onMapPane || paneExiting;
+  const animMs = reducedMotion ? 0 : FLOW_ANIM_MS;
+
+  useEffect(() => setPortaled(true), []);
+
+  const clearCloseTimer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    if (step === null) return;
+    clearCloseTimer();
+    if (!mobile || animMs === 0) {
+      setFlowStep(null);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      setFlowStep(null);
+      setClosing(false);
+      closeTimerRef.current = null;
+    }, animMs);
+  }, [step, mobile, animMs, setFlowStep, clearCloseTimer]);
+
+  useEffect(() => {
+    return () => clearCloseTimer();
+  }, [clearCloseTimer]);
+
+  useEffect(() => {
+    if (!mobile || mobilePane === 'map') {
+      setPaneExiting(false);
+      return;
+    }
+    setPaneExiting(true);
+    closeDetail();
+    const id = window.setTimeout(() => setPaneExiting(false), animMs || 1);
+    return () => window.clearTimeout(id);
+  }, [mobile, mobilePane, closeDetail, animMs]);
 
   const stages = manifest?.flow.stages ?? [];
 
@@ -34,7 +90,19 @@ export default function FlowGuide() {
     return counts;
   }, [manifest, stages]);
 
-  if (!manifest || stages.length === 0) return null;
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('[data-flow-guide-root]')) return;
+      closeDetail();
+    };
+    document.addEventListener('pointerdown', close, true);
+    return () => document.removeEventListener('pointerdown', close, true);
+  }, [expanded, closing, closeDetail]);
+
+  if (!manifest || stages.length === 0 || (mobile && !showOnMap)) return null;
 
   const between = (a: number, b: number) => pairCounts.get(a < b ? `${a}-${b}` : `${b}-${a}`) ?? 0;
   const current = step !== null ? stages[step] : undefined;
@@ -45,107 +113,177 @@ export default function FlowGuide() {
       ? `Flow from ${manifest.flow.sourcePath ?? 'your architecture doc'}`
       : 'Inferred from file roles. Add an arrow chain (A → B → C) to an architecture doc to set your own flow.';
 
-  return (
-    <section className={styles.flowGuide} aria-label="Flow guide">
-      <div className={styles.flowHeader}>
-        <p className={styles.flowKicker}>How this project flows</p>
-        <p className={styles.flowSource}>{sourceNote}</p>
-      </div>
-
-      <ol className={styles.flowRail} aria-label="Layers, left to right">
-        {stages.map((stage, i) => (
-          <li key={stage.id}>
+  const detail =
+    current && step !== null ? (
+      <div className={styles.flowDetail} aria-live="polite">
+        <div className={styles.flowDetailHead}>
+          <p className={styles.flowKicker}>
+            Layer {step + 1} of {stages.length}
+          </p>
+          <div className={styles.flowStepButtons}>
             <button
               type="button"
-              className={styles.flowChip}
-              aria-pressed={step === i}
-              style={{ '--chip': LANE_COLORS[i % LANE_COLORS.length] } as CSSProperties}
-              onClick={() => setFlowStep(step === i ? null : i)}
+              className={styles.ghostButtonSm}
+              disabled={!prev}
+              onClick={() => setFlowStep(step - 1)}
             >
-              <em>{pad(i + 1)}</em>
-              {stage.label}
-              <small>{stage.files.length}</small>
+              ← Back
             </button>
-          </li>
-        ))}
-      </ol>
-
-      {current && step !== null ? (
-        <div className={styles.flowDetail} aria-live="polite">
-          <div className={styles.flowDetailHead}>
-            <p className={styles.flowKicker}>
-              Layer {step + 1} of {stages.length}
-            </p>
-            <div className={styles.flowStepButtons}>
-              <button
-                type="button"
-                className={styles.ghostButtonSm}
-                disabled={!prev}
-                onClick={() => setFlowStep(step - 1)}
-              >
-                ← Back
-              </button>
-              <button
-                type="button"
-                className={styles.ghostButtonSm}
-                disabled={!next}
-                onClick={() => setFlowStep(step + 1)}
-              >
-                Next →
-              </button>
-              <button
-                type="button"
-                className={styles.ghostButtonSm}
-                onClick={() => setFlowStep(null)}
-              >
-                Whole flow
-              </button>
-            </div>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              disabled={!next}
+              onClick={() => setFlowStep(step + 1)}
+            >
+              Next →
+            </button>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              onClick={() => (mobile ? closeDetail() : setFlowStep(null))}
+            >
+              Close
+            </button>
           </div>
-          <h3 className={styles.flowTitle}>{current.label}</h3>
-          <p className={styles.flowText}>{current.description}</p>
-          <ul className={styles.flowLinks}>
+        </div>
+        <h3 className={styles.flowTitle}>{current.label}</h3>
+        <p className={styles.flowText}>{current.description}</p>
+        <ul className={styles.flowLinks}>
+          <li>
+            <strong>{current.files.length}</strong> files in this layer
+          </li>
+          {prev && (
             <li>
-              <strong>{current.files.length}</strong> files in this layer
+              <strong>{between(step, step - 1)}</strong> imports link it with{' '}
+              <button type="button" onClick={() => setFlowStep(step - 1)}>
+                {prev.label}
+              </button>
             </li>
-            {prev && (
-              <li>
-                <strong>{between(step, step - 1)}</strong> imports link it with{' '}
-                <button type="button" onClick={() => setFlowStep(step - 1)}>
-                  {prev.label}
-                </button>
-              </li>
+          )}
+          {next && (
+            <li>
+              <strong>{between(step, step + 1)}</strong> imports link it with{' '}
+              <button type="button" onClick={() => setFlowStep(step + 1)}>
+                {next.label}
+              </button>
+            </li>
+          )}
+        </ul>
+        {current.files.length > 0 && (
+          <div className={styles.flowSamples}>
+            <p className={styles.flowKicker}>Start with</p>
+            <ul>
+              {current.files.slice(0, SAMPLE_FILES).map((path) => (
+                <li key={path}>
+                  <button type="button" title={path} onClick={() => select(path)}>
+                    {path.split('/').pop()}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {mobile && <p className={styles.flowSourceMobile}>{sourceNote}</p>}
+      </div>
+    ) : null;
+
+  const rail = (
+    <ol className={styles.flowRail} aria-label="Layers, left to right">
+      {stages.map((stage, i) => (
+        <li key={stage.id}>
+          <button
+            type="button"
+            className={styles.flowChip}
+            aria-pressed={step === i}
+            style={{ '--chip': LANE_COLORS[i % LANE_COLORS.length] } as CSSProperties}
+            onClick={() => {
+              if (mobile) {
+                if (step !== i) {
+                  clearCloseTimer();
+                  setClosing(false);
+                  setFlowStep(i);
+                }
+                return;
+              }
+              setFlowStep(step === i ? null : i);
+            }}
+          >
+            <em>{pad(i + 1)}</em>
+            {stage.label}
+            <small>{stage.files.length}</small>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+
+  const panel = (
+    <aside
+      ref={rootRef}
+      className={styles.flowGuide}
+      aria-label="Flow guide"
+      data-flow-guide-root=""
+      data-mobile-flow={mobile || undefined}
+      data-flow-expanded={mobile ? expanded || undefined : step !== null || undefined}
+      data-flow-closing={closing || undefined}
+      data-flow-pane-exit={paneExiting || undefined}
+      data-flow-motion={reducedMotion ? 'reduce' : undefined}
+    >
+      {!mobile && (
+        <div className={styles.flowHeader}>
+          <p className={styles.flowKicker}>How this project flows</p>
+          <p className={styles.flowSource}>{sourceNote}</p>
+        </div>
+      )}
+
+      {mobile ? (
+        <>
+          <p className={styles.flowLayersLabel}>Layers · swipe</p>
+          <div className={styles.flowMobileShell}>
+            <div className={styles.flowMobileRailSlot}>{rail}</div>
+            {step !== null && detail && (
+              <div className={styles.flowDetailMobile} key={step}>
+                {detail}
+              </div>
             )}
-            {next && (
-              <li>
-                <strong>{between(step, step + 1)}</strong> imports link it with{' '}
-                <button type="button" onClick={() => setFlowStep(step + 1)}>
-                  {next.label}
-                </button>
-              </li>
-            )}
-          </ul>
-          {current.files.length > 0 && (
-            <div className={styles.flowSamples}>
-              <p className={styles.flowKicker}>Start with</p>
-              <ul>
-                {current.files.slice(0, SAMPLE_FILES).map((path) => (
-                  <li key={path}>
-                    <button type="button" title={path} onClick={() => select(path)}>
-                      {path.split('/').pop()}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+          </div>
+        </>
+      ) : (
+        <div className={styles.flowGuideScroll}>
+          {rail}
+          {detail ? (
+            <div className={styles.flowDetailDesktop} key={step}>
+              {detail}
             </div>
+          ) : (
+            <p className={styles.flowText}>
+              Read left to right. Each column is one layer of the project, and the lines between
+              layers are real imports. Pick a layer to zoom in and see what it does and what it
+              connects to.
+            </p>
           )}
         </div>
-      ) : (
-        <p className={styles.flowText}>
-          Read left to right. Each column is one layer of the project, and the lines between layers
-          are real imports. Pick a layer to zoom in and see what it does and what it connects to.
-        </p>
       )}
-    </section>
+    </aside>
   );
+
+  if (mobile) {
+    if (!portaled) return null;
+    return (
+      <>
+        {(expanded || closing) &&
+          createPortal(
+            <div
+              className={styles.flowGuideScrim}
+              aria-hidden="true"
+              data-phase={closing ? 'out' : 'in'}
+            />,
+            document.body,
+          )}
+        {createPortal(panel, document.body)}
+      </>
+    );
+  }
+
+  return panel;
 }

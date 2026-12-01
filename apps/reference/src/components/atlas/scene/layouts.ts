@@ -1,6 +1,6 @@
 import type { AtlasManifest } from '@agency/atlas';
 import { roleColor } from '../../../lib/role-colors';
-import type { AtlasIndex } from '../store';
+import type { AtlasIndex, TreeDensity } from '../store';
 
 export type Vec3 = [number, number, number];
 
@@ -29,6 +29,7 @@ export function computeTreeLayout(
   index: AtlasIndex,
   expanded: Set<string>,
   rootName: string,
+  density: TreeDensity = 'files',
 ): TreeNode3D[] {
   const leaves = new Map<string, number>();
   const countLeaves = (folder: string): number => {
@@ -37,7 +38,7 @@ export function computeTreeLayout(
       leaves.set(folder, 1);
       return 1;
     }
-    let total = Math.min(entry.files.length, MAX_FILES_PER_FOLDER);
+    let total = density === 'files' ? Math.min(entry.files.length, MAX_FILES_PER_FOLDER) : 0;
     for (const child of entry.folders) total += countLeaves(child);
     const value = Math.max(total, 1);
     leaves.set(folder, value);
@@ -82,6 +83,8 @@ export function computeTreeLayout(
       cursor += share;
     }
 
+    if (density === 'compact') return;
+
     // The folder's own files form an evenly spaced halo around it (Fibonacci sphere, squashed
     // vertically so the halo stays between this level and the next).
     const files = entry.files.slice(0, MAX_FILES_PER_FOLDER);
@@ -112,6 +115,104 @@ export function computeTreeLayout(
   };
   place('.', 0, 0, Math.PI * 2, null);
   return nodes;
+}
+
+export interface TreeNode2D {
+  path: string;
+  name: string;
+  kind: 'folder' | 'file';
+  parent: string | null;
+  depth: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  color: string;
+}
+
+const ICI_COL = 52;
+const ICI_MIN_H = 14;
+
+/** Horizontal icicle map: depth goes right, subtree height is proportional to visible leaves. */
+export function computeTree2DLayout(
+  index: AtlasIndex,
+  expanded: Set<string>,
+  rootName: string,
+  density: TreeDensity,
+): { nodes: TreeNode2D[]; width: number; height: number } {
+  const leaves = new Map<string, number>();
+  const count = (folder: string): number => {
+    const entry = index.children.get(folder);
+    if (!entry || !expanded.has(folder)) {
+      leaves.set(folder, 1);
+      return 1;
+    }
+    let total = density === 'files' ? entry.files.length : 0;
+    for (const child of entry.folders) total += count(child);
+    const value = Math.max(total, 1);
+    leaves.set(folder, value);
+    return value;
+  };
+  const totalLeaves = count('.');
+  const totalH = Math.max(ICI_MIN_H, totalLeaves * ICI_MIN_H);
+  const nodes: TreeNode2D[] = [];
+  let maxW = 0;
+
+  const parentOf = (path: string) =>
+    path === '.' ? null : path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '.';
+
+  const place = (path: string, depth: number, y0: number, y1: number) => {
+    const folder = index.folders.get(path);
+    const h = Math.max(ICI_MIN_H, y1 - y0);
+    const x = depth * ICI_COL;
+    const w = ICI_COL * 2.2;
+    maxW = Math.max(maxW, x + w);
+    nodes.push({
+      path,
+      name: path === '.' ? rootName : (folder?.name ?? path),
+      kind: 'folder',
+      parent: parentOf(path),
+      depth,
+      x,
+      y: y0,
+      width: w,
+      height: h,
+      color: roleColor(folder?.dominantRole ?? 'other'),
+    });
+    if (!expanded.has(path)) return;
+    const entry = index.children.get(path);
+    if (!entry) return;
+    const leafCount = leaves.get(path) ?? 1;
+    const span = y1 - y0;
+    let cursor = y0;
+    const childSpan = (child: string) => ((leaves.get(child) ?? 1) / leafCount) * span;
+    for (const child of entry.folders) {
+      const share = childSpan(child);
+      place(child, depth + 1, cursor, cursor + share);
+      cursor += share;
+    }
+    if (density === 'files') {
+      const fileShare = span / leafCount;
+      for (const filePath of entry.files) {
+        const file = index.files.get(filePath);
+        nodes.push({
+          path: filePath,
+          name: file?.name ?? filePath,
+          kind: 'file',
+          parent: path,
+          depth: depth + 1,
+          x: (depth + 1) * ICI_COL,
+          y: cursor,
+          width: w * 0.85,
+          height: Math.max(ICI_MIN_H, fileShare),
+          color: roleColor(file?.role ?? 'other'),
+        });
+        cursor += fileShare;
+      }
+    }
+  };
+  place('.', 0, 0, totalH);
+  return { nodes, width: maxW + ICI_COL, height: totalH };
 }
 
 export interface FlowStage3D {

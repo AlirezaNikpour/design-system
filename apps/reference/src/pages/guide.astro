@@ -1,0 +1,47 @@
+---
+export const prerender = true;
+
+import AtlasLayout from '../layouts/AtlasLayout.astro';
+import styles from '../styles/Pages.module.css';
+---
+
+<AtlasLayout title="Guide — Project Atlas" article>
+  <article class:list={[styles.container, styles.pageHero]}>
+    <p class={styles.eyebrow}>Project Atlas</p>
+    <h1 class={styles.pageTitle}>Understand any codebase in minutes</h1>
+    <p class={styles.lead}>
+      Atlas turns a local folder or ZIP into an interactive 3D map: files as stars, folders as a
+      tree, and layers as a left-to-right flow. Analysis runs entirely in your browser (Web Workers
+      and IndexedDB). Nothing uploads unless you explicitly ask a configured AI provider.
+    </p>
+    <h2 class={styles.sectionTitle}>Load a project</h2>
+    <p class={styles.lead}>
+      Choose <strong>Load project</strong> and drop a folder, a GitHub-style ZIP, or an
+      <code class={styles.inlineCode}>.atlas.json</code> snapshot. Dependencies and build output are
+      skipped automatically. Your last project is restored on the next visit.
+    </p>
+    <h2 class={styles.sectionTitle}>Read the map</h2>
+    <ul class={styles.lead}>
+      <li>
+        <strong>Galaxy</strong> — every file, colored by role, wired by imports.
+      </li>
+      <li>
+        <strong>Tree</strong> — the folder hierarchy in 3D; expand folders in the file list.
+      </li>
+      <li>
+        <strong>Flow</strong> — architecture layers with a step-by-step guide at the bottom.
+      </li>
+    </ul>
+    <h2 class={styles.sectionTitle}>Try the built-in sample</h2>
+    <p class={styles.lead}>
+      Append <code class={styles.inlineCode}>?demo</code> to the URL to load a sample monorepo, or
+      use
+      <strong>Load demo</strong> after an error.
+    </p>
+    <p>
+      <a href="/" class={styles.button}>
+        Open Atlas
+      </a>
+    </p>
+  </article>
+</AtlasLayout>

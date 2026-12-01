@@ -8,14 +8,42 @@ import { hexToRgb } from './primitives';
 import styles from '../Atlas.module.css';
 
 const ACCENT = new THREE.Color('#7cf7d4');
-/** Folder-to-folder branches read brighter than the file spokes beneath them. */
-const BRANCH_LINE = hexToRgb('#4d5a84');
-const FILE_LINE = hexToRgb('#252d47');
+const BRANCH_LINE = hexToRgb('#5a6a9a');
+const FILE_LINE = hexToRgb('#343d5e');
+
+function writeLines(
+  nodes: TreeNode3D[],
+  nodeIndex: Map<string, number>,
+  current: Map<string, THREE.Vector3>,
+  highlighted: Set<string>,
+  positions: THREE.BufferAttribute,
+  colors: THREE.BufferAttribute,
+): number {
+  let segment = 0;
+  for (const node of nodes) {
+    if (!node.parent) continue;
+    const parent = current.get(node.parent);
+    const pos = current.get(node.path);
+    if (!parent || !pos) continue;
+    const i = nodeIndex.get(node.path);
+    if (i === undefined) continue;
+    positions.setXYZ(segment * 2, parent.x, parent.y, parent.z);
+    positions.setXYZ(segment * 2 + 1, pos.x, pos.y, pos.z);
+    const lit = highlighted.has(node.path);
+    const base = node.kind === 'file' ? FILE_LINE : BRANCH_LINE;
+    const c = lit ? [ACCENT.r * 1.35, ACCENT.g * 1.35, ACCENT.b * 1.35] : base;
+    colors.setXYZ(segment * 2, c[0]!, c[1]!, c[2]!);
+    colors.setXYZ(segment * 2 + 1, c[0]!, c[1]!, c[2]!);
+    segment += 1;
+  }
+  return segment;
+}
 
 export default function TreeScene({ reduced }: { reduced: boolean }) {
   const manifest = useAtlas((s) => s.manifest)!;
   const index = useAtlas((s) => s.index)!;
   const expanded = useAtlas((s) => s.expanded);
+  const treeDensity = useAtlas((s) => s.treeDensity);
   const selected = useAtlas((s) => s.selected);
   const hovered = useAtlas((s) => s.hovered);
   const select = useAtlas((s) => s.select);
@@ -25,24 +53,28 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
 
   const nodes = useMemo(
-    () => computeTreeLayout(index, expanded, manifest.projectName),
-    [index, expanded, manifest.projectName],
+    () => computeTreeLayout(index, expanded, manifest.projectName, treeDensity),
+    [index, expanded, manifest.projectName, treeDensity],
   );
+  const folderNodes = useMemo(() => nodes.filter((n) => n.kind === 'folder'), [nodes]);
+  const fileNodes = useMemo(() => nodes.filter((n) => n.kind === 'file'), [nodes]);
   const nodeIndex = useMemo(() => new Map(nodes.map((n, i) => [n.path, i])), [nodes]);
 
-  /** Animated positions that spring toward the layout targets. */
   const current = useRef(new Map<string, THREE.Vector3>());
   const animating = useRef(true);
-  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const folderMeshRef = useRef<THREE.InstancedMesh>(null);
+  const fileMeshRef = useRef<THREE.InstancedMesh>(null);
   const lineRef = useRef<THREE.LineSegments>(null);
-  const capacity = Math.max(nodes.length, 1);
+  const folderCap = Math.max(folderNodes.length, 1);
+  const fileCap = Math.max(fileNodes.length, 1);
+  const lineCap = Math.max(nodes.length, 1);
 
   const lineGeometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 6), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(capacity * 6), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lineCap * 6), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(lineCap * 6), 3));
     return g;
-  }, [capacity]);
+  }, [lineCap]);
   useEffect(() => () => lineGeometry.dispose(), [lineGeometry]);
 
   const highlighted = useMemo(() => {
@@ -50,7 +82,6 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     return new Set([...ancestorFolders(selected), selected]);
   }, [selected]);
 
-  // New nodes grow out of their parent's current position
   useLayoutEffect(() => {
     const map = current.current;
     for (const node of nodes) {
@@ -64,56 +95,49 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     invalidate();
   }, [nodes, nodeIndex, reduced, invalidate]);
 
-  const writeBuffers = () => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
+  const paintMesh = (
+    mesh: THREE.InstancedMesh,
+    items: TreeNode3D[],
+    shape: 'folder' | 'file',
+  ) => {
     const matrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();
     const scale = new THREE.Vector3();
-    const positions = lineGeometry.getAttribute('position') as THREE.BufferAttribute;
-    const colors = lineGeometry.getAttribute('color') as THREE.BufferAttribute;
-    let segment = 0;
-    nodes.forEach((node, i) => {
+    const color = new THREE.Color();
+    items.forEach((node, i) => {
       const pos = current.current.get(node.path)!;
-      scale.setScalar(node.size);
+      if (shape === 'folder') scale.set(node.size * 1.1, 0.35, node.size * 1.1);
+      else scale.set(node.size * 1.4, 0.22, node.size * 0.9);
       matrix.compose(pos, quaternion, scale);
       mesh.setMatrixAt(i, matrix);
-      if (node.parent) {
-        const parent = current.current.get(node.parent);
-        if (parent) {
-          positions.setXYZ(segment * 2, parent.x, parent.y, parent.z);
-          positions.setXYZ(segment * 2 + 1, pos.x, pos.y, pos.z);
-          const lit = highlighted.has(node.path);
-          const base = node.kind === 'file' ? FILE_LINE : BRANCH_LINE;
-          const c = lit ? [ACCENT.r * 1.4, ACCENT.g * 1.4, ACCENT.b * 1.4] : base;
-          colors.setXYZ(segment * 2, c[0]!, c[1]!, c[2]!);
-          colors.setXYZ(segment * 2 + 1, c[0]!, c[1]!, c[2]!);
-          segment += 1;
-        }
-      }
+      color.set(node.color);
+      if (node.path === hovered) color.multiplyScalar(1.35);
+      else if (highlighted.has(node.path)) color.multiplyScalar(1.15);
+      else if (selected) color.multiplyScalar(0.3);
+      else color.multiplyScalar(shape === 'folder' ? 0.85 : 0.75);
+      mesh.setColorAt(i, color);
     });
+    mesh.count = items.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  };
+
+  const writeBuffers = () => {
+    const folderMesh = folderMeshRef.current;
+    const fileMesh = fileMeshRef.current;
+    if (folderMesh) paintMesh(folderMesh, folderNodes, 'folder');
+    if (fileMesh) paintMesh(fileMesh, fileNodes, 'file');
+    const positions = lineGeometry.getAttribute('position') as THREE.BufferAttribute;
+    const colors = lineGeometry.getAttribute('color') as THREE.BufferAttribute;
+    const segment = writeLines(nodes, nodeIndex, current.current, highlighted, positions, colors);
     lineGeometry.setDrawRange(0, segment * 2);
     positions.needsUpdate = true;
     colors.needsUpdate = true;
-    mesh.count = nodes.length;
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
+    if (folderMesh) folderMesh.computeBoundingSphere();
+    if (fileMesh) fileMesh.computeBoundingSphere();
   };
 
   useLayoutEffect(() => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const color = new THREE.Color();
-    nodes.forEach((node, i) => {
-      color.set(node.color);
-      // Stay below the bloom threshold so resting dots keep their hue instead of washing to white
-      if (node.path === hovered) color.multiplyScalar(1.3);
-      else if (highlighted.has(node.path)) color.multiplyScalar(1.1);
-      else if (selected) color.multiplyScalar(0.25);
-      else color.multiplyScalar(node.kind === 'folder' ? 0.7 : 0.6);
-      mesh.setColorAt(i, color);
-    });
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     writeBuffers();
     invalidate();
   });
@@ -137,7 +161,6 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     animating.current = moving;
   });
 
-  /** Centre and radius of the visible tree, used to frame the whole structure. */
   const bounds = useMemo(() => {
     const min = [Infinity, Infinity, Infinity];
     const max = [-Infinity, -Infinity, -Infinity];
@@ -162,11 +185,10 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
   const boundsRef = useRef(bounds);
   boundsRef.current = bounds;
 
-  // Only reframe when entering the view, not on every expand
   useEffect(() => {
     const { center, distance } = boundsRef.current;
     flyTo(center, distance);
-  }, [flyTo]);
+  }, [flyTo, expanded, treeDensity]);
 
   const hadSelection = useRef(false);
   useEffect(() => {
@@ -180,32 +202,40 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     }
     hadSelection.current = true;
     const node = nodes[nodeIndex.get(selected) ?? -1];
-    if (node) flyTo(node.position, 42);
+    if (node) flyTo(node.position, 36);
   }, [selected, nodes, nodeIndex, flyTo]);
 
-  const nodeAt = (event: ThreeEvent<MouseEvent | PointerEvent>): TreeNode3D | undefined =>
-    event.instanceId !== undefined ? nodes[event.instanceId] : undefined;
+  const pick =
+    (items: TreeNode3D[]) =>
+    (event: ThreeEvent<MouseEvent | PointerEvent>): TreeNode3D | undefined =>
+      event.instanceId !== undefined ? items[event.instanceId] : undefined;
 
-  // Label the root, substantial folders, and whatever is selected. Labelling every open folder
-  // stacked names on top of each other near the root.
-  const labels = nodes.filter(
+  const onNode = (node: TreeNode3D | undefined) => {
+    if (!node) return;
+    if (node.kind === 'folder') toggleFolder(node.path);
+    select(node.path);
+  };
+
+  const labelDepth = treeDensity === 'compact' ? 4 : 2;
+  const labels = folderNodes.filter(
     (node) =>
-      node.kind === 'folder' &&
-      (node.depth === 0 ||
-        highlighted.has(node.path) ||
-        (node.depth <= 2 && node.size >= 0.8 && node.expanded)),
+      node.depth === 0 ||
+      highlighted.has(node.path) ||
+      (node.expanded && node.depth <= labelDepth) ||
+      node.path === hovered,
   );
+
   const hoverNode = hovered ? nodes[nodeIndex.get(hovered) ?? -1] : undefined;
 
   return (
     <group>
       <instancedMesh
-        key={capacity}
-        ref={meshRef}
-        args={[undefined, undefined, capacity]}
+        key={`f-${folderCap}`}
+        ref={folderMeshRef}
+        args={[undefined, undefined, folderCap]}
         onPointerMove={(event) => {
           event.stopPropagation();
-          const node = nodeAt(event);
+          const node = pick(folderNodes)(event);
           if (node) setHovered(node.path);
           document.body.style.cursor = 'pointer';
         }}
@@ -215,31 +245,52 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
         }}
         onClick={(event) => {
           event.stopPropagation();
-          const node = nodeAt(event);
-          if (!node) return;
-          if (node.kind === 'folder') toggleFolder(node.path);
-          select(node.path);
+          onNode(pick(folderNodes)(event));
         }}
       >
-        <icosahedronGeometry args={[1, 2]} />
+        <cylinderGeometry args={[1, 1, 1, 24]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
+      {fileNodes.length > 0 && (
+        <instancedMesh
+          key={`file-${fileCap}`}
+          ref={fileMeshRef}
+          args={[undefined, undefined, fileCap]}
+          onPointerMove={(event) => {
+            event.stopPropagation();
+            const node = pick(fileNodes)(event);
+            if (node) setHovered(node.path);
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            setHovered(null);
+            document.body.style.cursor = '';
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onNode(pick(fileNodes)(event));
+          }}
+        >
+          <boxGeometry args={[1, 1, 1]} />
+          <meshBasicMaterial toneMapped={false} />
+        </instancedMesh>
+      )}
       <lineSegments ref={lineRef} geometry={lineGeometry} frustumCulled={false}>
         <lineBasicMaterial
           vertexColors
           transparent
-          opacity={0.7}
+          opacity={0.82}
           depthWrite={false}
           toneMapped={false}
         />
       </lineSegments>
 
-      {labels.slice(0, 48).map((node) => {
+      {labels.slice(0, 64).map((node) => {
         const pos = node.position;
         return (
           <Html
             key={node.path}
-            position={[pos[0], pos[1] + node.size + 0.9, pos[2]]}
+            position={[pos[0], pos[1] + node.size + 0.7, pos[2]]}
             center
             zIndexRange={[20, 0]}
             style={{ pointerEvents: 'none' }}
@@ -247,6 +298,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
             <span
               className={styles.clusterLabel}
               data-active={highlighted.has(node.path) ? 'true' : 'false'}
+              data-folder="true"
             >
               {node.name}
               {!node.expanded && node.path !== '.' && <em>+</em>}
@@ -255,7 +307,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
         );
       })}
 
-      {hoverNode && hoverNode.kind === 'file' && (
+      {hoverNode && (
         <Html
           position={hoverNode.position}
           zIndexRange={[40, 30]}
@@ -263,7 +315,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
         >
           <div className={styles.nodeLabel}>
             <strong>{hoverNode.name}</strong>
-            <span>{hoverNode.parent}</span>
+            <span>{hoverNode.kind === 'file' ? hoverNode.parent : hoverNode.path}</span>
           </div>
         </Html>
       )}

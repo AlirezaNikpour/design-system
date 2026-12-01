@@ -15,6 +15,21 @@
   top: var(--ref-space-3);
 }
 
+/* Atlas chrome: brand + one link — keep the link on the right, not optical center of the pill */
+:global(body[data-atlas-nav-compact]) .navCompact .links {
+  order: 0;
+  width: auto;
+  margin: 0 0 0 auto;
+  overflow-x: visible;
+}
+
+:global(body[data-atlas-nav-compact]) .navCompact .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  line-height: 1.2;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -190,6 +205,38 @@
 }
 
 @media (width <= 860px) {
+  :global(body[data-immersive]) {
+    overflow: hidden;
+    height: 100dvh;
+  }
+
+  :global(body[data-atlas-home]) {
+    --atlas-nav-height: 3.35rem;
+  }
+
+  :global(body[data-atlas-home]) .navWrapImmersive {
+    display: none;
+  }
+
+  :global(body[data-atlas-home]) .navWrapImmersive .nav {
+    flex-wrap: nowrap;
+  }
+
+  :global(body[data-atlas-nav-compact]) .navCompact {
+    flex-wrap: nowrap;
+  }
+
+  .mainImmersive {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .navWrapImmersive {
+    top: var(--ref-space-2);
+    padding: 0 var(--ref-space-3);
+  }
+
   .nav {
     flex-wrap: wrap;
     gap: var(--ref-space-2);

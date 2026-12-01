@@ -16,6 +16,7 @@ interface SceneProps {
 /** The WebGL half of Atlas. Loaded lazily so three.js never blocks first paint. */
 export default function Scene({ reduced, lowTier }: SceneProps) {
   const view = useAtlas((s) => s.view);
+  const treeMap = useAtlas((s) => s.treeMap);
   const positions = useAtlas((s) => s.positions);
   const manifest = useAtlas((s) => s.manifest);
   const selected = useAtlas((s) => s.selected);
@@ -34,7 +35,9 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
       {manifest && view === 'galaxy' && positions && (
         <Galaxy key={manifest.generatedAt} reduced={reduced} lowTier={lowTier} />
       )}
-      {manifest && view === 'tree' && <TreeScene key={manifest.generatedAt} reduced={reduced} />}
+      {manifest && view === 'tree' && treeMap === '3d' && (
+        <TreeScene key={manifest.generatedAt} reduced={reduced} />
+      )}
       {manifest && view === 'flow' && <FlowScene key={manifest.generatedAt} reduced={reduced} />}
       <OrbitControls
         makeDefault
