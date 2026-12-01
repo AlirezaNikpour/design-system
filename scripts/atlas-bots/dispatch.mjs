@@ -11,12 +11,13 @@ const statePath = path.join(rootDir, 'docs/agents/state.json');
 
 function loadState() {
   if (!fs.existsSync(statePath)) {
-    return { manager: 'Engineering Lead', workspace: rootDir, updatedAt: null, lastDispatched: null, pendingHandoffs: [], bots: {} };
+    return { manager: 'Engineering Lead', workspace: '.', updatedAt: null, lastDispatched: null, pendingHandoffs: [], bots: {} };
   }
   return JSON.parse(fs.readFileSync(statePath, 'utf8'));
 }
 
 function saveState(state) {
+  state.workspace = '.';
   state.updatedAt = new Date().toISOString();
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   fs.writeFileSync(statePath, JSON.stringify(state, null, 2) + '\n', 'utf8');
