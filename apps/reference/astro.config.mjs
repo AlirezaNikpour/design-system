@@ -7,7 +7,9 @@ const onVercel = Boolean(process.env.VERCEL);
 
 export default defineConfig({
   output: 'server',
-  adapter: onVercel ? vercel({ skewProtection: true }) : node({ mode: 'standalone' }),
+  adapter: onVercel
+    ? vercel({ skewProtection: true, webAnalytics: { enabled: true } })
+    : node({ mode: 'standalone' }),
   integrations: [react()],
   vite: {
     build: {

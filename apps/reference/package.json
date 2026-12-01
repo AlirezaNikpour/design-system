@@ -22,6 +22,7 @@
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
     "@astrojs/vercel": "^11.0.22",
+    "@vercel/analytics": "^2.0.1",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-javascript": "^6.2.5",

@@ -7,6 +7,7 @@ import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-
 import AuthMenu from '../components/auth/AuthMenu';
 import styles from '../styles/ReferenceLayout.module.css';
 import '../styles/reference.css';
+import Analytics from '@vercel/analytics/astro';
 
 export interface Props {
   title?: string;
@@ -33,6 +34,7 @@ const {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <Analytics />
   </head>
   <body
     data-immersive={article ? undefined : ''}
