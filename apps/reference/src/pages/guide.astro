@@ -10,14 +10,16 @@ import styles from '../styles/Pages.module.css';
     <p class={styles.eyebrow}>Project Atlas</p>
     <h1 class={styles.pageTitle}>Understand any codebase in minutes</h1>
     <p class={styles.lead}>
-      Atlas turns a local folder or ZIP into an interactive 3D map: files as stars, folders as a
-      tree, and layers as a left-to-right flow. Analysis runs entirely in your browser (Web Workers
-      and IndexedDB). Nothing uploads unless you explicitly ask a configured AI provider.
+      Atlas turns a GitHub repository, local folder, or ZIP into an interactive 3D map: files as
+      stars, folders as a tree, and layers as a left-to-right flow. Analysis runs in your browser
+      (Web Workers and IndexedDB). Folder drops stay on this device. A GitHub map is downloaded for
+      the session and is not stored. Nothing is sent to an AI provider unless you ask.
     </p>
     <h2 class={styles.sectionTitle}>Load a project</h2>
     <p class={styles.lead}>
-      Choose <strong>Load project</strong> and drop a folder, a GitHub-style ZIP, or an
-      <code class={styles.inlineCode}>.atlas.json</code> snapshot. Dependencies and build output are
+      Choose <strong>Load project</strong> and pick one of your GitHub repositories, or drop a
+      folder, a ZIP, or an <code class={styles.inlineCode}>.atlas.json</code> snapshot. Use{' '}
+      <strong>Share</strong> to grant someone access by email. Dependencies and build output are
       skipped automatically. Your last project is restored on the next visit.
     </p>
     <h2 class={styles.sectionTitle}>Read the map</h2>

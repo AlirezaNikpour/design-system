@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { GITHUB_REPO_SCOPES } from '../../lib/atlas/github-scopes';
 import { signIn, useSession } from '../../lib/auth-client';
 import { sanitizeNextPath } from '../../lib/auth/redirect';
 import styles from '../../styles/Auth.module.css';
@@ -23,7 +24,11 @@ export default function AuthMenu() {
     setBusy(true);
     setError(null);
     try {
-      await signIn.social({ provider: 'github', callbackURL });
+      await signIn.social({
+        provider: 'github',
+        callbackURL,
+        scopes: [...GITHUB_REPO_SCOPES],
+      });
     } catch {
       setError('Could not start GitHub sign-in.');
     } finally {

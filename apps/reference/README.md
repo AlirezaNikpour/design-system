@@ -15,7 +15,7 @@ Documentation routes ship as static HTML plus a small shared motion layer (`src/
 - `CommandPalette.tsx` (`client:idle`) — **Ctrl/Cmd + K** search across components, tokens and pages.
 - `ThemeSwitcher.tsx` (`client:idle`) — Live preview switching across `default`, `dark`, `client-x`, and `client-y` themes. The cinematic site chrome stays fixed; only previews change.
 - `ComponentPlayground.tsx` (`client:visible`) — Story variant selector, viewport width preview (`390px`, `768px`, `1440px`), and CodeMirror 6 HTML/CSS editor rendering into `<iframe sandbox="allow-scripts">` (without `allow-same-origin`) protected by a restrictive CSP.
-- `atlas/AtlasApp.tsx` (`client:load`, `/structure` only) — Project Atlas: folder/ZIP/snapshot ingest, Galaxy, Tree and Flow 3D views (React Three Fiber, lazy-loaded), accessible tree list, Inspector, Project Story and optional BYOK AI. See [Guide D](../../docs/guide-d-atlas.md).
+- `atlas/AtlasApp.tsx` (`client:load`, `/structure` only) — Project Atlas: GitHub repository picker, folder/ZIP/snapshot ingest, access grants, Galaxy, Tree and Flow 3D views (React Three Fiber, lazy-loaded), accessible tree list, Inspector, Project Story and optional BYOK AI. See [Guide D](../../docs/guide-d-atlas.md).
 
 The homepage constellation (`src/scripts/constellation.ts`) starts on idle only when hardware-accelerated WebGL is available; otherwise its pre-rendered SVG poster remains.
 
@@ -41,7 +41,7 @@ pnpm --filter @agency/reference dev
 
 **Production defaults:** auth stays **off** until secret + provider are set; email sign-up is allowlist-only unless `BETTER_AUTH_PUBLIC_SIGN_UP=1` **and** Cloudflare Turnstile is configured; min password length 12; new users get role `user` (emails in `BETTER_AUTH_ADMIN_EMAILS` get `admin`). APIs return structured JSON errors (`401`, `503`) with `cache-control: no-store`.
 
-**Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `POST /api/atlas/snapshots` (session-gated stub), `/admin` and `GET`/`POST /api/atlas/admin/users` (admin-only).
+**Routes:** `/api/auth/*`, `GET /api/atlas/config`, `GET /api/atlas/me`, `GET /api/atlas/github/repos`, `GET`/`POST /api/atlas/projects`, `GET /api/atlas/projects/:id/archive`, project access grants under `/api/atlas/projects/:id/grants`, `POST /api/atlas/snapshots` (session-gated stub), `/admin` and `GET`/`POST /api/atlas/admin/users` (admin-only).
 
 ## Commands
 

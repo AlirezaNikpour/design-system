@@ -8,6 +8,7 @@ const ORIGIN_SHORT = {
   drop: 'Local',
   cache: 'Restored',
   snapshot: 'Snapshot',
+  github: 'GitHub',
 } as const;
 
 /** Editorial header for Files and Details panes. */
@@ -18,12 +19,13 @@ export default function MobileHeader() {
   const status = useAtlas((s) => s.status);
   const mobilePane = useAtlas((s) => s.mobilePane);
   const setLoaderOpen = useAtlas((s) => s.setLoaderOpen);
+  const setShareTarget = useAtlas((s) => s.setShareTarget);
+  const githubProject = useAtlas((s) => s.githubProject);
   const setAiSettingsOpen = useAtlas((s) => s.setAiSettingsOpen);
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const title =
-    manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
+  const title = manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
 
   const paneTitle =
     mobilePane === 'files' ? 'Browse' : mobilePane === 'details' ? 'Understand' : 'Atlas';
@@ -46,7 +48,12 @@ export default function MobileHeader() {
   return (
     <header className={m.editorialHeader}>
       <p className={m.editorialKicker}>
-        {origin ? ORIGIN_SHORT[origin] : 'Atlas'} — {paneTitle}
+        {origin === 'github' && githubProject?.access === 'view'
+          ? 'Shared'
+          : origin
+            ? ORIGIN_SHORT[origin]
+            : 'Atlas'}{' '}
+        — {paneTitle}
       </p>
       <h1 className={m.editorialTitle}>{title}</h1>
       {manifest && (
@@ -84,6 +91,21 @@ export default function MobileHeader() {
                 Export snapshot
               </button>
             </li>
+            {githubProject?.access === 'owner' ? (
+              <li>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={m.mobileMenuItem}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShareTarget({ id: githubProject.id, fullName: githubProject.fullName });
+                  }}
+                >
+                  Share
+                </button>
+              </li>
+            ) : null}
             <li>
               <button
                 type="button"

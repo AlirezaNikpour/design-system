@@ -17,6 +17,7 @@ import TreeToolbar from './TreeToolbar';
 import { useMobileAtlas } from './useMobileAtlas';
 import Inspector from './Inspector';
 import LoaderDialog, { handleDataTransfer, LoaderInputs } from './LoaderDialog';
+import ShareDialog from './ShareDialog';
 import { loadDemo, restoreLastProject } from './loader';
 import ProjectStory from './ProjectStory';
 import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/capabilities';
@@ -39,6 +40,7 @@ const ORIGIN_LABEL = {
   drop: 'Your project · local only',
   cache: 'Your project · restored',
   snapshot: 'Snapshot · no source',
+  github: 'GitHub',
 } as const;
 
 function useHashSync() {
@@ -113,16 +115,20 @@ function WelcomeHero() {
   const setLoaderOpen = useAtlas((s) => s.setLoaderOpen);
   return (
     <div className={styles.welcome} aria-labelledby="atlas-welcome-title">
-      <p className={styles.welcomeKicker}>Local only · nothing uploaded</p>
+      <p className={styles.welcomeKicker}>Map a repository or a folder</p>
       <h2 id="atlas-welcome-title" className={styles.welcomeTitle}>
         Map any codebase in 3D
       </h2>
       <p className={styles.welcomeText}>
-        Drop a project folder or ZIP. Atlas reads files on your device, builds a graph of imports,
-        and explains roles, routes, and hotspots in plain language.
+        Choose a GitHub repository, or drop a folder or ZIP. Folder drops stay on this device. A
+        GitHub map is downloaded for this session and is not saved on the server.
       </p>
       <div className={styles.welcomeActions}>
-        <button type="button" className={styles.primaryButtonSm} onClick={() => setLoaderOpen(true)}>
+        <button
+          type="button"
+          className={styles.primaryButtonSm}
+          onClick={() => setLoaderOpen(true)}
+        >
           Load project
         </button>
         <button type="button" className={styles.ghostButtonSm} onClick={() => void loadDemo()}>
@@ -184,11 +190,7 @@ function Stage() {
     <section className={styles.stage} aria-label="3D project view" data-atlas-stage={view}>
       {manifest && view === 'tree' && !mobile && <TreeToolbar />}
       {graphics?.webgl !== false && manifest && !mobile && (
-        <div
-          className={styles.viewTabs}
-          role="group"
-          aria-label="3D view mode"
-        >
+        <div className={styles.viewTabs} role="group" aria-label="3D view mode">
           {VIEWS.map((v) => (
             <button
               key={v.id}
@@ -303,6 +305,8 @@ export default function AtlasApp() {
   const panel = useAtlas((s) => s.panel);
   const setPanel = useAtlas((s) => s.setPanel);
   const setLoaderOpen = useAtlas((s) => s.setLoaderOpen);
+  const setShareTarget = useAtlas((s) => s.setShareTarget);
+  const githubProject = useAtlas((s) => s.githubProject);
   const setAiSettingsOpen = useAtlas((s) => s.setAiSettingsOpen);
   const select = useAtlas((s) => s.select);
   const status = useAtlas((s) => s.status);
@@ -328,7 +332,8 @@ export default function AtlasApp() {
       if (
         event.key === 'Escape' &&
         !useAtlas.getState().loaderOpen &&
-        !useAtlas.getState().aiSettingsOpen
+        !useAtlas.getState().aiSettingsOpen &&
+        !useAtlas.getState().shareTarget
       ) {
         select(null);
       }
@@ -370,7 +375,16 @@ export default function AtlasApp() {
       {!mobile && (
         <header className={styles.toolbar}>
           <div className={styles.titleBlock}>
-            <p className={styles.kicker}>Atlas{origin ? ` · ${ORIGIN_LABEL[origin]}` : ''}</p>
+            <p className={styles.kicker}>
+              Atlas
+              {origin
+                ? ` · ${
+                    origin === 'github' && githubProject?.access === 'view'
+                      ? 'Shared with you'
+                      : ORIGIN_LABEL[origin]
+                  }`
+                : ''}
+            </p>
             <h1 className={styles.projectTitle}>
               {manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…')}
             </h1>
@@ -393,6 +407,17 @@ export default function AtlasApp() {
             >
               Load project
             </button>
+            {githubProject?.access === 'owner' ? (
+              <button
+                type="button"
+                className={styles.ghostButtonSm}
+                onClick={() =>
+                  setShareTarget({ id: githubProject.id, fullName: githubProject.fullName })
+                }
+              >
+                Share
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.ghostButtonSm}
@@ -531,6 +556,7 @@ export default function AtlasApp() {
 
       <LoaderInputs />
       <LoaderDialog />
+      <ShareDialog />
       <AiSettingsDialog />
       <DropOverlay />
       {mobile && <MobileDock />}

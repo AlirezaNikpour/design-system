@@ -24,6 +24,10 @@ GITHUB_CLIENT_SECRET=...
 
 Restart `pnpm dev`.
 
+Atlas requests the `repo` scope in addition to Better Auth's default `read:user` and `user:email`. That scope is what lists and downloads private repositories the signed-in user can already open on GitHub. People who connected GitHub before this scope was added need to use **Grant repository access** in Load project (or sign in with GitHub again) so private repositories appear.
+
+The GitHub token stays on the server. The browser receives the repository archive only for a project the signed-in user owns or holds an access grant for. Source files are not written to the database.
+
 ## Vercel production
 
 Auth on Vercel needs a **persistent database** (SQLite is local-only). Use Vercel Postgres, Neon, or Supabase and set:
@@ -72,6 +76,8 @@ Register these hostnames on the Turnstile widget:
 The site key is exposed to the browser via `GET /api/atlas/config` (`captcha.siteKey`). The secret stays server-side only.
 
 New users get the `user` role. Emails in `BETTER_AUTH_ADMIN_EMAILS` are always treated as `admin`, case-insensitively, including accounts that already exist (the stored role is reconciled on sign-in and session load). The role cannot be set from the sign-up form. `/admin` is admin-only: logged-out visitors are redirected to `/sign-in`, and a signed-in plain user receives 403. The page lists accounts and last activity (from the session table) and can ban or unban a user (Better Auth admin plugin; ban revokes sessions). An admin cannot ban or demote themselves. `GET`/`POST /api/atlas/admin/users` use `requireAtlasAdmin`. `POST /api/atlas/snapshots` still requires any signed-in session, not an admin role.
+
+Signed-in users can list their GitHub repositories (`GET /api/atlas/github/repos`), save one as a project (`POST /api/atlas/projects`), and download its archive (`GET /api/atlas/projects/:id/archive`). The project owner can grant or revoke view access by email (`GET`/`POST /api/atlas/projects/:id/grants`, `DELETE /api/atlas/projects/:id/grants/:grantId`). A grantee can map the same project; the download uses the owner's GitHub token and is refused once the grant is revoked.
 
 Password minimum remains 12 characters. Rate limits stay at 20 requests / 60s globally, and 5 / 60s for `/sign-in/email` and `/sign-up/email`. Turnstile also protects `/request-password-reset`, `/forget-password`, and `/reset-password` when keys are configured.
 

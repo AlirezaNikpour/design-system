@@ -9,6 +9,7 @@ const ORIGIN_SHORT = {
   drop: 'Yours',
   cache: 'Cached',
   snapshot: 'Snap',
+  github: 'GitHub',
 } as const;
 
 /** Floating glass HUD on the map pane — portaled so it stays above the stage. */
@@ -18,13 +19,14 @@ export default function MobileHud() {
   const origin = useAtlas((s) => s.origin);
   const status = useAtlas((s) => s.status);
   const setLoaderOpen = useAtlas((s) => s.setLoaderOpen);
+  const setShareTarget = useAtlas((s) => s.setShareTarget);
+  const githubProject = useAtlas((s) => s.githubProject);
   const setAiSettingsOpen = useAtlas((s) => s.setAiSettingsOpen);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const title =
-    manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
+  const title = manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
 
   useEffect(() => setMounted(true), []);
 
@@ -47,7 +49,13 @@ export default function MobileHud() {
     <header className={m.hud} aria-label="Atlas map controls">
       <div className={m.hudMain}>
         <p className={m.hudCompactLine}>
-          <span className={m.hudBadge}>{origin ? ORIGIN_SHORT[origin] : 'Atlas'}</span>
+          <span className={m.hudBadge}>
+            {origin === 'github' && githubProject?.access === 'view'
+              ? 'Shared'
+              : origin
+                ? ORIGIN_SHORT[origin]
+                : 'Atlas'}
+          </span>
           <span className={m.hudTitle}>{title}</span>
           {manifest && (
             <span className={m.hudStatsInline} aria-hidden="true">
@@ -99,6 +107,21 @@ export default function MobileHud() {
                 Export snapshot
               </button>
             </li>
+            {githubProject?.access === 'owner' ? (
+              <li>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={m.mobileMenuItem}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShareTarget({ id: githubProject.id, fullName: githubProject.fullName });
+                  }}
+                >
+                  Share
+                </button>
+              </li>
+            ) : null}
             <li>
               <button
                 type="button"

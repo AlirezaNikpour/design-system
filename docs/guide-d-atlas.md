@@ -8,7 +8,8 @@ Everything runs in your browser. Source files are read locally, analyzed in a We
 
 Open `/` and choose **Load project** (or drop a folder anywhere on the page). To try the built-in sample first, open `/?demo`. To load your own project, choose **Load project** and either:
 
-- **Drop a folder** (or pick one): the whole tree is read, keeping relative paths.
+- **Choose a GitHub repository**: when you are signed in with GitHub, Load project lists the repositories you can access. Mapping downloads that archive for this session. Atlas does not store the files. Private repositories appear after you grant the `repo` scope (see [Auth setup](./auth-setup.md)).
+- **Drop a folder** (or pick one): the whole tree is read on this device, keeping relative paths.
 - **Drop a ZIP**: for example a GitHub "Download ZIP" of a private repo. A single shared top-level folder (`my-repo-main/`) is stripped automatically.
 - **Import a snapshot** (`.atlas.json`): a previously exported analysis with no source code (see section 6).
 
@@ -67,6 +68,8 @@ Your key is kept in `sessionStorage` and disappears when the tab closes. Persist
 ## 6. Share Without Source Code
 
 **Export snapshot** downloads an `.atlas.json` file containing the analysis (structure, roles, edges, explanations) but no file contents. Teammates can import it to explore the same map; **Show source** reports that the source is not available.
+
+**Access grants** share a mapped GitHub project with another person. Open **Share** on a repository you mapped and enter their email. After they sign in with that address, the project is listed under **Shared with you** and they can map it. Atlas fetches the archive with your GitHub connection for people you invited, and does not keep a copy. **Revoke** removes that access.
 
 ## 7. Working on the Analyzer
 

@@ -4,7 +4,7 @@ import { computeGalaxyLayout } from './layout';
 import { layoutInputFor } from './pipeline';
 import { computeFlowLayout, computeTree2DLayout, computeTreeLayout } from './scene/layouts';
 import { parseSnapshot } from './snapshot';
-import { buildIndex } from './store';
+import { buildIndex, useAtlas } from './store';
 
 const FILES: AtlasInputFile[] = [
   {
@@ -62,14 +62,24 @@ describe('Atlas client helpers', () => {
 
   it('hides file leaves in compact tree mode', () => {
     const index = buildIndex(manifest);
-    const dense = computeTreeLayout(index, new Set(['.', 'src', 'src/components']), 'demo', 'compact');
+    const dense = computeTreeLayout(
+      index,
+      new Set(['.', 'src', 'src/components']),
+      'demo',
+      'compact',
+    );
     expect(dense.some((n) => n.kind === 'file')).toBe(false);
     expect(dense.some((n) => n.kind === 'folder')).toBe(true);
   });
 
   it('builds a 2D icicle with positive dimensions', () => {
     const index = buildIndex(manifest);
-    const map = computeTree2DLayout(index, new Set(['.', 'src', 'src/components']), 'demo', 'files');
+    const map = computeTree2DLayout(
+      index,
+      new Set(['.', 'src', 'src/components']),
+      'demo',
+      'files',
+    );
     expect(map.width).toBeGreaterThan(0);
     expect(map.height).toBeGreaterThan(0);
     expect(map.nodes.some((n) => n.kind === 'file')).toBe(true);
@@ -109,5 +119,33 @@ describe('Atlas client helpers', () => {
     expect(parseSnapshot(JSON.stringify(manifest)).files).toHaveLength(manifest.files.length);
     expect(() => parseSnapshot('{"hello":"world"}')).toThrow();
     expect(() => parseSnapshot('not json')).toThrow();
+  });
+
+  it('keeps the GitHub project on a GitHub map and clears it for a local drop', () => {
+    useAtlas.getState().setProject({
+      manifest,
+      origin: 'github',
+      positions: null,
+      sources: null,
+      githubProject: {
+        id: '00000000-0000-4000-8000-000000000001',
+        fullName: 'acme/app',
+        access: 'owner',
+        private: true,
+      },
+    });
+    expect(useAtlas.getState().githubProject?.fullName).toBe('acme/app');
+    useAtlas
+      .getState()
+      .setShareTarget({ id: '00000000-0000-4000-8000-000000000001', fullName: 'acme/app' });
+    useAtlas.getState().setProject({
+      manifest,
+      origin: 'drop',
+      positions: null,
+      sources: {},
+    });
+    expect(useAtlas.getState().origin).toBe('drop');
+    expect(useAtlas.getState().githubProject).toBeNull();
+    expect(useAtlas.getState().shareTarget).toBeNull();
   });
 });
