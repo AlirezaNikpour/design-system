@@ -7,6 +7,7 @@ import {
   isJsonFile,
   isZipFile,
 } from './ingest';
+import GitHubProjects from './GitHubProjects';
 import { forgetAndLoadDemo, loadFromSource, loadSnapshot } from './loader';
 import { useAtlas } from './store';
 import styles from './Atlas.module.css';
@@ -129,6 +130,8 @@ export default function LoaderDialog() {
             ✕
           </button>
         </div>
+
+        <GitHubProjects open={open} />
 
         <div
           className={styles.dropTarget}

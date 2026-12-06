@@ -6,6 +6,7 @@ import { resolveAuthConfig } from './config';
 import { promoteAdminRoleByUserId } from './admin';
 import { getAuthDatabase } from './database';
 import { resolveUserRole } from './roles';
+import { GITHUB_REPO_SCOPES } from '../atlas/github-scopes';
 import { userAdditionalFields } from './schema';
 
 let authInstance: ReturnType<typeof betterAuth> | null = null;
@@ -59,6 +60,8 @@ export function getAuth() {
             github: {
               clientId: config.github.clientId,
               clientSecret: config.github.clientSecret,
+              // Lets Atlas list and download private repositories the user can already access.
+              scope: [...GITHUB_REPO_SCOPES],
             },
           }
         : undefined,

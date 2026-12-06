@@ -1,8 +1,14 @@
 import type { AtlasFile, AtlasFolder, AtlasManifest } from '@agency/atlas';
 import { create } from 'zustand';
+import type { GithubProjectMeta } from '../../lib/atlas/types';
 
 export type AtlasView = 'galaxy' | 'tree' | 'flow';
-export type AtlasOrigin = 'demo' | 'drop' | 'snapshot' | 'cache';
+export type AtlasOrigin = 'demo' | 'drop' | 'snapshot' | 'cache' | 'github';
+
+export type ShareTarget = {
+  id: string;
+  fullName: string;
+};
 export type SidePanel = 'inspector' | 'story' | 'ask';
 export type TreeDensity = 'compact' | 'files';
 export type TreeMapMode = '3d' | '2d';
@@ -79,6 +85,10 @@ interface AtlasState {
   positions: Float32Array | null;
   /** Source text for dropped projects (never leaves the device unless sent to AI). */
   sources: Record<string, string> | null;
+  /** GitHub project this map came from, when the user picked a repository. */
+  githubProject: GithubProjectMeta | null;
+  /** Project whose access grants are being edited. */
+  shareTarget: ShareTarget | null;
   /** Where to lazily fetch sources from (demo snapshot). */
   sourcesUrl: string | null;
   view: AtlasView;
@@ -112,7 +122,9 @@ interface AtlasState {
     positions: Float32Array | null;
     sources: Record<string, string> | null;
     sourcesUrl?: string | null;
+    githubProject?: GithubProjectMeta | null;
   }) => void;
+  setShareTarget: (target: ShareTarget | null) => void;
   setPositions: (positions: Float32Array) => void;
   setSources: (sources: Record<string, string>) => void;
   setView: (view: AtlasView) => void;
@@ -146,6 +158,8 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   origin: null,
   positions: null,
   sources: null,
+  githubProject: null,
+  shareTarget: null,
   sourcesUrl: null,
   view: 'galaxy',
   panel: 'story',
@@ -165,7 +179,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   desktopAside: { left: 'expanded', right: 'expanded' },
   mobileDetailGlow: false,
 
-  setProject: ({ manifest, origin, positions, sources, sourcesUrl = null }) =>
+  setProject: ({ manifest, origin, positions, sources, sourcesUrl = null, githubProject = null }) =>
     set({
       manifest,
       index: buildIndex(manifest),
@@ -173,6 +187,8 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       positions,
       sources,
       sourcesUrl,
+      githubProject,
+      shareTarget: null,
       selected: null,
       hovered: null,
       expanded: defaultExpanded(manifest),
@@ -190,6 +206,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
     }),
   setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
+  setShareTarget: (shareTarget) => set({ shareTarget }),
   setView: (view) => set({ view, flowStep: null }),
   setFlowStep: (flowStep) => set({ flowStep }),
   setTreeDensity: (treeDensity) => set({ treeDensity }),
@@ -206,8 +223,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   setMobileAsideSnap: (which, snap) =>
     set((state) => ({
       mobileAsideSnap: { ...state.mobileAsideSnap, [which]: snap },
-      mobileDetailGlow:
-        which === 'details' && snap === 'expanded' ? false : state.mobileDetailGlow,
+      mobileDetailGlow: which === 'details' && snap === 'expanded' ? false : state.mobileDetailGlow,
     })),
   setDesktopAside: (which, snap) =>
     set((state) => ({
@@ -229,8 +245,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
     }
     const next = new Set(expanded);
     for (const folder of ancestorFolders(path)) next.add(folder);
-    const mobile =
-      typeof window !== 'undefined' && window.matchMedia('(width <= 860px)').matches;
+    const mobile = typeof window !== 'undefined' && window.matchMedia('(width <= 860px)').matches;
     const pane = get().mobilePane;
     if (mobile && (pane === 'map' || pane === 'files')) {
       set({

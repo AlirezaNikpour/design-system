@@ -1,4 +1,5 @@
 import type { AtlasManifest } from '@agency/atlas';
+import type { GithubProjectMeta } from '../../lib/atlas/types';
 
 const DB_NAME = 'agency-atlas';
 const STORE = 'projects';
@@ -9,6 +10,8 @@ export interface CachedProject {
   sources: Record<string, string> | null;
   positions: Float32Array | null;
   savedAt: string;
+  /** Present when the cached map was downloaded from a granted GitHub project. */
+  githubProject?: GithubProjectMeta | null;
 }
 
 function openDb(): Promise<IDBDatabase> {

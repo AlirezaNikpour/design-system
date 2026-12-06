@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
+import { GITHUB_REPO_SCOPES } from '../../lib/atlas/github-scopes';
 import { signIn, signUp, useSession } from '../../lib/auth-client';
 import type { AuthPublicConfig } from '../../lib/auth/config';
 import styles from '../../styles/Auth.module.css';
@@ -41,14 +42,20 @@ function providerErrorMessage(code: string | undefined, message?: string): strin
   }
 }
 
-function fieldErrors(email: string, password: string, mode: Mode): { email?: string; password?: string } {
+function fieldErrors(
+  email: string,
+  password: string,
+  mode: Mode,
+): { email?: string; password?: string } {
   const errors: { email?: string; password?: string } = {};
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     errors.email = 'Enter a valid email address.';
   }
   if (password.length < 12) {
     errors.password =
-      mode === 'sign-up' ? 'Use at least 12 characters.' : 'Password must be at least 12 characters.';
+      mode === 'sign-up'
+        ? 'Use at least 12 characters.'
+        : 'Password must be at least 12 characters.';
   }
   return errors;
 }
@@ -88,7 +95,11 @@ export default function SignInPanel({
     setBusy(true);
     setError(null);
     try {
-      const result = await signIn.social({ provider: 'github', callbackURL: nextUrl });
+      const result = await signIn.social({
+        provider: 'github',
+        callbackURL: nextUrl,
+        scopes: [...GITHUB_REPO_SCOPES],
+      });
       if (result?.error) {
         setError(providerErrorMessage(result.error.code, result.error.message));
       }
