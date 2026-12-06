@@ -34,6 +34,7 @@ function projectContext(manifest: AtlasManifest) {
     `Project: ${manifest.projectName} (${manifest.totalFiles} files, ${manifest.totalLines} lines).`,
     `Summary: ${manifest.story.summary}`,
     `Stack: ${stack}.`,
+    manifest.deployment?.plan ? `Deployment: ${manifest.deployment.plan}` : '',
     flow ? `Data flow: ${flow}.` : '',
   ]
     .filter(Boolean)

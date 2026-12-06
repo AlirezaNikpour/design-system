@@ -4,6 +4,9 @@ export { classifyRole, deriveRoute, ROLE_META } from './roles.ts';
 export type { RoleMeta } from './roles.ts';
 export type {
   AnalyzeOptions,
+  AtlasDeployment,
+  AtlasDeploymentKind,
+  AtlasDeploymentTarget,
   AtlasEdge,
   AtlasEdgeKind,
   AtlasFile,
