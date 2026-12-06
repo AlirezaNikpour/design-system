@@ -2,6 +2,7 @@ import { dirname } from './paths.ts';
 import { ROLE_META } from './roles.ts';
 import { firstHeading, firstParagraph, listNames, pluralize, truncate } from './text.ts';
 import type {
+  AtlasDeployment,
   AtlasFile,
   AtlasFolder,
   AtlasMetrics,
@@ -18,6 +19,7 @@ interface StoryInput {
   stack: readonly AtlasStackItem[];
   metrics: AtlasMetrics;
   contents: Map<string, string | null>;
+  deployment?: AtlasDeployment;
 }
 
 function topDirFor(files: readonly AtlasFile[], roles: AtlasRole[]): string | null {
@@ -73,17 +75,53 @@ export function buildStory(input: StoryInput): AtlasStory {
   const apis = count(['api']);
   const components = count(['section', 'block', 'ui', 'component', 'template', 'layout']);
   const contentEntries = count(['content']);
-  const framework = stack.find((s) => s.category === 'framework');
+  const frameworks = stack.filter((item) => item.category === 'framework');
+  const framework = frameworks.length === 1 ? frameworks[0] : undefined;
+  const language = stack.find((s) => s.category === 'language');
   const uiLibs = stack.filter((s) => s.category === 'ui').map((s) => s.name);
+  const mobile = ['flutter', 'react-native', 'expo'].includes(framework?.id ?? '');
+  const service = [
+    'laravel',
+    'symfony',
+    'django',
+    'drf',
+    'rails',
+    'spring',
+    'fastapi',
+    'flask',
+    'nestjs',
+    'aspnet',
+    'gin',
+    'echo',
+    'fiber',
+    'axum',
+    'actix',
+    'phoenix',
+    'wordpress',
+  ].includes(framework?.id ?? '');
 
   const headline = (readmeContent && firstHeading(readmeContent)) || input.projectName;
-  const generated = `${framework ? `${framework.name} project` : 'Project'} with ${listNames(
-    [
-      routes > 0 ? pluralize(routes, 'page') : '',
-      components > 0 ? pluralize(components, 'component') : '',
-      contentEntries > 0 ? pluralize(contentEntries, 'content entry', 'content entries') : '',
-    ].filter(Boolean),
-  )}.`;
+  const templates = count(['template']);
+  const shape = [
+    routes > 0 ? pluralize(routes, mobile ? 'screen' : 'page') : '',
+    service && apis > 0 ? pluralize(apis, 'endpoint') : '',
+    service && templates > 0 ? pluralize(templates, 'template') : '',
+    !service && components > 0 ? pluralize(components, mobile ? 'widget' : 'component') : '',
+    !service && contentEntries > 0
+      ? pluralize(contentEntries, 'content entry', 'content entries')
+      : '',
+    (service || frameworks.length > 1) && count(['schema']) > 0
+      ? pluralize(count(['schema']), 'model')
+      : '',
+  ].filter(Boolean);
+  const kind = framework
+    ? `${framework.name} project`
+    : frameworks.length > 1
+      ? `Project using ${listNames(frameworks.map((item) => item.name))}`
+      : language
+        ? `${language.name} project`
+        : 'Project';
+  const generated = shape.length > 0 ? `${kind} with ${listNames(shape)}.` : `${kind}.`;
   const summary = truncate(
     (readmeContent && firstParagraph(readmeContent)) || input.description || generated,
     320,
@@ -104,7 +142,11 @@ export function buildStory(input: StoryInput): AtlasStory {
       `Interactive parts use ${listNames(uiLibs)} islands; everything else ships as static HTML.`,
     );
   }
-  if (apis > 0) facts.push(`${pluralize(apis, 'server endpoint')} handle requests such as forms.`);
+  if (apis > 0) {
+    facts.push(
+      `${pluralize(apis, 'server endpoint')} ${apis === 1 ? 'handles' : 'handle'} requests such as forms.`,
+    );
+  }
   const hottest = metrics.hotspots[0];
   if (hottest) {
     facts.push(
@@ -116,6 +158,7 @@ export function buildStory(input: StoryInput): AtlasStory {
       `${pluralize(metrics.cycles.length, 'circular import loop')} found. Worth untangling.`,
     );
   }
+  if (input.deployment && input.deployment.targets.length > 0) facts.push(input.deployment.plan);
 
   const startHere: AtlasStory['startHere'] = [];
   const add = (path: string | undefined | null, reason: string) => {
@@ -150,6 +193,17 @@ export function buildStory(input: StoryInput): AtlasStory {
     files.find((f) => f.role === 'route' && f.route === '/')?.path,
     'The home page: follow its imports to see the whole stack.',
   );
+  add('composer.json', 'PHP packages and the Composer scripts you can run.');
+  add('pubspec.yaml', 'Dart packages and the Flutter app name.');
+  add('go.mod', 'Go module path and dependencies.');
+  add('Cargo.toml', 'Rust package and crate dependencies.');
+  add('Gemfile', 'Ruby gems for this app.');
+  add('pyproject.toml', 'Python project settings and dependencies.');
+  add('manage.py', 'Django command line. Start here to see how the app boots.');
+  add(
+    shallowest(files, /(^|\/)Dockerfile[^/]*$/),
+    'Container build: the base image and the command the host runs.',
+  );
 
   const editGuide: AtlasStory['editGuide'] = [];
   const guide = (task: string, path: string | null, detail: string) => {
@@ -161,9 +215,13 @@ export function buildStory(input: StoryInput): AtlasStory {
     'Edit the content entry; pages update automatically on the next build.',
   );
   guide(
-    'Add or rename a page',
+    mobile ? 'Add or rename a screen' : 'Add or rename a page',
     roleRoot(files, ['route']),
-    'Each file here becomes a URL. Dynamic [param] files generate many pages.',
+    mobile
+      ? 'Screens are the places a person can navigate to.'
+      : service
+        ? 'Route files decide which URL runs which code.'
+        : 'Each file here becomes a URL. Dynamic [param] files generate many pages.',
   );
   guide(
     'Change which fields content allows',
@@ -205,17 +263,25 @@ export function buildStory(input: StoryInput): AtlasStory {
     roleRoot(files, ['api']),
     'Endpoints run on the server; keep secrets in environment variables.',
   );
+  const testRunner = files.some((f) => f.path === 'pubspec.yaml')
+    ? 'Run flutter test after changes.'
+    : files.some((f) => f.path === 'composer.json')
+      ? 'Run composer test after changes.'
+      : files.some((f) => f.path === 'go.mod')
+        ? 'Run go test ./... after changes.'
+        : 'Run the project test command after changes.';
+  guide('Add or update tests', roleRoot(files, ['test']), testRunner);
   guide(
-    'Add or update tests',
-    roleRoot(files, ['test']),
-    'Run the test scripts in package.json after changes.',
+    'Change how this is hosted',
+    input.deployment?.targets[0]?.files[0] ?? null,
+    'These files tell the host how to build and run the project. Atlas reads them; it does not deploy.',
   );
 
   return {
     headline,
     summary,
     facts,
-    startHere: startHere.slice(0, 8),
+    startHere: startHere.slice(0, 10),
     editGuide: editGuide.map((g) => ({ ...g, detail: g.detail || ROLE_META.other.description })),
   };
 }

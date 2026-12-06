@@ -1,3 +1,4 @@
+import { detectDeployment } from './deployment.ts';
 import { explainFile, explainFolder } from './explain.ts';
 import { detectFlow } from './flow.ts';
 import { extractExports, extractReferences, packageNameOf } from './imports.ts';
@@ -6,7 +7,7 @@ import { computeMetrics } from './metrics.ts';
 import { ancestorsOf, basename, dirname, extname, toProjectPath } from './paths.ts';
 import { createResolver } from './resolve.ts';
 import { classifyRole, clusterOf, deriveRoute, ROLE_META } from './roles.ts';
-import { detectStack, explainScripts, readRootPackage } from './stack.ts';
+import { detectStack, explainManifestScripts, explainScripts, readRootPackage } from './stack.ts';
 import { buildStory } from './story.ts';
 import { countLines, firstParagraph, parseJsonc, truncate } from './text.ts';
 import type {
@@ -22,9 +23,9 @@ import type {
 export const MAX_TEXT_BYTES = 512 * 1024;
 
 const IGNORED_DIR_RE =
-  /(^|\/)(node_modules|\.git|dist|build|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|coverage|playwright-report|test-results|__snapshots__|__MACOSX)(\/|$)/;
+  /(^|\/)(node_modules|vendor|\.git|dist|build|target|\.dart_tool|\.gradle|Pods|__pycache__|\.venv|venv|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|coverage|playwright-report|test-results|__snapshots__|__MACOSX)(\/|$)/;
 const IGNORED_FILE_RE =
-  /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|\.DS_Store|Thumbs\.db)$/;
+  /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|composer\.lock|pubspec\.lock|Cargo\.lock|Gemfile\.lock|poetry\.lock|go\.sum|packages\.lock\.json|Podfile\.lock|\.DS_Store|Thumbs\.db)$/;
 
 /** True when a path should never be analyzed (dependencies, build output, lockfiles). */
 export function isIgnoredPath(path: string): boolean {
@@ -60,6 +61,14 @@ function folderDescription(dir: string, contents: Map<string, string | null>): s
 }
 
 const SCRIPT_FILE_RE = /^[\w@.\-/[\]()]+\.(?:[cm]?[jt]sx?|cjs|mjs|sh)$/;
+
+function externalPackage(specifier: string): string | null {
+  if (specifier.includes('\\') || specifier.startsWith('package:')) return null;
+  if (!/^[a-z@][\w.\-/@:]*$/i.test(specifier)) return null;
+  const first = specifier.split('/')[0] ?? specifier;
+  if (!specifier.startsWith('@') && first.includes('.')) return specifier;
+  return packageNameOf(specifier);
+}
 
 /** Files that package.json scripts run directly, e.g. `tsx src/db/migrate.ts`. */
 function scriptEntryPaths(
@@ -131,7 +140,8 @@ export function analyzeProject(
           !specifier.startsWith('/') &&
           !resolver.isInternalSpecifier(specifier)
         ) {
-          if (/^[a-z@][\w.\-/@:]*$/i.test(specifier)) externals.add(packageNameOf(specifier));
+          const external = externalPackage(specifier);
+          if (external) externals.add(external);
         }
       }
       for (const asset of refs.assets) {
@@ -262,9 +272,23 @@ export function analyzeProject(
     .map(([role, count]) => ({ role, label: ROLE_META[role].label, count }))
     .sort((a, b) => b.count - a.count || a.role.localeCompare(b.role));
 
-  const stack = detectStack(paths, pkg);
+  const stack = detectStack(paths, pkg, contents);
+  const deployment = detectDeployment(contents);
   const metrics = computeMetrics(files, edges, scriptEntryPaths(pkg.scripts, fileIndex));
   const flow = detectFlow(files, contents);
+  if (flow.source === 'inferred' && deployment.targets.length > 0) {
+    const shipFiles = [...new Set(deployment.targets.flatMap((target) => target.files))];
+    if (shipFiles.length > 0) {
+      flow.stages.push({
+        id: 'ship',
+        label: 'Ship',
+        description: deployment.plan,
+        roles: ['ci'],
+        files: shipFiles,
+      });
+      flow.chain = flow.chain ? `${flow.chain} → Ship` : 'Ship';
+    }
+  }
   const projectName = options.projectName ?? pkg.name ?? 'project';
   const story = buildStory({
     projectName,
@@ -274,6 +298,7 @@ export function analyzeProject(
     stack,
     metrics,
     contents,
+    deployment,
   });
 
   return {
@@ -286,7 +311,7 @@ export function analyzeProject(
     skippedCount,
     languages,
     stack,
-    scripts: explainScripts(pkg.scripts),
+    scripts: [...explainScripts(pkg.scripts), ...explainManifestScripts(contents)],
     roles,
     files,
     folders,
@@ -294,5 +319,6 @@ export function analyzeProject(
     metrics,
     flow,
     story,
+    deployment,
   };
 }

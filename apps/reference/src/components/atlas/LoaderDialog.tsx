@@ -148,7 +148,7 @@ export default function LoaderDialog() {
           </svg>
           <p className={styles.dropTitle}>Drag a project folder or a .zip here</p>
           <p className={styles.dropText}>
-            node_modules, build output and lockfiles are skipped automatically. Analysis runs in a
+            Dependencies, build output, and lockfiles are skipped automatically. Analysis runs in a
             Web Worker inside this tab; nothing is uploaded.
           </p>
           <div className={styles.loaderActions}>

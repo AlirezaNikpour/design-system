@@ -13,10 +13,11 @@ const ENTRY_ROLES = new Set([
   'data',
   'other',
 ]);
-const CODE_EXT_RE = /\.(?:[cm]?[jt]sx?|astro|vue|svelte)$/;
-/** App Router convention files: the framework loads them, so nothing imports them. */
+const CODE_EXT_RE =
+  /\.(?:[cm]?[jt]sx?|astro|vue|svelte|php|dart|py|go|rb|rs|java|kt|kts|cs|swift)$/;
+/** Framework convention files: the runtime loads them, so nothing imports them. */
 const FRAMEWORK_CONVENTION_RE =
-  /(^|\/)app\/.*(?:layout|loading|error|not-found|global-error|template|default)\.[jt]sx?$|(^|\/)(?:instrumentation|middleware)\.[jt]s$/;
+  /(^|\/)app\/.*(?:layout|loading|error|not-found|global-error|template|default)\.[jt]sx?$|(^|\/)(?:instrumentation|middleware)\.[jt]s$|(^|\/)routes\/.+\.php$|(^|\/)lib\/main\.dart$|(^|\/)manage\.py$|(^|\/)config\/routes\.rb$|(^|\/)src\/main\.rs$/;
 
 /** Tarjan's strongly connected components; returns components with more than one node. */
 export function findCycles(

@@ -46,6 +46,13 @@ console.log(
   `\nFiles: ${manifest.totalFiles}   Edges: ${manifest.totalEdges} (${importEdges} imports)   Lines: ${manifest.totalLines}   Skipped: ${manifest.skippedCount}   ${elapsed} ms`,
 );
 console.log(`Stack: ${manifest.stack.map((s) => s.name).join(', ') || '(none detected)'}`);
+if (manifest.deployment?.targets?.length) {
+  console.log(`\nDeployment: ${manifest.deployment.plan}`);
+  for (const target of manifest.deployment.targets) {
+    console.log(`  - ${target.name} (${target.kind}): ${target.summary}`);
+    for (const file of target.files) console.log(`      ${file}`);
+  }
+}
 console.log(`Roles: ${manifest.roles.map((r) => `${r.label} ${r.count}`).join(' · ')}`);
 console.log(
   `\nFlow (${manifest.flow.source}${manifest.flow.sourcePath ? `: ${manifest.flow.sourcePath}` : ''}):\n  ${manifest.flow.chain}`,

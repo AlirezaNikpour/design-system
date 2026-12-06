@@ -63,6 +63,121 @@ function extractScriptSpecifiers(code: string, into: Set<string>): void {
   collect(IMPORT_META_GLOB_RE, clean, into);
 }
 
+function stripLineComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*#.*$/gm, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+function extractPhpSpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  const useRe = /^\s*use\s+(?:function\s+|const\s+)?([^;]+);/gm;
+  let match: RegExpExecArray | null;
+  while ((match = useRe.exec(clean)) !== null) {
+    const clause = (match[1] ?? '').trim();
+    const grouped = clause.match(/^(.+?)\{([^}]+)\}$/);
+    if (grouped?.[1] && grouped[2]) {
+      const prefix = grouped[1].trim().replace(/\\+$/, '');
+      for (const part of grouped[2].split(',')) {
+        const name = part
+          .trim()
+          .split(/\s+as\s+/i)[0]
+          ?.trim();
+        if (name) into.add(`${prefix}\\${name}`);
+      }
+      continue;
+    }
+    const name = clause.split(/\s+as\s+/i)[0]?.trim();
+    if (name) into.add(name);
+  }
+  const requireRe =
+    /(?:require|require_once|include|include_once)\s*(__DIR__\s*\.\s*)?['"]([^'"]+\.php)['"]/g;
+  for (const required of clean.matchAll(requireRe)) {
+    const spec = required[2];
+    if (!spec) continue;
+    if (required[1]) into.add(`./${spec.replace(/^\//, '')}`);
+    else into.add(spec);
+  }
+}
+
+function extractDartSpecifiers(source: string, into: Set<string>): void {
+  collect(/^\s*(?:import|export|part)\s+['"]([^'"]+)['"]/gm, stripLineComments(source), into);
+}
+
+function pythonSpecifier(dots: string, moduleName: string, names: string): string | null {
+  const rel = moduleName.replace(/\./g, '/');
+  if (!dots) return rel || null;
+  const prefix = dots.length === 1 ? './' : '../'.repeat(dots.length - 1);
+  if (rel) return `${prefix}${rel}`;
+  const first =
+    names
+      .split(',')[0]
+      ?.trim()
+      .split(/\s+as\s+/)[0]
+      ?.trim() ?? '';
+  return /^[A-Za-z_]\w*$/.test(first) ? `${prefix}${first}` : null;
+}
+
+function extractPythonSpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  const fromRe = /^\s*from\s+(\.*)([\w.]*)\s+import\s+([^\n#]+)/gm;
+  let match: RegExpExecArray | null;
+  while ((match = fromRe.exec(clean)) !== null) {
+    const spec = pythonSpecifier(match[1] ?? '', match[2] ?? '', match[3] ?? '');
+    if (spec) into.add(spec);
+  }
+  collect(/^\s*import\s+([\w.]+)/gm, clean, into);
+}
+
+function extractGoSpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  const block = clean.match(/import\s+\(([^)]*)\)/);
+  if (block?.[1]) {
+    for (const match of block[1].matchAll(/"([^"]+)"/g)) {
+      if (match[1]?.includes('/')) into.add(match[1]);
+    }
+  }
+  for (const match of clean.matchAll(/import\s+(?:\w+\s+)?"([^"]+)"/g)) {
+    if (match[1]?.includes('/')) into.add(match[1]);
+  }
+}
+
+function extractRubySpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  for (const match of clean.matchAll(/require_relative\s+['"]([^'"]+)['"]/g)) {
+    const spec = match[1];
+    if (!spec) continue;
+    into.add(spec.startsWith('.') ? spec : `./${spec}`);
+  }
+  for (const match of clean.matchAll(/require\s+['"]([^'"]+)['"]/g)) {
+    if (match[1]?.includes('/')) into.add(match[1]);
+  }
+}
+
+function extractRustSpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  for (const match of clean.matchAll(/^\s*mod\s+([A-Za-z_]\w*)\s*;/gm)) {
+    if (match[1]) into.add(`./${match[1]}`);
+  }
+  for (const match of clean.matchAll(/^\s*use\s+crate::([A-Za-z0-9_:]+)/gm)) {
+    const parts = (match[1] ?? '').split('::').filter(Boolean);
+    while (parts.length > 0 && /^[A-Z]/.test(parts[parts.length - 1] ?? '')) parts.pop();
+    if (parts.length > 0) into.add(`src/${parts.join('/')}`);
+  }
+}
+
+function extractDottedTypeSpecifiers(source: string, into: Set<string>): void {
+  const clean = stripLineComments(source);
+  for (const match of clean.matchAll(/^\s*(?:import|using)\s+([A-Za-z_][\w.]*)\s*;/gm)) {
+    const name = match[1];
+    if (!name || !name.includes('.')) continue;
+    const parts = name.split('.');
+    if (/^[A-Z]/.test(parts[parts.length - 1] ?? '')) parts.pop();
+    if (parts.length > 0) into.add(parts.join('/'));
+  }
+}
+
 function extractStyleSpecifiers(css: string, into: Set<string>): void {
   const clean = stripCssComments(css);
   collect(CSS_IMPORT_RE, clean, into);
@@ -120,6 +235,20 @@ export function extractReferences(path: string, ext: string, content: string): E
     collect(ASSET_PATH_RE, content, assets);
   } else if (ext === '.html') {
     for (const block of extractBlocks(content, 'script')) extractScriptSpecifiers(block, imports);
+  } else if (ext === '.php') {
+    extractPhpSpecifiers(content, imports);
+  } else if (ext === '.dart') {
+    extractDartSpecifiers(content, imports);
+  } else if (ext === '.py') {
+    extractPythonSpecifiers(content, imports);
+  } else if (ext === '.go') {
+    extractGoSpecifiers(content, imports);
+  } else if (ext === '.rb') {
+    extractRubySpecifiers(content, imports);
+  } else if (ext === '.rs') {
+    extractRustSpecifiers(content, imports);
+  } else if (ext === '.java' || ext === '.kt' || ext === '.kts' || ext === '.cs') {
+    extractDottedTypeSpecifiers(content, imports);
   }
 
   for (const asset of [...assets]) {

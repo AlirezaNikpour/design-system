@@ -13,7 +13,7 @@ Open `/` and choose **Load project** (or drop a folder anywhere on the page). To
 - **Drop a ZIP**: for example a GitHub "Download ZIP" of a private repo. A single shared top-level folder (`my-repo-main/`) is stripped automatically.
 - **Import a snapshot** (`.atlas.json`): a previously exported analysis with no source code (see section 6).
 
-The reader skips dependency and build output (`node_modules`, `.git`, `dist`, `build`, `.astro`, `.next`, `.svelte-kit`, `.vercel`, `coverage`, test reports and similar), binary assets, and any text file over 512 KB. Projects are capped at 15,000 files so an accidental drop of a home folder cannot freeze the tab.
+The reader skips dependency and build output (`node_modules`, `vendor`, `.dart_tool`, `__pycache__`, `.git`, `dist`, `build`, `target`, `.astro`, `.next`, `.svelte-kit`, `.vercel`, `coverage`, lockfiles, test reports and similar), binary assets, and any text file over 512 KB. Projects are capped at 15,000 files so an accidental drop of a home folder cannot freeze the tab.
 
 The last project you loaded is restored automatically on your next visit (marked **Your project · restored**).
 
@@ -32,6 +32,19 @@ Click any point to fly the camera to it and highlight its direct connections. Pr
 The left panel is an accessible tree list with search (`#atlas-search`). It mirrors the 3D views and is fully keyboard operable: arrow keys move, **Home**/**End** jump, **Enter** opens a file or toggles a folder.
 
 If WebGL is unavailable, or you add `?webgl=0` to the URL, Atlas shows a 2D map with the same selection and panels. Reduced-motion preferences disable camera flights and particle effects.
+
+### Other languages and deployment
+
+Atlas reads more than JavaScript sites. Drop a PHP, Flutter, Python, Go, Rust, Ruby, Java, Kotlin, .NET, Swift, or Elixir project and the map uses that stack's conventions:
+
+- **PHP**: Composer, Laravel, Symfony, WordPress, Drupal, CakePHP, and Slim. Controllers, routes, Blade views, models, and migrations get their own roles. `use` statements become import edges.
+- **Flutter and Dart**: screens, widgets, and `package:` imports. React Native and Expo are recognized the same way.
+- **Python**: Django, Django REST framework, FastAPI, and Flask, including `urls.py`, views, models, and templates.
+- **Go, Rust, Ruby on Rails, Spring Boot, ASP.NET, Android, and Phoenix** when their manifests or familiar folders are present.
+
+The **Story** panel groups those findings (language, framework, data, hosting, tooling) and adds a **Hosting and deploy** plan. Each card is one target — a container, a host, a pipeline, or infrastructure — with the files that configure it. Open a file to see it on the map. When Atlas infers the architecture (the project docs do not already describe a flow), a **Ship** stage is added at the end of the flow view.
+
+Atlas only describes how the project is built and hosted. It does not deploy it.
 
 ## 3. Inspect a File
 
@@ -53,7 +66,7 @@ pnpm atlas:scan ../client-project --out manifest.json
 pnpm atlas:scan ../client-project --json
 ```
 
-The summary prints the detected stack, role counts, request flow, routes, and hotspots. It is useful in reviews and for checking that the analyzer understands a project's conventions before demoing it.
+The summary prints the detected stack, hosting plan, role counts, request flow, routes, and hotspots. It is useful in reviews and for checking that the analyzer understands a project's conventions before demoing it.
 
 ## 5. Optional AI Explanations (Bring Your Own Key)
 

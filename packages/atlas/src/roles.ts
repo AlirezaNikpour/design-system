@@ -149,13 +149,106 @@ export const ROLE_META: Record<AtlasRole, RoleMeta> = {
 };
 
 const ROOT_CONFIG_RE =
-  /^(?:package\.json|Caddyfile|tsconfig(?:\.[\w-]+)?\.json|jsconfig\.json|\.?[\w-]*\.config\.[cm]?[jt]s|[\w-]+\.config\.json|\.eslintrc.*|\.prettierrc.*|\.prettierignore|\.stylelintrc.*|\.editorconfig|\.npmrc|\.nvmrc|\.node-version|\.gitignore|\.gitattributes|\.env\.example|\.env\.sample|\.browserslistrc|babel\.config\..*|turbo\.json|pnpm-workspace\.yaml|lerna\.json|nx\.json|components\.json|deno\.jsonc?|bunfig\.toml)$/i;
+  /^(?:package\.json|composer\.json|pubspec\.yaml|analysis_options\.yaml|go\.mod|cargo\.toml|gemfile|pyproject\.toml|requirements(?:[-.\w]+)?\.txt|pipfile|mix\.exs|phpunit\.xml(?:\.dist)?|phpstan\.neon|pint\.json|build\.gradle(?:\.kts)?|settings\.gradle(?:\.kts)?|pom\.xml|package\.swift|[^/]+\.csproj|caddyfile|tsconfig(?:\.[\w-]+)?\.json|jsconfig\.json|\.?[\w-]*\.config\.[cm]?[jt]s|[\w-]+\.config\.json|\.eslintrc.*|\.prettierrc.*|\.prettierignore|\.stylelintrc.*|\.editorconfig|\.npmrc|\.nvmrc|\.node-version|\.gitignore|\.gitattributes|\.env\.example|\.env\.sample|\.browserslistrc|babel\.config\..*|turbo\.json|pnpm-workspace\.yaml|lerna\.json|nx\.json|components\.json|deno\.jsonc?|bunfig\.toml|angular\.json)$/i;
 
 const CI_RE =
-  /^(?:\.github\/|\.gitlab-ci|\.circleci\/|\.husky\/|\.changeset\/|vercel\.json$|netlify\.toml$|wrangler\.(?:toml|jsonc?)$|Dockerfile$|docker-compose|fly\.toml$|render\.yaml$|_redirects$|_headers$)/i;
+  /^(?:\.github\/|\.gitlab-ci|\.circleci\/|\.husky\/|\.changeset\/|vercel\.json$|netlify\.toml$|wrangler\.(?:toml|jsonc?)$|Dockerfile(?:\.[^/]+)?$|docker-compose|compose\.ya?ml$|fly\.toml$|render\.ya?ml$|railway\.(?:toml|json)$|Procfile$|firebase\.json$|serverless\.ya?ml$|amplify\.yml$|Pulumi\.ya?ml$|_redirects$|_headers$)/i;
+
+const DEPLOY_PATH_RE =
+  /(^|\/)(?:k8s|kubernetes|helm|charts)\/.+\.ya?ml$|\.tf$|(^|\/)(?:Dockerfile|docker-compose|compose\.ya?ml|fly\.toml|render\.ya?ml|railway\.(?:toml|json)|Procfile|nginx\.conf)/i;
 
 function hasSegment(segments: readonly string[], ...names: string[]): boolean {
   return segments.some((s) => names.includes(s));
+}
+
+/** Conventions for PHP, Dart, Python, Go, Ruby, Rust, JVM, and .NET projects. */
+function classifyEcosystem(lower: string, ext: string, fileName: string): AtlasRole | null {
+  if (ext === '.php') {
+    if (lower.includes('wp-content/themes/') && fileName !== 'functions.php') return 'template';
+    if (lower.includes('/resources/views/') || fileName.endsWith('.blade.php')) return 'template';
+    if (/(^|\/)routes\/api\.php$/.test(lower) || fileName.includes('controller')) return 'api';
+    if (/(^|\/)routes\//.test(lower)) return 'route';
+    if (lower.includes('/models/') || fileName.endsWith('model.php')) return 'schema';
+    if (lower.includes('/migrations/') || lower.includes('/seeders/')) return 'data';
+    if (lower.includes('wp-content/')) return 'lib';
+    if (/(^|\/)app\//.test(lower)) return 'lib';
+    return 'script';
+  }
+
+  if (ext === '.dart') {
+    if (fileName.endsWith('_test.dart') || lower.includes('/integration_test/')) return 'test';
+    if (
+      fileName === 'main.dart' ||
+      /\/(screens|pages|views)\//.test(lower) ||
+      fileName.endsWith('_screen.dart') ||
+      fileName.endsWith('_page.dart')
+    ) {
+      return 'route';
+    }
+    if (/\/(widgets|components)\//.test(lower) || fileName.endsWith('_widget.dart')) {
+      return 'component';
+    }
+    if (lower.includes('/models/')) return 'schema';
+    return 'lib';
+  }
+
+  if (ext === '.py') {
+    if (fileName === 'manage.py') return 'script';
+    if (fileName.startsWith('test_') || fileName.endsWith('_test.py')) return 'test';
+    if (fileName === 'urls.py') return 'route';
+    if (fileName === 'views.py' || /\/(views|routers|endpoints|api)\//.test(lower)) return 'api';
+    if (fileName === 'models.py' || lower.includes('/models/')) return 'schema';
+    if (lower.includes('/migrations/')) return 'data';
+    return 'lib';
+  }
+
+  if (ext === '.go') {
+    if (fileName.endsWith('_test.go')) return 'test';
+    if (fileName === 'main.go') return 'script';
+    if (fileName.endsWith('_handler.go') || /\/(handlers|controllers)\//.test(lower)) return 'api';
+    return 'lib';
+  }
+
+  if (ext === '.rb' || ext === '.erb') {
+    if (ext === '.erb' || lower.includes('/views/')) return 'template';
+    if (fileName.endsWith('_spec.rb') || fileName.endsWith('_test.rb')) return 'test';
+    if (fileName === 'routes.rb') return 'route';
+    if (lower.includes('/controllers/')) return 'api';
+    if (lower.includes('/models/')) return 'schema';
+    if (lower.includes('/db/migrate/')) return 'data';
+    return 'lib';
+  }
+
+  if (ext === '.rs') {
+    if (fileName === 'main.rs' || lower.startsWith('src/bin/')) return 'script';
+    return 'lib';
+  }
+
+  if (ext === '.java' || ext === '.kt' || ext === '.kts') {
+    if (/controller/i.test(fileName)) return 'api';
+    if (/activity|fragment|screen/i.test(fileName)) return 'route';
+    return 'lib';
+  }
+
+  if (ext === '.cs') {
+    if (/controller/i.test(fileName)) return 'api';
+    return 'lib';
+  }
+
+  if (ext === '.cshtml' || ext === '.razor')
+    return lower.includes('/pages/') ? 'route' : 'template';
+
+  if (ext === '.swift') {
+    if (/viewcontroller|view\.swift$/i.test(fileName)) return 'route';
+    return 'lib';
+  }
+
+  if ((ext === '.html' || ext === '.twig') && lower.includes('/templates/')) return 'template';
+  if (/\/(screens|pages)\//.test(lower) && (ext === '.tsx' || ext === '.jsx' || ext === '.vue')) {
+    return 'route';
+  }
+  if (/\.controller\.[cm]?[jt]sx?$/.test(fileName)) return 'api';
+  return null;
 }
 
 export function classifyRole(path: string, ext: string): AtlasRole {
@@ -164,7 +257,8 @@ export function classifyRole(path: string, ext: string): AtlasRole {
   const dirSegments = segments.slice(0, -1);
   const fileName = segments[segments.length - 1] ?? '';
 
-  if (CI_RE.test(path)) return 'ci';
+  if (CI_RE.test(path) || DEPLOY_PATH_RE.test(path)) return 'ci';
+  if (fileName === 'makefile' || fileName === 'artisan' || fileName === 'rakefile') return 'script';
 
   if (
     /\.(test|spec|e2e)\.[cm]?[jt]sx?$/.test(fileName) ||
@@ -178,7 +272,13 @@ export function classifyRole(path: string, ext: string): AtlasRole {
   if (dirSegments.length === 0 && ROOT_CONFIG_RE.test(fileName)) return 'config';
   if (dirSegments.length > 0 && ROOT_CONFIG_RE.test(fileName) && fileName !== '.gitignore')
     return 'config';
-  if (dirSegments[0] === 'config' || dirSegments[0] === 'configs') return 'config';
+  if (
+    (dirSegments[0] === 'config' || dirSegments[0] === 'configs') &&
+    fileName !== 'routes.rb' &&
+    fileName !== 'routes.php'
+  ) {
+    return 'config';
+  }
 
   if (IMAGE_EXTENSIONS.has(ext) || FONT_EXTENSIONS.has(ext) || MEDIA_EXTENSIONS.has(ext))
     return 'asset';
@@ -309,6 +409,9 @@ export function classifyRole(path: string, ext: string): AtlasRole {
     if (SCRIPT_EXTENSIONS.has(ext)) return 'lib';
   }
 
+  const ecosystem = classifyEcosystem(lower, ext, fileName);
+  if (ecosystem) return ecosystem;
+
   if (COMPONENT_EXTENSIONS.has(ext)) return 'component';
   if (/\.(tsx|jsx)$/.test(ext)) return 'component';
   if (SCRIPT_EXTENSIONS.has(ext)) return dirSegments.includes('src') ? 'lib' : 'script';
@@ -351,7 +454,11 @@ export function clusterOf(path: string): string {
   if (parts.length === 1) return 'root';
   const first = parts[0] ?? 'root';
   if (
-    (first === 'src' || first === 'packages' || first === 'apps' || first === 'app') &&
+    (first === 'src' ||
+      first === 'packages' ||
+      first === 'apps' ||
+      first === 'app' ||
+      first === 'lib') &&
     parts.length > 2
   ) {
     return `${first}/${parts[1]}`;

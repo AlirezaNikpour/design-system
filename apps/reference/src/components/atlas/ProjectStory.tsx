@@ -1,7 +1,39 @@
 import type { ReactNode } from 'react';
+import type { AtlasScript, AtlasStackItem } from '@agency/atlas';
 import { roleColor } from '../../lib/role-colors';
 import { useAtlas } from './store';
 import styles from './Atlas.module.css';
+
+const STACK_GROUPS: Array<{ id: AtlasStackItem['category']; label: string }> = [
+  { id: 'language', label: 'Languages' },
+  { id: 'framework', label: 'Frameworks' },
+  { id: 'ui', label: 'Interface' },
+  { id: 'data', label: 'Data' },
+  { id: 'auth', label: 'Auth' },
+  { id: 'styling', label: 'Styling' },
+  { id: 'content', label: 'Content' },
+  { id: 'animation', label: 'Motion' },
+  { id: 'testing', label: 'Testing' },
+  { id: 'hosting', label: 'Hosting' },
+  { id: 'tooling', label: 'Tooling' },
+];
+
+const DEPLOY_KIND: Record<string, string> = {
+  host: 'Host',
+  container: 'Container',
+  pipeline: 'Pipeline',
+  infrastructure: 'Infrastructure',
+};
+
+function scriptLabel(script: AtlasScript): string {
+  if (script.runner === 'composer') return `composer ${script.name}`;
+  if (script.runner === 'cargo') return `cargo ${script.name}`;
+  if (script.runner === 'mix') return `mix ${script.name}`;
+  if (script.runner === 'go') return `go ${script.name}`;
+  if (script.runner === 'flutter') return `flutter ${script.name}`;
+  if (script.runner === 'poetry') return `poetry run ${script.name}`;
+  return `npm run ${script.name}`;
+}
 
 function FileButton({ path, children }: { path: string; children?: ReactNode }) {
   const select = useAtlas((s) => s.select);
@@ -23,7 +55,11 @@ export default function ProjectStory() {
   const manifest = useAtlas((s) => s.manifest);
   const setView = useAtlas((s) => s.setView);
   if (!manifest) return null;
-  const { story, stack, roles, metrics, flow, scripts } = manifest;
+  const { story, stack, roles, metrics, flow, scripts, deployment } = manifest;
+  const stackGroups = STACK_GROUPS.map((group) => ({
+    ...group,
+    items: stack.filter((item) => item.category === group.id),
+  })).filter((group) => group.items.length > 0);
   const roleTotal = roles.reduce((sum, r) => sum + r.count, 0) || 1;
 
   return (
@@ -42,13 +78,39 @@ export default function ProjectStory() {
         </ul>
       )}
 
-      {stack.length > 0 && (
+      {stackGroups.length > 0 && (
         <section className={styles.block}>
           <h3 className={styles.blockTitle}>Stack</h3>
-          <ul className={styles.chipList}>
-            {stack.map((item) => (
-              <li key={item.id} className={styles.chip} title={item.evidence}>
-                {item.name}
+          <div className={styles.stackGroups}>
+            {stackGroups.map((group) => (
+              <div key={group.id} className={styles.stackGroup}>
+                <span className={styles.stackGroupLabel}>{group.label}</span>
+                <ul className={styles.chipList}>
+                  {group.items.map((item) => (
+                    <li key={item.id} className={styles.chip} title={item.evidence}>
+                      {item.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {deployment && deployment.targets.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Hosting and deploy</h3>
+          <p className={styles.muted}>{deployment.plan}</p>
+          <ul className={styles.deployList}>
+            {deployment.targets.map((target) => (
+              <li key={target.id} className={styles.deployCard}>
+                <span className={styles.deployKind}>{DEPLOY_KIND[target.kind] ?? target.kind}</span>
+                <span className={styles.flowLabel}>{target.name}</span>
+                <span className={styles.muted}>{target.summary}</span>
+                {target.files.map((path) => (
+                  <FileButton key={path} path={path} />
+                ))}
               </li>
             ))}
           </ul>
@@ -187,7 +249,7 @@ export default function ProjectStory() {
             {scripts.slice(0, 12).map((script) => (
               <div key={script.name}>
                 <dt>
-                  <code>npm run {script.name}</code>
+                  <code>{scriptLabel(script)}</code>
                 </dt>
                 <dd>{script.explanation}</dd>
               </div>

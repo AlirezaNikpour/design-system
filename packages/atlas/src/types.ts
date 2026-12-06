@@ -95,6 +95,24 @@ export interface AtlasScript {
   name: string;
   command: string;
   explanation: string;
+  /** Tool that runs the script. Missing on older snapshots, which were npm scripts. */
+  runner?: 'npm' | 'composer' | 'cargo' | 'mix' | 'go' | 'flutter' | 'poetry';
+}
+
+export type AtlasDeploymentKind = 'host' | 'container' | 'pipeline' | 'infrastructure';
+
+export interface AtlasDeploymentTarget {
+  id: string;
+  name: string;
+  kind: AtlasDeploymentKind;
+  summary: string;
+  files: string[];
+}
+
+export interface AtlasDeployment {
+  targets: AtlasDeploymentTarget[];
+  /** Empty when the project has no hosting or deploy files. */
+  plan: string;
 }
 
 export interface AtlasFlowStage {
@@ -152,6 +170,8 @@ export interface AtlasManifest {
   metrics: AtlasMetrics;
   flow: AtlasFlow;
   story: AtlasStory;
+  /** Present on analyses from this version. Older snapshots omit it. */
+  deployment?: AtlasDeployment;
 }
 
 export interface AnalyzeOptions {
