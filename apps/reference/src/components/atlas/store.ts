@@ -1,4 +1,10 @@
-import type { AtlasFile, AtlasFolder, AtlasManifest } from '@agency/atlas';
+import {
+  deriveInsights,
+  filterCleanManifest,
+  type AtlasFile,
+  type AtlasFolder,
+  type AtlasManifest,
+} from '@agency/atlas';
 import { create } from 'zustand';
 import type { GithubProjectMeta } from '../../lib/atlas/types';
 
@@ -79,6 +85,9 @@ export interface FocusTarget {
 
 interface AtlasState {
   manifest: AtlasManifest | null;
+  /** The project as loaded, before noise files are hidden. */
+  rawManifest: AtlasManifest | null;
+  hideNoise: boolean;
   index: AtlasIndex | null;
   origin: AtlasOrigin | null;
   /** Packed xyz galaxy layout in `manifest.files` order. */
@@ -103,6 +112,8 @@ interface AtlasState {
   focus: FocusTarget | null;
   /** Flow view: index of the layer being explained, or null for the whole pipeline. */
   flowStep: number | null;
+  /** Flow view: id of the active inferred runtime flow, or null for the classic layer pipeline. */
+  activeRuntimeFlowId: string | null;
   /** Folders only vs folders + file halos in the 3D tree. */
   treeDensity: TreeDensity;
   /** 3D branches or flat icicle map in the tree view. */
@@ -129,6 +140,8 @@ interface AtlasState {
   setSources: (sources: Record<string, string>) => void;
   setView: (view: AtlasView) => void;
   setFlowStep: (step: number | null) => void;
+  setActiveRuntimeFlowId: (id: string | null) => void;
+  setHideNoise: (hide: boolean) => void;
   setTreeDensity: (density: TreeDensity) => void;
   setTreeMap: (mode: TreeMapMode) => void;
   setMobilePane: (pane: MobilePane) => void;
@@ -154,6 +167,8 @@ function defaultExpanded(manifest: AtlasManifest): Set<string> {
 
 export const useAtlas = create<AtlasState>((set, get) => ({
   manifest: null,
+  rawManifest: null,
+  hideNoise: true,
   index: null,
   origin: null,
   positions: null,
@@ -172,6 +187,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   aiSettingsOpen: false,
   focus: null,
   flowStep: null,
+  activeRuntimeFlowId: null,
   treeDensity: 'files',
   treeMap: '3d',
   mobilePane: 'map',
@@ -179,36 +195,75 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   desktopAside: { left: 'expanded', right: 'expanded' },
   mobileDetailGlow: false,
 
-  setProject: ({ manifest, origin, positions, sources, sourcesUrl = null, githubProject = null }) =>
+  setProject: ({
+    manifest,
+    origin,
+    positions,
+    sources,
+    sourcesUrl = null,
+    githubProject = null,
+  }) => {
+    const hideNoise = get().hideNoise;
+    const enrichedRaw = manifest.insights
+      ? manifest
+      : { ...manifest, insights: deriveInsights(manifest) };
+    const active = hideNoise ? filterCleanManifest(enrichedRaw) : enrichedRaw;
+    // Cached layouts from before a filter change no longer line up with the file list
+    const activePositions = positions?.length === active.files.length * 3 ? positions : null;
     set({
-      manifest,
-      index: buildIndex(manifest),
+      manifest: active,
+      rawManifest: enrichedRaw,
+      index: buildIndex(active),
       origin,
-      positions,
+      positions: activePositions,
       sources,
       sourcesUrl,
       githubProject,
       shareTarget: null,
       selected: null,
       hovered: null,
-      expanded: defaultExpanded(manifest),
+      expanded: defaultExpanded(active),
       query: '',
       panel: 'story',
       view: 'galaxy',
       focus: null,
       flowStep: null,
-      treeDensity: manifest.totalFiles > 200 ? 'compact' : 'files',
+      activeRuntimeFlowId: null,
+      treeDensity: active.totalFiles > 200 ? 'compact' : 'files',
       treeMap: '3d',
       mobilePane: 'map',
       mobileAsideSnap: { files: 'expanded', details: 'expanded' },
       desktopAside: { left: 'expanded', right: 'expanded' },
       mobileDetailGlow: false,
-    }),
+    });
+  },
   setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
   setShareTarget: (shareTarget) => set({ shareTarget }),
-  setView: (view) => set({ view, flowStep: null }),
+  setView: (view) => set({ view, flowStep: null, activeRuntimeFlowId: null }),
   setFlowStep: (flowStep) => set({ flowStep }),
+  setActiveRuntimeFlowId: (activeRuntimeFlowId) =>
+    set({ activeRuntimeFlowId, flowStep: activeRuntimeFlowId ? 0 : null }),
+  setHideNoise: (hideNoise) => {
+    const { rawManifest } = get();
+    if (!rawManifest) {
+      set({ hideNoise });
+      return;
+    }
+    const active = hideNoise ? filterCleanManifest(rawManifest) : rawManifest;
+    set({
+      hideNoise,
+      manifest: active,
+      index: buildIndex(active),
+      positions: null,
+      expanded: defaultExpanded(active),
+      selected: null,
+      hovered: null,
+      flowStep: null,
+      activeRuntimeFlowId: null,
+      treeDensity: active.totalFiles > 200 ? 'compact' : 'files',
+    });
+  },
   setTreeDensity: (treeDensity) => set({ treeDensity }),
   setTreeMap: (treeMap) => set({ treeMap }),
   setMobilePane: (mobilePane) =>

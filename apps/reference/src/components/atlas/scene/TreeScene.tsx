@@ -1,10 +1,9 @@
-import { Html } from '@react-three/drei';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ancestorFolders, useAtlas } from '../store';
 import { computeTreeLayout, type TreeNode3D } from './layouts';
-import { hexToRgb } from './primitives';
+import { hexToRgb, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
 const ACCENT = new THREE.Color('#7cf7d4');
@@ -95,11 +94,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     invalidate();
   }, [nodes, nodeIndex, reduced, invalidate]);
 
-  const paintMesh = (
-    mesh: THREE.InstancedMesh,
-    items: TreeNode3D[],
-    shape: 'folder' | 'file',
-  ) => {
+  const paintMesh = (mesh: THREE.InstancedMesh, items: TreeNode3D[], shape: 'folder' | 'file') => {
     const matrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();
     const scale = new THREE.Vector3();
@@ -288,7 +283,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
       {labels.slice(0, 64).map((node) => {
         const pos = node.position;
         return (
-          <Html
+          <SceneLabel
             key={node.path}
             position={[pos[0], pos[1] + node.size + 0.7, pos[2]]}
             center
@@ -303,12 +298,12 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
               {node.name}
               {!node.expanded && node.path !== '.' && <em>+</em>}
             </span>
-          </Html>
+          </SceneLabel>
         );
       })}
 
       {hoverNode && (
-        <Html
+        <SceneLabel
           position={hoverNode.position}
           zIndexRange={[40, 30]}
           style={{ pointerEvents: 'none' }}
@@ -317,7 +312,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
             <strong>{hoverNode.name}</strong>
             <span>{hoverNode.kind === 'file' ? hoverNode.parent : hoverNode.path}</span>
           </div>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );

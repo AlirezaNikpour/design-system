@@ -1,10 +1,20 @@
 import { detectDeployment } from './deployment.ts';
-import { explainFile, explainFolder } from './explain.ts';
+import { explainFile } from './explain.ts';
 import { detectFlow } from './flow.ts';
-import { extractExports, extractReferences, packageNameOf } from './imports.ts';
+import { buildFolders } from './folders.ts';
+import {
+  extractExports,
+  extractHttpCalls,
+  extractHttpEndpoints,
+  extractMountPrefixes,
+  extractReferences,
+  matchesEndpoint,
+  packageNameOf,
+} from './imports.ts';
 import { detectInjectedRoutes } from './injected.ts';
+import { deriveInsights, isNoisePath } from './insights.ts';
 import { computeMetrics } from './metrics.ts';
-import { ancestorsOf, basename, dirname, extname, toProjectPath } from './paths.ts';
+import { basename, dirname, extname, toProjectPath } from './paths.ts';
 import { createResolver } from './resolve.ts';
 import { classifyRole, clusterOf, deriveRoute, ROLE_META } from './roles.ts';
 import { detectStack, explainManifestScripts, explainScripts, readRootPackage } from './stack.ts';
@@ -14,7 +24,6 @@ import type {
   AnalyzeOptions,
   AtlasEdge,
   AtlasFile,
-  AtlasFolder,
   AtlasInputFile,
   AtlasManifest,
   AtlasRole,
@@ -23,9 +32,9 @@ import type {
 export const MAX_TEXT_BYTES = 512 * 1024;
 
 const IGNORED_DIR_RE =
-  /(^|\/)(node_modules|vendor|\.git|dist|build|target|\.dart_tool|\.gradle|Pods|__pycache__|\.venv|venv|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|coverage|playwright-report|test-results|__snapshots__|__MACOSX)(\/|$)/;
+  /(^|\/)(node_modules|vendor|\.git|dist|build|target|\.dart_tool|\.gradle|Pods|__pycache__|\.venv|venv|\.uv-cache|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.tox|\.nox|\.eggs|htmlcov|\.hypothesis|\.ipynb_checkpoints|\.astro|\.next|\.nuxt|\.output|\.svelte-kit|\.vercel|\.netlify|\.turbo|\.cache|\.parcel-cache|\.vite|coverage|playwright-report|test-results|__snapshots__|__MACOSX)(\/|$)/;
 const IGNORED_FILE_RE =
-  /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|composer\.lock|pubspec\.lock|Cargo\.lock|Gemfile\.lock|poetry\.lock|go\.sum|packages\.lock\.json|Podfile\.lock|\.DS_Store|Thumbs\.db)$/;
+  /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|composer\.lock|pubspec\.lock|Cargo\.lock|Gemfile\.lock|poetry\.lock|uv\.lock|go\.sum|packages\.lock\.json|Podfile\.lock|\.DS_Store|Thumbs\.db)$/;
 
 /** True when a path should never be analyzed (dependencies, build output, lockfiles). */
 export function isIgnoredPath(path: string): boolean {
@@ -96,7 +105,7 @@ export function analyzeProject(
 
   for (const raw of input) {
     const path = toProjectPath(raw.path);
-    if (!path || isIgnoredPath(path)) {
+    if (!path || isIgnoredPath(path) || (!options.includeNoise && isNoisePath(path))) {
       skippedCount += 1;
       continue;
     }
@@ -201,6 +210,52 @@ export function analyzeProject(
     }
   }
 
+  // Link client HTTP/WebSocket calls to server route handlers when source is available
+  const routeHandlers = new Map<string, string[]>();
+  const mountPrefixes = new Set<string>();
+  for (const file of files) {
+    const content = contents.get(file.path);
+    if (!content) continue;
+    for (const prefix of extractMountPrefixes(file.ext, content)) mountPrefixes.add(prefix);
+    const endpoints = extractHttpEndpoints(file.ext, content);
+    for (const ep of endpoints) {
+      const list = routeHandlers.get(ep) ?? [];
+      list.push(file.path);
+      routeHandlers.set(ep, list);
+    }
+    if (file.role === 'api' && file.route) {
+      const list = routeHandlers.get(file.route) ?? [];
+      if (!list.includes(file.path)) list.push(file.path);
+      routeHandlers.set(file.route, list);
+    }
+  }
+  if (routeHandlers.size > 0) {
+    const endpointEntries = [...routeHandlers.entries()];
+    for (const file of files) {
+      const content = contents.get(file.path);
+      if (!content) continue;
+      for (const call of extractHttpCalls(file.ext, content)) {
+        const targets =
+          routeHandlers.get(call) ??
+          endpointEntries.find(
+            ([ep]) =>
+              matchesEndpoint(call, ep) ||
+              [...mountPrefixes].some((prefix) => matchesEndpoint(call, `${prefix}${ep}`)),
+          )?.[1];
+        if (!targets) continue;
+        for (const target of targets) {
+          if (target === file.path) continue;
+          const key = `${file.path}\u0000${target}`;
+          if (!edgeKeys.has(key)) {
+            edgeKeys.add(key);
+            edges.push({ from: file.path, to: target, kind: 'http' });
+            if (!file.imports.includes(target)) file.imports = [...file.imports, target].sort();
+          }
+        }
+      }
+    }
+  }
+
   for (const edge of edges) fileIndex.get(edge.to)?.dependents.push(edge.from);
   for (const file of files) file.dependents.sort();
 
@@ -211,51 +266,9 @@ export function analyzeProject(
     file.explanation = explanation;
   }
 
-  // Folders: aggregate every ancestor directory, plus the root
-  const folderStats = new Map<
-    string,
-    { fileCount: number; totalLines: number; roles: Map<AtlasRole, number> }
-  >();
-  const touch = (dir: string, file: AtlasFile) => {
-    let stats = folderStats.get(dir);
-    if (!stats) {
-      stats = { fileCount: 0, totalLines: 0, roles: new Map() };
-      folderStats.set(dir, stats);
-    }
-    stats.fileCount += 1;
-    stats.totalLines += file.lines;
-    stats.roles.set(file.role, (stats.roles.get(file.role) ?? 0) + 1);
-  };
-  for (const file of files) {
-    touch('.', file);
-    for (const dir of ancestorsOf(file.path)) touch(dir, file);
-  }
-
-  const folders: AtlasFolder[] = [...folderStats.entries()]
-    .sort(([a], [b]) => (a === '.' ? -1 : b === '.' ? 1 : a.localeCompare(b)))
-    .map(([path, stats]) => {
-      let dominantRole: AtlasRole = 'other';
-      let best = -1;
-      for (const [role, count] of stats.roles) {
-        if (count > best) {
-          best = count;
-          dominantRole = role;
-        }
-      }
-      const folder: AtlasFolder = {
-        path,
-        name: path === '.' ? (options.projectName ?? pkg.name ?? 'project') : basename(path),
-        parent: path === '.' ? null : path.includes('/') ? dirname(path) : '.',
-        depth: path === '.' ? 0 : path.split('/').length,
-        fileCount: stats.fileCount,
-        totalLines: stats.totalLines,
-        dominantRole,
-        description: folderDescription(path, contents),
-        explanation: '',
-      };
-      folder.explanation = explainFolder(folder, stats.roles);
-      return folder;
-    });
+  const folders = buildFolders(files, options.projectName ?? pkg.name ?? 'project', (path) =>
+    folderDescription(path, contents),
+  );
 
   const languageCounts = new Map<string, number>();
   for (const file of files) {
@@ -301,7 +314,7 @@ export function analyzeProject(
     deployment,
   });
 
-  return {
+  const manifest: AtlasManifest = {
     schemaVersion: 1,
     generatedAt: (options.now ?? new Date()).toISOString(),
     projectName,
@@ -321,4 +334,6 @@ export function analyzeProject(
     story,
     deployment,
   };
+  manifest.insights = deriveInsights(manifest);
+  return manifest;
 }

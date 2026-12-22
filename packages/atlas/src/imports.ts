@@ -124,8 +124,25 @@ function extractPythonSpecifiers(source: string, into: Set<string>): void {
   const fromRe = /^\s*from\s+(\.*)([\w.]*)\s+import\s+([^\n#]+)/gm;
   let match: RegExpExecArray | null;
   while ((match = fromRe.exec(clean)) !== null) {
-    const spec = pythonSpecifier(match[1] ?? '', match[2] ?? '', match[3] ?? '');
-    if (spec) into.add(spec);
+    const dots = match[1] ?? '';
+    const moduleName = match[2] ?? '';
+    const names = (match[3] ?? '').replace(/[()]/g, '');
+    const base = pythonSpecifier(dots, moduleName, names);
+    if (base) into.add(base);
+    const rel = moduleName.replace(/\./g, '/');
+    const prefix = dots ? (dots.length === 1 ? './' : '../'.repeat(dots.length - 1)) : '';
+    const root = rel ? `${prefix}${rel}` : prefix;
+    if (root) {
+      for (const rawName of names.split(',')) {
+        const name = rawName
+          .trim()
+          .split(/\s+as\s+/)[0]
+          ?.trim();
+        if (name && /^[A-Za-z_]\w*$/.test(name)) {
+          into.add(root.endsWith('/') ? `${root}${name}` : `${root}/${name}`);
+        }
+      }
+    }
   }
   collect(/^\s*import\s+([\w.]+)/gm, clean, into);
 }
@@ -301,4 +318,87 @@ export function packageNameOf(specifier: string): string {
   const parts = specifier.split('/');
   if (specifier.startsWith('@') && parts.length >= 2) return `${parts[0]}/${parts[1]}`;
   return parts[0] ?? specifier;
+}
+
+function normalizeHttpPath(raw: string): string | null {
+  const clean = raw
+    .trim()
+    .replace(/^https?:\/\/[^/]+/i, '')
+    .replace(/^wss?:\/\/[^/]+/i, '')
+    // `${API_BASE}/users` calls the same path as `/users`
+    .replace(/^\$\{[^}]+\}(?=\/)/, '')
+    .split('?')[0]
+    ?.split('#')[0]
+    ?.replace(/\$\{[^}]+\}/g, ':param')
+    .replace(/\{[^}]+\}/g, ':param')
+    .replace(/\/+$/, '');
+  if (!clean || !clean.startsWith('/')) return null;
+  if (clean.length < 2 || /\.(?:png|jpe?g|svg|css|js|ico|woff2?|ttf|map)$/i.test(clean))
+    return null;
+  return clean;
+}
+
+const PY_ROUTE_RE =
+  /@([\w.]+)\.(?:get|post|put|patch|delete|websocket|api_route|route)\(\s*['"]([^'"]*)['"]/g;
+const PY_ROUTER_PREFIX_RE = /\b(\w+)\s*=\s*APIRouter\([^)]*?\bprefix\s*=\s*['"]([^'"]+)['"]/g;
+const PY_MOUNT_PREFIX_RE = /\.include_router\([^)]*?\bprefix\s*=\s*['"]([^'"]+)['"]/g;
+const JS_ROUTE_RE =
+  /\b(?:app|router|server)\.(?:get|post|put|patch|delete|all|ws)\(\s*['"]([^'"]+)['"]/g;
+const PHP_ROUTE_RE = /\bRoute::(?:get|post|put|patch|delete|any)\(\s*['"]([^'"]+)['"]/g;
+
+/** Extracts HTTP/WebSocket route paths declared by a server file. */
+export function extractHttpEndpoints(ext: string, content: string): string[] {
+  const found = new Set<string>();
+  if (ext === '.py') {
+    const prefixes = new Map(
+      [...content.matchAll(PY_ROUTER_PREFIX_RE)].map((m) => [m[1] ?? '', m[2] ?? '']),
+    );
+    for (const match of content.matchAll(PY_ROUTE_RE)) {
+      const p = normalizeHttpPath(`${prefixes.get(match[1] ?? '') ?? ''}${match[2] ?? ''}`);
+      if (p) found.add(p);
+    }
+    return [...found];
+  }
+  let re: RegExp | null = null;
+  if (SCRIPT_EXTENSIONS.has(ext)) re = JS_ROUTE_RE;
+  else if (ext === '.php') re = PHP_ROUTE_RE;
+  if (!re) return [];
+  re.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(content)) !== null) {
+    const p = normalizeHttpPath(match[1] ?? '');
+    if (p) found.add(p);
+  }
+  return [...found];
+}
+
+/** Prefixes a Python app adds when it mounts routers, e.g. `include_router(x, prefix="/api")`. */
+export function extractMountPrefixes(ext: string, content: string): string[] {
+  if (ext !== '.py') return [];
+  return [...content.matchAll(PY_MOUNT_PREFIX_RE)]
+    .map((m) => normalizeHttpPath(m[1] ?? ''))
+    .filter((p) => p !== null);
+}
+
+/** True when a called path fits a declared route. Route parameters accept any one segment. */
+export function matchesEndpoint(call: string, endpoint: string): boolean {
+  const a = call.split('/');
+  const b = endpoint.split('/');
+  return a.length === b.length && b.every((part, i) => part === a[i] || part.startsWith(':'));
+}
+
+const CLIENT_HTTP_RE =
+  /(?:\bfetch|\baxios(?:\.(?:get|post|put|patch|delete))?|\bEventSource|\bWebSocket|\bapi(?:Fetch|Get|Post|Request)?)\(\s*[`'"]([^`'"\n]+)[`'"]/g;
+
+/** Extracts HTTP/WebSocket endpoint paths called by a client file. */
+export function extractHttpCalls(ext: string, content: string): string[] {
+  if (!SCRIPT_EXTENSIONS.has(ext) && !COMPONENT_EXTENSIONS.has(ext) && ext !== '.html') return [];
+  const found = new Set<string>();
+  CLIENT_HTTP_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = CLIENT_HTTP_RE.exec(content)) !== null) {
+    const p = normalizeHttpPath(match[1] ?? '');
+    if (p) found.add(p);
+  }
+  return [...found];
 }

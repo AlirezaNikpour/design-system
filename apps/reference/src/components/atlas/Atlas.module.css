@@ -645,7 +645,7 @@
 .flowGuide {
   position: absolute;
   bottom: var(--ref-space-5);
-  left: 50%;
+  left: calc(50% + (var(--atlas-left) - var(--atlas-right)) / 2);
   z-index: var(--ref-z-raised);
   display: flex;
   flex-direction: column;
@@ -835,6 +835,50 @@
   gap: var(--ref-space-2);
 }
 
+.systemMap {
+  display: grid;
+  gap: var(--ref-space-3);
+}
+
+.systemCanvas {
+  position: relative;
+  width: 100%;
+  color: var(--ref-text);
+}
+
+.systemCanvas svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.systemNode {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  border: 1px solid;
+  border-radius: var(--ref-radius-sm);
+  background-color: var(--ref-panel-solid);
+  color: var(--ref-text);
+  font-family: var(--ref-font-body);
+  font-size: var(--ref-text-2xs);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.systemNode small {
+  color: var(--ref-text-muted);
+  font-size: inherit;
+}
+
+.systemNode[aria-pressed='true'] {
+  outline: 2px solid currentcolor;
+  outline-offset: 1px;
+}
+
 .flowTitle {
   margin: 0;
   color: var(--ref-text);
@@ -976,6 +1020,11 @@
 .ghostButton:hover,
 .ghostButtonSm:hover {
   border-color: var(--ref-line-accent);
+  color: var(--ref-accent);
+}
+
+.ghostButtonSm[aria-pressed='true'] {
+  border-color: var(--ref-accent);
   color: var(--ref-accent);
 }
 
@@ -2789,7 +2838,7 @@
   .flowMobileShell {
     position: relative;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     overflow: hidden;
     border: 1px solid rgb(255 255 255 / 8%);

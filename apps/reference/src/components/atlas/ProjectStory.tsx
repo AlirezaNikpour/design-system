@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
-import type { AtlasScript, AtlasStackItem } from '@agency/atlas';
+import { useMemo, type ReactNode } from 'react';
+import { isNoisePath, type AtlasScript, type AtlasStackItem } from '@agency/atlas';
 import { roleColor } from '../../lib/role-colors';
+import { applyHideNoise } from './loader';
 import { useAtlas } from './store';
+import SystemMap from './SystemMap';
 import styles from './Atlas.module.css';
 
 const STACK_GROUPS: Array<{ id: AtlasStackItem['category']; label: string }> = [
@@ -53,9 +55,22 @@ function FileButton({ path, children }: { path: string; children?: ReactNode }) 
 
 export default function ProjectStory() {
   const manifest = useAtlas((s) => s.manifest);
+  const rawManifest = useAtlas((s) => s.rawManifest);
+  const hideNoise = useAtlas((s) => s.hideNoise);
+  const setMobilePane = useAtlas((s) => s.setMobilePane);
   const setView = useAtlas((s) => s.setView);
+  const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
+  const noiseCount = useMemo(
+    () => rawManifest?.files.filter((f) => isNoisePath(f.path)).length ?? 0,
+    [rawManifest],
+  );
   if (!manifest) return null;
-  const { story, stack, roles, metrics, flow, scripts, deployment } = manifest;
+  const openFlow = (flowId: string | null) => {
+    setView('flow');
+    if (flowId) setActiveRuntimeFlowId(flowId);
+    setMobilePane('map');
+  };
+  const { story, stack, roles, metrics, flow, scripts, deployment, insights } = manifest;
   const stackGroups = STACK_GROUPS.map((group) => ({
     ...group,
     items: stack.filter((item) => item.category === group.id),
@@ -69,6 +84,25 @@ export default function ProjectStory() {
         <h2 className={styles.inspectorTitle}>{story.headline}</h2>
       </header>
       <p className={styles.explanation}>{story.summary}</p>
+
+      {noiseCount > 0 && (
+        <div className={styles.block}>
+          <div className={styles.blockHead}>
+            <span className={styles.muted}>
+              {hideNoise
+                ? `Hid ${noiseCount.toLocaleString()} cache, backup, log, and runtime files.`
+                : `Showing ${noiseCount.toLocaleString()} cache, backup, log, and runtime files.`}
+            </span>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              onClick={() => void applyHideNoise(!hideNoise)}
+            >
+              {hideNoise ? 'Show all' : 'Hide noise'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {story.facts.length > 0 && (
         <ul className={styles.factList}>
@@ -143,11 +177,109 @@ export default function ProjectStory() {
         </ul>
       </section>
 
+      {insights && insights.systems.nodes.length > 1 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>System map</h3>
+          <p className={styles.muted}>
+            Folders grouped into systems. Lines are imports; dashed lines are HTTP calls. Pick a box
+            to see what it uses.
+          </p>
+          <SystemMap key={manifest.generatedAt} systems={insights.systems} />
+        </section>
+      )}
+
+      {insights && insights.runtimeFlows.length > 0 && (
+        <section className={styles.block}>
+          <div className={styles.blockHead}>
+            <h3 className={styles.blockTitle}>Flows traced from imports</h3>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => openFlow(null)}>
+              Open Flow
+            </button>
+          </div>
+          <p className={styles.muted}>
+            Follows import links from an entry file. This is what the code can reach, not a
+            recording of it running.
+          </p>
+          <ul className={styles.deployList}>
+            {insights.runtimeFlows.map((rf) => (
+              <li key={rf.id} className={styles.deployCard}>
+                <div className={styles.blockHead}>
+                  <span className={styles.flowLabel}>{rf.label}</span>
+                  <button
+                    type="button"
+                    className={styles.ghostButtonSm}
+                    onClick={() => openFlow(rf.id)}
+                  >
+                    Step through
+                  </button>
+                </div>
+                <span className={styles.muted}>
+                  {rf.steps
+                    .map((s) => `${s.label}${s.safetyGated ? ' [guarded]' : ''}`)
+                    .join(' → ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {insights && insights.safety.guards.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Safety &amp; guardrails</h3>
+          <p className={styles.muted}>
+            Matched by file name: auth, approval, path check, and audit files.{' '}
+            {insights.safety.protectedPaths.length} file
+            {insights.safety.protectedPaths.length === 1 ? ' imports' : 's import'} one directly. A
+            missing import is a prompt to check, not proof of a gap.
+          </p>
+          <ul className={styles.linkList}>
+            {insights.safety.guards.slice(0, 6).map((g) => (
+              <li key={g.path} className={styles.metricRow}>
+                <FileButton path={g.path} />
+                <span className={styles.count}>
+                  {g.category} · {g.dependents}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {insights.safety.unprotectedEntries.length > 0 && (
+            <>
+              <p className={styles.muted}>
+                Entry/tool files without a direct guard import (
+                {insights.safety.unprotectedEntries.length}):
+              </p>
+              <ul className={styles.linkList}>
+                {insights.safety.unprotectedEntries.slice(0, 5).map((path) => (
+                  <li key={path}>
+                    <FileButton path={path} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {insights && insights.hotspots.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Hotspots &amp; refactor candidates</h3>
+          <ul className={styles.stepList}>
+            {insights.hotspots.slice(0, 8).map((h) => (
+              <li key={h.path}>
+                <FileButton path={h.path} />
+                <span className={styles.muted}>{h.reasons.join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {flow.stages.length > 1 && (
         <section className={styles.block}>
           <div className={styles.blockHead}>
             <h3 className={styles.blockTitle}>How data flows</h3>
-            <button type="button" className={styles.ghostButtonSm} onClick={() => setView('flow')}>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => openFlow(null)}>
               View in 3D
             </button>
           </div>

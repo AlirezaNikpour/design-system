@@ -119,6 +119,11 @@ function listNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
 }
 
+export function deployPlan(targets: readonly AtlasDeploymentTarget[]): string {
+  if (targets.length === 0) return '';
+  return `This project ships with ${listNames(targets.map((target) => target.name))}. The files on each card are what a build or host reads.`;
+}
+
 /** Reads hosting, container, pipeline, and infrastructure files into a deploy plan. */
 export function detectDeployment(files: ReadonlyMap<string, string | null>): AtlasDeployment {
   const paths = [...files.keys()].sort();
@@ -246,10 +251,5 @@ export function detectDeployment(files: ReadonlyMap<string, string | null>): Atl
     files: kubernetes,
   });
 
-  const plan =
-    targets.length === 0
-      ? ''
-      : `This project ships with ${listNames(targets.map((target) => target.name))}. The files on each card are what a build or host reads.`;
-
-  return { targets, plan };
+  return { targets, plan: deployPlan(targets) };
 }

@@ -1,17 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const ATLAS_MOBILE_MQ = '(width <= 860px)';
 
+function subscribe(onChange: () => void) {
+  const query = window.matchMedia(ATLAS_MOBILE_MQ);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** False while hydrating, because the server always renders the desktop layout. */
 export function useMobileAtlas(): boolean {
-  const [mobile, setMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(ATLAS_MOBILE_MQ).matches,
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(ATLAS_MOBILE_MQ).matches,
+    () => false,
   );
-  useEffect(() => {
-    const mq = window.matchMedia(ATLAS_MOBILE_MQ);
-    const apply = () => setMobile(mq.matches);
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, []);
-  return mobile;
 }

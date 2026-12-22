@@ -1,4 +1,4 @@
-import type { AtlasManifest } from '@agency/atlas';
+import type { AtlasManifest, AtlasFlowStage } from '@agency/atlas';
 import { roleColor } from '../../../lib/role-colors';
 import type { AtlasIndex, TreeDensity } from '../store';
 
@@ -239,15 +239,34 @@ export const LANE_COLORS = [
   '#8bf7a0',
 ];
 
+/** Stages of the selected traced flow, or the project's layers when none is selected. */
+export function flowStagesFor(manifest: AtlasManifest, flowId: string | null): FlowStageInput[] {
+  const traced = flowId ? manifest.insights?.runtimeFlows.find((f) => f.id === flowId) : undefined;
+  if (!traced) return manifest.flow.stages;
+  return traced.steps.map((step) => ({
+    id: step.id,
+    label: step.label,
+    description: step.safetyGated
+      ? 'At least one file here is a guard or imports one (auth, approval, path check, or audit).'
+      : 'No file here imports a guard directly.',
+    files: step.files,
+  }));
+}
+
+export type FlowStageInput = Pick<AtlasFlowStage, 'id' | 'label' | 'description' | 'files'>;
+
 /** Lanes left to right in data-flow order, each holding a grid of its real files. */
-export function computeFlowLayout(manifest: AtlasManifest): {
+export function computeFlowLayout(
+  manifest: AtlasManifest,
+  source: readonly FlowStageInput[] = manifest.flow.stages,
+): {
   stages: FlowStage3D[];
   links: Array<[string, string]>;
 } {
   const byPath = new Map(manifest.files.map((f) => [f.path, f]));
-  const n = manifest.flow.stages.length;
+  const n = source.length;
   const GAP = 13;
-  const stages = manifest.flow.stages.map<FlowStage3D>((stage, i) => {
+  const stages = source.map<FlowStage3D>((stage, i) => {
     const files = stage.files.slice(0, MAX_FILES_PER_STAGE);
     const cols = Math.max(1, Math.ceil(Math.sqrt(files.length / 1.6)));
     const rows = Math.max(1, Math.ceil(files.length / cols));
