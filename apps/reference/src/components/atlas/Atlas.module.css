@@ -1271,6 +1271,7 @@
   overflow-y: auto;
   padding: var(--ref-space-5);
   overscroll-behavior: contain;
+  overflow-wrap: anywhere;
 }
 
 .inspectorHead {
@@ -2117,6 +2118,13 @@
 
   .app:not([data-desktop-right='collapsed']) {
     --atlas-right: 320px;
+  }
+}
+
+/* Keeps in-canvas labels, which carry large inline z-indexes, below the side panels. */
+@media (width > 860px) {
+  .stage {
+    isolation: isolate;
   }
 }
 
