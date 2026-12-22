@@ -1,8 +1,8 @@
 /* Layout: the 3D stage fills the viewport; panels float above it as glass cards */
 .app {
   --atlas-top: 84px;
-  --atlas-left: 300px;
-  --atlas-right: 390px;
+  --atlas-left: clamp(220px, 22vw, 300px);
+  --atlas-right: clamp(280px, 30vw, 390px);
 
   position: relative;
   display: grid;
@@ -169,7 +169,7 @@
 
 .desktopAsideBody {
   display: grid;
-  grid-template-rows: 1fr;
+  grid-template-rows: minmax(0, 1fr);
   flex: 1 1 auto;
   min-height: 0;
   opacity: 1;
@@ -789,6 +789,7 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
   animation: atlasPanelIn var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
@@ -1250,7 +1251,9 @@
 }
 
 .panelBody {
-  flex: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
@@ -1259,9 +1262,12 @@
 .story,
 .ask {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--ref-space-4);
   height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: var(--ref-space-5);
   overscroll-behavior: contain;
