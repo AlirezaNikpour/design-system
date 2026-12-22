@@ -33,12 +33,18 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
       <fog attach="fog" args={['#05060a', 140, 520]} />
       <Starfield reduced={reduced} />
       {manifest && view === 'galaxy' && positions && (
-        <Galaxy key={manifest.generatedAt} reduced={reduced} lowTier={lowTier} />
+        <Galaxy
+          key={`${manifest.generatedAt}-${manifest.totalFiles}`}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
       )}
       {manifest && view === 'tree' && treeMap === '3d' && (
-        <TreeScene key={manifest.generatedAt} reduced={reduced} />
+        <TreeScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
       )}
-      {manifest && view === 'flow' && <FlowScene key={manifest.generatedAt} reduced={reduced} />}
+      {manifest && view === 'flow' && (
+        <FlowScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
+      )}
       <OrbitControls
         makeDefault
         enableDamping

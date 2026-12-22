@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
-import type { AtlasScript, AtlasStackItem } from '@agency/atlas';
+import { useMemo, type ReactNode } from 'react';
+import { isNoisePath, type AtlasScript, type AtlasStackItem } from '@agency/atlas';
 import { roleColor } from '../../lib/role-colors';
+import { applyHideNoise } from './loader';
 import { useAtlas } from './store';
+import SystemMap from './SystemMap';
 import styles from './Atlas.module.css';
 
 const STACK_GROUPS: Array<{ id: AtlasStackItem['category']; label: string }> = [
@@ -55,12 +57,20 @@ export default function ProjectStory() {
   const manifest = useAtlas((s) => s.manifest);
   const rawManifest = useAtlas((s) => s.rawManifest);
   const hideNoise = useAtlas((s) => s.hideNoise);
-  const setHideNoise = useAtlas((s) => s.setHideNoise);
+  const setMobilePane = useAtlas((s) => s.setMobilePane);
   const setView = useAtlas((s) => s.setView);
   const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
+  const noiseCount = useMemo(
+    () => rawManifest?.files.filter((f) => isNoisePath(f.path)).length ?? 0,
+    [rawManifest],
+  );
   if (!manifest) return null;
+  const openFlow = (flowId: string | null) => {
+    setView('flow');
+    if (flowId) setActiveRuntimeFlowId(flowId);
+    setMobilePane('map');
+  };
   const { story, stack, roles, metrics, flow, scripts, deployment, insights } = manifest;
-  const noiseCount = rawManifest?.insights?.noiseCount ?? insights?.noiseCount ?? 0;
   const stackGroups = STACK_GROUPS.map((group) => ({
     ...group,
     items: stack.filter((item) => item.category === group.id),
@@ -86,7 +96,7 @@ export default function ProjectStory() {
             <button
               type="button"
               className={styles.ghostButtonSm}
-              onClick={() => setHideNoise(!hideNoise)}
+              onClick={() => void applyHideNoise(!hideNoise)}
             >
               {hideNoise ? 'Show all' : 'Hide noise'}
             </button>
@@ -170,47 +180,26 @@ export default function ProjectStory() {
       {insights && insights.systems.nodes.length > 1 && (
         <section className={styles.block}>
           <h3 className={styles.blockTitle}>System map</h3>
-          <ul className={styles.deployList}>
-            {insights.systems.nodes.slice(0, 12).map((sys) => {
-              const out = insights.systems.edges
-                .filter((e) => e.from === sys.id)
-                .slice(0, 3);
-              const focusPath = sys.entryPoints[0] ?? sys.files[0];
-              return (
-                <li key={sys.id} className={styles.deployCard}>
-                  <span className={styles.deployKind}>{sys.kind}</span>
-                  <span className={styles.flowLabel}>{sys.label}</span>
-                  <span className={styles.muted}>
-                    {sys.files.length} file{sys.files.length === 1 ? '' : 's'} ·{' '}
-                    {sys.totalLines.toLocaleString()} lines
-                  </span>
-                  {out.length > 0 && (
-                    <span className={styles.muted}>
-                      Calls:{' '}
-                      {out
-                        .map((e) => {
-                          const target = insights.systems.nodes.find((n) => n.id === e.to);
-                          return `${target?.label ?? e.to}${e.kind === 'http' ? ' (HTTP)' : ''}`;
-                        })
-                        .join(', ')}
-                    </span>
-                  )}
-                  {focusPath && <FileButton path={focusPath} />}
-                </li>
-              );
-            })}
-          </ul>
+          <p className={styles.muted}>
+            Folders grouped into systems. Lines are imports; dashed lines are HTTP calls. Pick a box
+            to see what it uses.
+          </p>
+          <SystemMap key={manifest.generatedAt} systems={insights.systems} />
         </section>
       )}
 
       {insights && insights.runtimeFlows.length > 0 && (
         <section className={styles.block}>
           <div className={styles.blockHead}>
-            <h3 className={styles.blockTitle}>Runtime flows</h3>
-            <button type="button" className={styles.ghostButtonSm} onClick={() => setView('flow')}>
+            <h3 className={styles.blockTitle}>Flows traced from imports</h3>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => openFlow(null)}>
               Open Flow
             </button>
           </div>
+          <p className={styles.muted}>
+            Follows import links from an entry file. This is what the code can reach, not a
+            recording of it running.
+          </p>
           <ul className={styles.deployList}>
             {insights.runtimeFlows.map((rf) => (
               <li key={rf.id} className={styles.deployCard}>
@@ -219,16 +208,15 @@ export default function ProjectStory() {
                   <button
                     type="button"
                     className={styles.ghostButtonSm}
-                    onClick={() => {
-                      setView('flow');
-                      setActiveRuntimeFlowId(rf.id);
-                    }}
+                    onClick={() => openFlow(rf.id)}
                   >
                     Step through
                   </button>
                 </div>
                 <span className={styles.muted}>
-                  {rf.steps.map((s) => `${s.label}${s.safetyGated ? ' [guarded]' : ''}`).join(' → ')}
+                  {rf.steps
+                    .map((s) => `${s.label}${s.safetyGated ? ' [guarded]' : ''}`)
+                    .join(' → ')}
                 </span>
               </li>
             ))}
@@ -240,10 +228,10 @@ export default function ProjectStory() {
         <section className={styles.block}>
           <h3 className={styles.blockTitle}>Safety &amp; guardrails</h3>
           <p className={styles.muted}>
-            {insights.safety.guards.length} guard module
-            {insights.safety.guards.length === 1 ? '' : 's'} protecting{' '}
+            Matched by file name: auth, approval, path check, and audit files.{' '}
             {insights.safety.protectedPaths.length} file
-            {insights.safety.protectedPaths.length === 1 ? '' : 's'}.
+            {insights.safety.protectedPaths.length === 1 ? ' imports' : 's import'} one directly. A
+            missing import is a prompt to check, not proof of a gap.
           </p>
           <ul className={styles.linkList}>
             {insights.safety.guards.slice(0, 6).map((g) => (
@@ -258,7 +246,8 @@ export default function ProjectStory() {
           {insights.safety.unprotectedEntries.length > 0 && (
             <>
               <p className={styles.muted}>
-                Entry/tool files without a direct guard import ({insights.safety.unprotectedEntries.length}):
+                Entry/tool files without a direct guard import (
+                {insights.safety.unprotectedEntries.length}):
               </p>
               <ul className={styles.linkList}>
                 {insights.safety.unprotectedEntries.slice(0, 5).map((path) => (
@@ -290,7 +279,7 @@ export default function ProjectStory() {
         <section className={styles.block}>
           <div className={styles.blockHead}>
             <h3 className={styles.blockTitle}>How data flows</h3>
-            <button type="button" className={styles.ghostButtonSm} onClick={() => setView('flow')}>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => openFlow(null)}>
               View in 3D
             </button>
           </div>

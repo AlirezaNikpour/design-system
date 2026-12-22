@@ -1,5 +1,6 @@
-import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { Html } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type ComponentProps, type RefObject } from 'react';
 import * as THREE from 'three';
 
 const PULSE_VERTEX = /* glsl */ `
@@ -178,4 +179,17 @@ export function Starfield({ reduced }: { reduced: boolean }) {
 export function hexToRgb(hex: string): [number, number, number] {
   const c = new THREE.Color(hex);
   return [c.r, c.g, c.b];
+}
+
+/**
+ * drei's `Html` with a fixed parent. By default its parent changes once pointer events connect,
+ * which mounts a second React root on the same node and crashes when the first one unmounts.
+ */
+export function SceneLabel(props: Omit<ComponentProps<typeof Html>, 'portal' | 'ref'>) {
+  const canvas = useThree((s) => s.gl.domElement);
+  const portal = useMemo(
+    () => ({ current: canvas.parentElement }) as RefObject<HTMLElement>,
+    [canvas],
+  );
+  return <Html {...props} portal={portal} />;
 }

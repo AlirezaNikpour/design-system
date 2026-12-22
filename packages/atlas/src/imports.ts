@@ -325,29 +325,42 @@ function normalizeHttpPath(raw: string): string | null {
     .trim()
     .replace(/^https?:\/\/[^/]+/i, '')
     .replace(/^wss?:\/\/[^/]+/i, '')
+    // `${API_BASE}/users` calls the same path as `/users`
+    .replace(/^\$\{[^}]+\}(?=\/)/, '')
     .split('?')[0]
     ?.split('#')[0]
     ?.replace(/\$\{[^}]+\}/g, ':param')
     .replace(/\{[^}]+\}/g, ':param')
     .replace(/\/+$/, '');
   if (!clean || !clean.startsWith('/')) return null;
-  if (clean.length < 2 || /\.(?:png|jpe?g|svg|css|js|ico|woff2?|ttf|map)$/i.test(clean)) return null;
+  if (clean.length < 2 || /\.(?:png|jpe?g|svg|css|js|ico|woff2?|ttf|map)$/i.test(clean))
+    return null;
   return clean;
 }
 
 const PY_ROUTE_RE =
-  /@[\w.]+\.(?:get|post|put|patch|delete|websocket|api_route|route)\(\s*['"]([^'"]+)['"]/g;
+  /@([\w.]+)\.(?:get|post|put|patch|delete|websocket|api_route|route)\(\s*['"]([^'"]*)['"]/g;
+const PY_ROUTER_PREFIX_RE = /\b(\w+)\s*=\s*APIRouter\([^)]*?\bprefix\s*=\s*['"]([^'"]+)['"]/g;
+const PY_MOUNT_PREFIX_RE = /\.include_router\([^)]*?\bprefix\s*=\s*['"]([^'"]+)['"]/g;
 const JS_ROUTE_RE =
   /\b(?:app|router|server)\.(?:get|post|put|patch|delete|all|ws)\(\s*['"]([^'"]+)['"]/g;
-const PHP_ROUTE_RE =
-  /\bRoute::(?:get|post|put|patch|delete|any)\(\s*['"]([^'"]+)['"]/g;
+const PHP_ROUTE_RE = /\bRoute::(?:get|post|put|patch|delete|any)\(\s*['"]([^'"]+)['"]/g;
 
 /** Extracts HTTP/WebSocket route paths declared by a server file. */
 export function extractHttpEndpoints(ext: string, content: string): string[] {
   const found = new Set<string>();
+  if (ext === '.py') {
+    const prefixes = new Map(
+      [...content.matchAll(PY_ROUTER_PREFIX_RE)].map((m) => [m[1] ?? '', m[2] ?? '']),
+    );
+    for (const match of content.matchAll(PY_ROUTE_RE)) {
+      const p = normalizeHttpPath(`${prefixes.get(match[1] ?? '') ?? ''}${match[2] ?? ''}`);
+      if (p) found.add(p);
+    }
+    return [...found];
+  }
   let re: RegExp | null = null;
-  if (ext === '.py') re = PY_ROUTE_RE;
-  else if (SCRIPT_EXTENSIONS.has(ext)) re = JS_ROUTE_RE;
+  if (SCRIPT_EXTENSIONS.has(ext)) re = JS_ROUTE_RE;
   else if (ext === '.php') re = PHP_ROUTE_RE;
   if (!re) return [];
   re.lastIndex = 0;
@@ -357,6 +370,21 @@ export function extractHttpEndpoints(ext: string, content: string): string[] {
     if (p) found.add(p);
   }
   return [...found];
+}
+
+/** Prefixes a Python app adds when it mounts routers, e.g. `include_router(x, prefix="/api")`. */
+export function extractMountPrefixes(ext: string, content: string): string[] {
+  if (ext !== '.py') return [];
+  return [...content.matchAll(PY_MOUNT_PREFIX_RE)]
+    .map((m) => normalizeHttpPath(m[1] ?? ''))
+    .filter((p) => p !== null);
+}
+
+/** True when a called path fits a declared route. Route parameters accept any one segment. */
+export function matchesEndpoint(call: string, endpoint: string): boolean {
+  const a = call.split('/');
+  const b = endpoint.split('/');
+  return a.length === b.length && b.every((part, i) => part === a[i] || part.startsWith(':'));
 }
 
 const CLIENT_HTTP_RE =

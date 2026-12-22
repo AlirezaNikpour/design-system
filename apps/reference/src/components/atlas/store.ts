@@ -85,8 +85,8 @@ export interface FocusTarget {
 
 interface AtlasState {
   manifest: AtlasManifest | null;
+  /** The project as loaded, before noise files are hidden. */
   rawManifest: AtlasManifest | null;
-  rawPositions: Float32Array | null;
   hideNoise: boolean;
   index: AtlasIndex | null;
   origin: AtlasOrigin | null;
@@ -165,29 +165,9 @@ function defaultExpanded(manifest: AtlasManifest): Set<string> {
   return open;
 }
 
-function projectPositions(
-  rawManifest: AtlasManifest,
-  activeManifest: AtlasManifest,
-  rawPositions: Float32Array | null,
-): Float32Array | null {
-  if (!rawPositions) return null;
-  if (rawManifest.files.length === activeManifest.files.length) return rawPositions;
-  const rawIndex = new Map(rawManifest.files.map((f, i) => [f.path, i]));
-  const out = new Float32Array(activeManifest.files.length * 3);
-  activeManifest.files.forEach((f, idx) => {
-    const src = rawIndex.get(f.path);
-    if (src === undefined) return;
-    out[idx * 3] = rawPositions[src * 3] ?? 0;
-    out[idx * 3 + 1] = rawPositions[src * 3 + 1] ?? 0;
-    out[idx * 3 + 2] = rawPositions[src * 3 + 2] ?? 0;
-  });
-  return out;
-}
-
 export const useAtlas = create<AtlasState>((set, get) => ({
   manifest: null,
   rawManifest: null,
-  rawPositions: null,
   hideNoise: true,
   index: null,
   origin: null,
@@ -215,15 +195,24 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   desktopAside: { left: 'expanded', right: 'expanded' },
   mobileDetailGlow: false,
 
-  setProject: ({ manifest, origin, positions, sources, sourcesUrl = null, githubProject = null }) => {
+  setProject: ({
+    manifest,
+    origin,
+    positions,
+    sources,
+    sourcesUrl = null,
+    githubProject = null,
+  }) => {
     const hideNoise = get().hideNoise;
-    const enrichedRaw = manifest.insights ? manifest : { ...manifest, insights: deriveInsights(manifest) };
+    const enrichedRaw = manifest.insights
+      ? manifest
+      : { ...manifest, insights: deriveInsights(manifest) };
     const active = hideNoise ? filterCleanManifest(enrichedRaw) : enrichedRaw;
-    const activePositions = projectPositions(enrichedRaw, active, positions);
+    // Cached layouts from before a filter change no longer line up with the file list
+    const activePositions = positions?.length === active.files.length * 3 ? positions : null;
     set({
       manifest: active,
       rawManifest: enrichedRaw,
-      rawPositions: positions,
       index: buildIndex(active),
       origin,
       positions: activePositions,
@@ -248,21 +237,15 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       mobileDetailGlow: false,
     });
   },
-  setPositions: (positions) =>
-    set((state) => ({
-      positions:
-        state.rawManifest && state.manifest
-          ? projectPositions(state.rawManifest, state.manifest, positions)
-          : positions,
-      rawPositions: positions,
-    })),
+  setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
   setShareTarget: (shareTarget) => set({ shareTarget }),
-  setView: (view) => set({ view, flowStep: null }),
+  setView: (view) => set({ view, flowStep: null, activeRuntimeFlowId: null }),
   setFlowStep: (flowStep) => set({ flowStep }),
-  setActiveRuntimeFlowId: (activeRuntimeFlowId) => set({ activeRuntimeFlowId, flowStep: 0 }),
+  setActiveRuntimeFlowId: (activeRuntimeFlowId) =>
+    set({ activeRuntimeFlowId, flowStep: activeRuntimeFlowId ? 0 : null }),
   setHideNoise: (hideNoise) => {
-    const { rawManifest, rawPositions } = get();
+    const { rawManifest } = get();
     if (!rawManifest) {
       set({ hideNoise });
       return;
@@ -272,11 +255,13 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       hideNoise,
       manifest: active,
       index: buildIndex(active),
-      positions: projectPositions(rawManifest, active, rawPositions),
+      positions: null,
       expanded: defaultExpanded(active),
       selected: null,
+      hovered: null,
       flowStep: null,
       activeRuntimeFlowId: null,
+      treeDensity: active.totalFiles > 200 ? 'compact' : 'files',
     });
   },
   setTreeDensity: (treeDensity) => set({ treeDensity }),

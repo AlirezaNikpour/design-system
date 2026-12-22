@@ -7,7 +7,10 @@ import {
 } from '../src/index.ts';
 
 const SAMPLE_ASSISTANT: AtlasInputFile[] = [
-  { path: 'pyproject.toml', content: '[project]\nname = "local-assistant"\ndependencies = ["fastapi"]\n' },
+  {
+    path: 'pyproject.toml',
+    content: '[project]\nname = "local-assistant"\ndependencies = ["fastapi"]\n',
+  },
   { path: '.uv-cache/archive-v0/pkg/foo.py', content: 'x = 1\n' },
   { path: 'backups/20261221/backend/api/app.py', content: 'from backend.core import config\n' },
   { path: 'logs/runtime.log', content: 'started\n' },
@@ -80,7 +83,8 @@ describe('clean filtering, HTTP bridges, and architectural insights', () => {
     expect(conv?.imports).toContain('backend/tools/registry.py');
 
     const httpEdge = manifest.edges.find(
-      (e) => e.from === 'frontend/pages/app.js' && e.to === 'backend/api/app.py' && e.kind === 'http',
+      (e) =>
+        e.from === 'frontend/pages/app.js' && e.to === 'backend/api/app.py' && e.kind === 'http',
     );
     expect(httpEdge).toBeDefined();
   });
@@ -89,7 +93,12 @@ describe('clean filtering, HTTP bridges, and architectural insights', () => {
     const manifest = analyzeProject(SAMPLE_ASSISTANT);
     const insights = manifest.insights!;
     expect(insights.systems.nodes.map((n) => n.id)).toEqual(
-      expect.arrayContaining(['backend/api', 'backend/services', 'backend/tools', 'frontend/pages']),
+      expect.arrayContaining([
+        'backend/api',
+        'backend/services',
+        'backend/tools',
+        'frontend/pages',
+      ]),
     );
     expect(
       insights.systems.edges.some(
@@ -110,7 +119,9 @@ describe('clean filtering, HTTP bridges, and architectural insights', () => {
     expect(insights.safety.protectedPaths).toContain('backend/tools/registry.py');
     expect(insights.safety.unprotectedEntries).toContain('backend/tools/unprotected_tool.py');
 
-    const largeHotspot = insights.hotspots.find((h) => h.path === 'backend/services/conversation.py');
+    const largeHotspot = insights.hotspots.find(
+      (h) => h.path === 'backend/services/conversation.py',
+    );
     expect(largeHotspot).toBeDefined();
     expect(largeHotspot?.reasons.some((r) => r.includes('consider splitting'))).toBe(true);
   });
@@ -122,5 +133,38 @@ describe('clean filtering, HTTP bridges, and architectural insights', () => {
     const cleaned = filterCleanManifest(noisy);
     expect(cleaned.files.some((f) => f.path.startsWith('backups/'))).toBe(false);
     expect(cleaned.insights?.noiseCount).toBeGreaterThan(0);
+  });
+
+  it('keeps source folders that share a name with runtime folders', () => {
+    expect(isNoisePath('src/logs/reader.ts')).toBe(false);
+    expect(isNoisePath('app/tmp/store.py')).toBe(false);
+    expect(isNoisePath('logs/runtime.log')).toBe(true);
+  });
+
+  it('describes only the visible files after noise is removed', () => {
+    const noisy = analyzeProject(SAMPLE_ASSISTANT, { includeNoise: true });
+    const cleaned = filterCleanManifest(noisy);
+    expect(cleaned.story.facts[0]).toContain(`${cleaned.files.length} files scanned`);
+    expect(cleaned.folders.find((f) => f.path === '.')?.fileCount).toBe(cleaned.files.length);
+    expect(JSON.stringify(cleaned.story)).not.toMatch(/\.uv-cache|backups/);
+  });
+
+  it('matches HTTP calls through router prefixes without guessing at partial paths', () => {
+    const { edges } = analyzeProject([
+      {
+        path: 'api/users.py',
+        content:
+          'router = APIRouter(prefix="/users")\n@router.get("/{user_id}")\ndef one(): pass\n',
+      },
+      { path: 'api/chat.py', content: '@router.post("/chat")\ndef chat(): pass\n' },
+      { path: 'api/app.py', content: 'app.include_router(users.router, prefix="/api")\n' },
+      { path: 'web/user.js', content: 'fetch(`${BASE}/api/users/${id}`);\n' },
+      { path: 'web/chat.js', content: 'fetch("/api/chat");\n' },
+      { path: 'web/other.js', content: 'fetch("/api/chat/history/all");\n' },
+    ]);
+    expect(edges.filter((e) => e.kind === 'http').map((e) => [e.from, e.to])).toEqual([
+      ['web/chat.js', 'api/chat.py'],
+      ['web/user.js', 'api/users.py'],
+    ]);
   });
 });

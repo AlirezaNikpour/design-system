@@ -1,8 +1,14 @@
 import { analyzeProject, type AtlasInputFile } from '@agency/atlas';
 import { describe, expect, it } from 'vitest';
 import { computeGalaxyLayout } from './layout';
+import { applyHideNoise, loadSnapshot } from './loader';
 import { layoutInputFor } from './pipeline';
-import { computeFlowLayout, computeTree2DLayout, computeTreeLayout } from './scene/layouts';
+import {
+  computeFlowLayout,
+  flowStagesFor,
+  computeTree2DLayout,
+  computeTreeLayout,
+} from './scene/layouts';
 import { parseSnapshot } from './snapshot';
 import { buildIndex, useAtlas } from './store';
 
@@ -147,5 +153,41 @@ describe('Atlas client helpers', () => {
     expect(useAtlas.getState().origin).toBe('drop');
     expect(useAtlas.getState().githubProject).toBeNull();
     expect(useAtlas.getState().shareTarget).toBeNull();
+  });
+
+  it('opens a snapshot that contains noise files, and re-arranges when they are shown', async () => {
+    const noisy = analyzeProject([...FILES, { path: 'backups/old/a.py', content: 'x = 1\n' }], {
+      projectName: 'noisy',
+      includeNoise: true,
+    });
+    const { insights: _insights, ...older } = noisy;
+    const text = JSON.stringify({
+      format: 'agency-atlas-snapshot',
+      version: 1,
+      exportedAt: noisy.generatedAt,
+      manifest: older,
+    });
+    await loadSnapshot(new File([text], 'noisy.atlas.json'));
+    const hidden = useAtlas.getState();
+    expect(hidden.status.phase).toBe('ready');
+    expect(hidden.manifest?.totalFiles).toBe(FILES.length);
+    expect(hidden.positions).toHaveLength(FILES.length * 3);
+
+    await applyHideNoise(false);
+    const shown = useAtlas.getState();
+    expect(shown.status.phase).toBe('ready');
+    expect(shown.positions).toHaveLength((FILES.length + 1) * 3);
+    await applyHideNoise(true);
+  });
+
+  it('draws the selected traced flow instead of the default layers', () => {
+    const traced = analyzeProject([
+      { path: 'src/api/chat.ts', content: "import { run } from '../services/run';\nrun();\n" },
+      { path: 'src/services/run.ts', content: 'export const run = () => null;\n' },
+    ]);
+    const flow = traced.insights!.runtimeFlows[0]!;
+    const { stages } = computeFlowLayout(traced, flowStagesFor(traced, flow.id));
+    expect(stages.map((s) => s.label)).toEqual(flow.steps.map((s) => s.label));
+    expect(flowStagesFor(traced, null)).toBe(traced.flow.stages);
   });
 });

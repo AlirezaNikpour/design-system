@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { LANE_COLORS } from './scene/layouts';
+import { flowStagesFor, LANE_COLORS } from './scene/layouts';
 import { useReducedMotion } from './scene/capabilities';
 import { useAtlas } from './store';
 import { useMobileAtlas } from './useMobileAtlas';
@@ -77,20 +77,14 @@ export default function FlowGuide() {
 
   const runtimeFlows = manifest?.insights?.runtimeFlows ?? [];
   const activeRuntimeFlow = activeRuntimeFlowId
-    ? runtimeFlows.find((f) => f.id === activeRuntimeFlowId) ?? null
+    ? (runtimeFlows.find((f) => f.id === activeRuntimeFlowId) ?? null)
     : null;
 
-  const stages = useMemo(() => {
-    if (activeRuntimeFlow) {
-      return activeRuntimeFlow.steps.map((s) => ({
-        id: s.id,
-        label: s.safetyGated ? `${s.label} [guarded]` : s.label,
-        description: `${activeRuntimeFlow.description} Subsystem: ${s.subsystem}${s.safetyGated ? ' (safety-gated).' : '.'}`,
-        files: s.files,
-      }));
-    }
-    return manifest?.flow.stages ?? [];
-  }, [activeRuntimeFlow, manifest]);
+  const stages = useMemo(
+    () => (manifest ? flowStagesFor(manifest, activeRuntimeFlowId) : []),
+    [activeRuntimeFlowId, manifest],
+  );
+  const unit = activeRuntimeFlow ? 'Step' : 'Layer';
 
   /** Import counts between each pair of layers, regardless of direction. */
   const pairCounts = useMemo(() => {
@@ -136,7 +130,7 @@ export default function FlowGuide() {
       <div className={styles.flowDetail} aria-live="polite">
         <div className={styles.flowDetailHead}>
           <p className={styles.flowKicker}>
-            Layer {step + 1} of {stages.length}
+            {unit} {step + 1} of {stages.length}
           </p>
           <div className={styles.flowStepButtons}>
             <button
@@ -168,7 +162,7 @@ export default function FlowGuide() {
         <p className={styles.flowText}>{current.description}</p>
         <ul className={styles.flowLinks}>
           <li>
-            <strong>{current.files.length}</strong> files in this layer
+            <strong>{current.files.length}</strong> files in this {unit.toLowerCase()}
           </li>
           {prev && (
             <li>
@@ -235,6 +229,30 @@ export default function FlowGuide() {
     </ol>
   );
 
+  const modes = runtimeFlows.length > 0 && (
+    <div className={styles.flowStepButtons} role="group" aria-label="Flow mode">
+      <button
+        type="button"
+        className={styles.ghostButtonSm}
+        aria-pressed={!activeRuntimeFlow}
+        onClick={() => setActiveRuntimeFlowId(null)}
+      >
+        Layers
+      </button>
+      {runtimeFlows.map((rf) => (
+        <button
+          key={rf.id}
+          type="button"
+          className={styles.ghostButtonSm}
+          aria-pressed={activeRuntimeFlow?.id === rf.id}
+          onClick={() => setActiveRuntimeFlowId(rf.id)}
+        >
+          {rf.label}
+        </button>
+      ))}
+    </div>
+  );
+
   const panel = (
     <aside
       ref={rootRef}
@@ -251,35 +269,14 @@ export default function FlowGuide() {
         <div className={styles.flowHeader}>
           <p className={styles.flowKicker}>How this project flows</p>
           <p className={styles.flowSource}>{sourceNote}</p>
-          {runtimeFlows.length > 0 && (
-            <div className={styles.flowStepButtons} role="group" aria-label="Flow mode">
-              <button
-                type="button"
-                className={styles.ghostButtonSm}
-                aria-pressed={!activeRuntimeFlow}
-                onClick={() => setActiveRuntimeFlowId(null)}
-              >
-                Layers
-              </button>
-              {runtimeFlows.map((rf) => (
-                <button
-                  key={rf.id}
-                  type="button"
-                  className={styles.ghostButtonSm}
-                  aria-pressed={activeRuntimeFlow?.id === rf.id}
-                  onClick={() => setActiveRuntimeFlowId(rf.id)}
-                >
-                  {rf.label}
-                </button>
-              ))}
-            </div>
-          )}
+          {modes}
         </div>
       )}
 
       {mobile ? (
         <>
-          <p className={styles.flowLayersLabel}>Layers · swipe</p>
+          {modes}
+          <p className={styles.flowLayersLabel}>{unit}s · swipe</p>
           <div className={styles.flowMobileShell}>
             <div className={styles.flowMobileRailSlot}>{rail}</div>
             {step !== null && detail && (

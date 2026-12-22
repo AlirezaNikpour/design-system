@@ -20,11 +20,11 @@ function fail(error: unknown) {
   });
 }
 
-async function finishWithLayout(
-  manifest: AtlasManifest,
-  origin: AtlasOrigin,
-  sources: Record<string, string> | null,
-) {
+/** Lays out the visible files. Resolves null when a newer load or filter change replaced them. */
+async function layoutActive(): Promise<Float32Array | null> {
+  // The store hides noise files, so its manifest can differ from the one that was loaded
+  const manifest = store().manifest;
+  if (!manifest) return null;
   store().setStatus({
     phase: 'layout',
     message: `Arranging ${manifest.totalFiles} files in 3D…`,
@@ -35,6 +35,26 @@ async function finishWithLayout(
   if (store().manifest !== manifest) return null;
   store().setPositions(positions);
   store().setStatus({ phase: 'ready', message: `${manifest.projectName} is ready.`, progress: 1 });
+  return positions;
+}
+
+/** Shows or hides cache, backup, and log files, then arranges what is left. */
+export async function applyHideNoise(hide: boolean) {
+  try {
+    store().setHideNoise(hide);
+    await layoutActive();
+  } catch (error) {
+    fail(error);
+  }
+}
+
+async function finishWithLayout(
+  manifest: AtlasManifest,
+  origin: AtlasOrigin,
+  sources: Record<string, string> | null,
+) {
+  const positions = await layoutActive();
+  if (!positions) return null;
   if (origin === 'drop' || origin === 'snapshot' || origin === 'github') {
     void saveLastProject({
       manifest,
@@ -187,7 +207,7 @@ export async function restoreLastProject(): Promise<boolean> {
     sources: cached.sources,
     githubProject,
   });
-  if (cached.positions && cached.positions.length === cached.manifest.files.length * 3) {
+  if (store().positions) {
     store().setStatus({
       phase: 'ready',
       message: `Restored ${cached.manifest.projectName}.`,

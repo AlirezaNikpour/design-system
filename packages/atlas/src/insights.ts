@@ -1,5 +1,9 @@
+import { deployPlan } from './deployment.ts';
+import { explainFile } from './explain.ts';
+import { buildFolders } from './folders.ts';
 import { computeMetrics } from './metrics.ts';
 import { ROLE_META } from './roles.ts';
+import { buildStory } from './story.ts';
 import type {
   AtlasEdge,
   AtlasFile,
@@ -20,7 +24,10 @@ import type {
 } from './types.ts';
 
 const NOISE_DIR_RE =
-  /(^|\/)(\.uv-cache|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.tox|\.nox|\.eggs|htmlcov|\.hypothesis|\.ipynb_checkpoints|\.parcel-cache|\.vite|\.rollup\.cache|\.eslintcache|\.stylelintcache|backups|logs|\.logs|tmp|\.tmp)(\/|$)/i;
+  /(^|\/)(\.uv-cache|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.tox|\.nox|\.eggs|htmlcov|\.hypothesis|\.ipynb_checkpoints|\.parcel-cache|\.vite|\.rollup\.cache|\.eslintcache|\.stylelintcache)(\/|$)/i;
+
+/** Only at the project root: `src/logs/` or `app/tmp/` can be real source code. */
+const NOISE_ROOT_RE = /^(backups|logs|\.logs|tmp|\.tmp)\//i;
 
 const NOISE_DATA_RE =
   /^data\/(workspace\/outputs|cache|comfy-runtime|backups|logs)(\/|$)|^data\/.*\.(log|pid|bak[-\w]*|wav|mp4|png|jpg|jpeg)$/i;
@@ -29,7 +36,12 @@ const NOISE_FILE_RE = /(^|\/)(uv\.lock|.*\.egg-info(\/.*)?)$/i;
 
 /** True when a path is a cache, backup, log, or generated runtime artifact rather than project source. */
 export function isNoisePath(path: string): boolean {
-  return NOISE_DIR_RE.test(path) || NOISE_DATA_RE.test(path) || NOISE_FILE_RE.test(path);
+  return (
+    NOISE_DIR_RE.test(path) ||
+    NOISE_ROOT_RE.test(path) ||
+    NOISE_DATA_RE.test(path) ||
+    NOISE_FILE_RE.test(path)
+  );
 }
 
 /**
@@ -62,12 +74,17 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
     dependents: [...new Set(dependentsBy.get(f.path) ?? [])].sort(),
   }));
 
-  const keptDirs = new Set<string>(['.']);
-  for (const f of files) {
-    const parts = f.path.split('/');
-    for (let i = 1; i < parts.length; i += 1) keptDirs.add(parts.slice(0, i).join('/'));
-  }
-  const folders = manifest.folders.filter((folder) => keptDirs.has(folder.path));
+  const fileIndex = new Map(files.map((f) => [f.path, f]));
+  const scripts = Object.fromEntries(
+    manifest.scripts
+      .filter((script) => !script.runner || script.runner === 'npm')
+      .map((script) => [script.name, script.command]),
+  );
+  for (const file of files) Object.assign(file, explainFile(file, fileIndex, scripts));
+
+  const descriptions = new Map(manifest.folders.map((f) => [f.path, f.description]));
+  const rootName = manifest.folders.find((f) => f.path === '.')?.name ?? manifest.projectName;
+  const folders = buildFolders(files, rootName, (path) => descriptions.get(path) ?? null);
 
   const roleCounts = new Map<AtlasRole, number>();
   for (const f of files) roleCounts.set(f.role, (roleCounts.get(f.role) ?? 0) + 1);
@@ -89,6 +106,29 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
     .map((stage) => ({ ...stage, files: stage.files.filter((p) => kept.has(p)) }))
     .filter((stage) => stage.files.length > 0);
 
+  const targets = (manifest.deployment?.targets ?? [])
+    .map((target) => ({ ...target, files: target.files.filter((p) => kept.has(p)) }))
+    .filter((target) => target.files.length > 0);
+  const deployment = manifest.deployment && { targets, plan: deployPlan(targets) };
+
+  // File contents are gone by now, so keep a headline and summary that came from the README
+  const rebuilt = buildStory({
+    projectName: manifest.projectName,
+    description: null,
+    files,
+    folders,
+    stack: manifest.stack,
+    metrics,
+    contents: new Map(),
+    deployment,
+  });
+  const summaryWasGenerated = manifest.story.facts[0]?.endsWith(manifest.story.summary) ?? false;
+  const story = {
+    ...rebuilt,
+    headline: manifest.story.headline,
+    summary: summaryWasGenerated ? rebuilt.summary : manifest.story.summary,
+  };
+
   const cleaned: AtlasManifest = {
     ...manifest,
     totalFiles: files.length,
@@ -101,6 +141,8 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
     folders,
     edges,
     metrics,
+    story,
+    ...(deployment ? { deployment } : {}),
     flow: {
       ...manifest.flow,
       stages: flowStages,
@@ -116,7 +158,10 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
 
 const GUARD_PATTERNS: Array<[RegExp, AtlasSafetyCategory]> = [
   [/(^|\/)(approval|approvals|emergency_stop|kill_switch|confirm)/i, 'approval'],
-  [/(^|\/)(security|path_guard|guard|guards|sanitizer|sanitize|http_security|firewall|policy|csrf|rate_limit)/i, 'guard'],
+  [
+    /(^|\/)(security|path_guard|guard|guards|sanitizer|sanitize|http_security|firewall|policy|csrf|rate_limit)/i,
+    'guard',
+  ],
   [/(^|\/)(auth|login|session|jwt|oauth|rbac|permission|permissions)/i, 'auth'],
   [/(^|\/)(audit|telemetry)/i, 'audit'],
 ];
@@ -167,8 +212,7 @@ export function buildSafetyOverlay(
   for (const f of codeFiles) {
     if (guardSet.has(f.path) || protectedSet.has(f.path)) continue;
     const isActionEntry =
-      f.role === 'api' ||
-      /(^|\/)(tools|routes|controllers|handlers|workers)\//i.test(f.path);
+      f.role === 'api' || /(^|\/)(tools|routes|controllers|handlers|workers)\//i.test(f.path);
     if (isActionEntry && f.lines >= 20) {
       unprotectedEntries.push(f.path);
     }
@@ -188,7 +232,10 @@ function systemKeyFor(file: AtlasFile): string | null {
   if (parts.length >= 3 && (parts[0] === 'apps' || parts[0] === 'packages')) {
     return `${parts[0]}/${parts[1]}`;
   }
-  if (parts.length >= 3 && (parts[0] === 'backend' || parts[0] === 'frontend' || parts[0] === 'src')) {
+  if (
+    parts.length >= 3 &&
+    (parts[0] === 'backend' || parts[0] === 'frontend' || parts[0] === 'src')
+  ) {
     return `${parts[0]}/${parts[1]}`;
   }
   return parts[0] ?? 'root';
@@ -207,7 +254,12 @@ function classifySystemKind(key: string, files: readonly AtlasFile[]): AtlasSyst
   const roleCounts = new Map<AtlasRole, number>();
   for (const f of files) roleCounts.set(f.role, (roleCounts.get(f.role) ?? 0) + 1);
   if ((roleCounts.get('api') ?? 0) > 0) return 'api';
-  if ((roleCounts.get('route') ?? 0) + (roleCounts.get('component') ?? 0) + (roleCounts.get('ui') ?? 0) > 0) {
+  if (
+    (roleCounts.get('route') ?? 0) +
+      (roleCounts.get('component') ?? 0) +
+      (roleCounts.get('ui') ?? 0) >
+    0
+  ) {
     return 'ui';
   }
   return 'other';
@@ -219,7 +271,8 @@ function labelForSystem(key: string): string {
   const tail = parts[parts.length - 1] ?? key;
   const formatted = tail
     .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\b(api|llm|gpu|ai|ui|db|cli)\b/gi, (word) => word.toUpperCase());
   if (parts.length > 1 && (parts[0] === 'frontend' || parts[0] === 'backend')) {
     return `${parts[0] === 'frontend' ? 'UI' : 'Backend'}: ${formatted}`;
   }
@@ -250,7 +303,9 @@ export function buildSystemMap(
       files: groupFiles.map((f) => f.path).sort(),
       totalLines: groupFiles.reduce((sum, f) => sum + f.lines, 0),
       entryPoints: groupFiles
-        .filter((f) => f.role === 'api' || f.role === 'route' || /main\.|index\.|app\./i.test(f.name))
+        .filter(
+          (f) => f.role === 'api' || f.role === 'route' || /main\.|index\.|app\./i.test(f.name),
+        )
         .map((f) => f.path)
         .slice(0, 4),
     }))
@@ -303,12 +358,15 @@ export function buildRuntimeFlows(
       const sys = systemByFile.get(f.path);
       if (!sys) return false;
       if (sys.kind === 'api' || sys.kind === 'ui') return f.imports.length > 0 || f.role === 'api';
-      if (/(voice|studio|scheduler|conversation|registry)/i.test(f.path)) return f.imports.length >= 2;
+      if (/(voice|studio|scheduler|conversation|registry)/i.test(f.path))
+        return f.imports.length >= 2;
       return false;
     })
     .sort((a, b) => {
-      const aScore = (a.role === 'api' ? 50 : 0) + a.imports.length * 3 + Math.min(a.lines / 50, 20);
-      const bScore = (b.role === 'api' ? 50 : 0) + b.imports.length * 3 + Math.min(b.lines / 50, 20);
+      const aScore =
+        (a.role === 'api' ? 50 : 0) + a.imports.length * 3 + Math.min(a.lines / 50, 20);
+      const bScore =
+        (b.role === 'api' ? 50 : 0) + b.imports.length * 3 + Math.min(b.lines / 50, 20);
       return bScore - aScore;
     });
 
@@ -373,6 +431,12 @@ export function buildRuntimeFlows(
     });
   }
 
+  // Entry files in different folders often share a name, such as two `app` files
+  const labels = flows.map((flow) => flow.label);
+  for (const flow of flows) {
+    if (labels.filter((label) => label === flow.label).length > 1)
+      flow.label = `${flow.label} (${flow.steps[0]?.label})`;
+  }
   return flows;
 }
 

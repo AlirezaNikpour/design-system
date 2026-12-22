@@ -1,10 +1,9 @@
-import { Html } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { roleColor } from '../../../lib/role-colors';
 import { positionOf, useAtlas } from '../store';
-import { hexToRgb, Pulses, Segments } from './primitives';
+import { hexToRgb, Pulses, Segments, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
 const ACCENT: [number, number, number] = hexToRgb('#7cf7d4');
@@ -241,7 +240,7 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
 
       {!focusSet &&
         clusterLabels.map((label) => (
-          <Html
+          <SceneLabel
             key={label.cluster}
             position={label.position}
             center
@@ -251,11 +250,15 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
             <span className={styles.clusterLabel}>
               {label.cluster} <em>{label.count}</em>
             </span>
-          </Html>
+          </SceneLabel>
         ))}
 
       {labelFile && labelPosition && (
-        <Html position={labelPosition} zIndexRange={[40, 30]} style={{ pointerEvents: 'none' }}>
+        <SceneLabel
+          position={labelPosition}
+          zIndexRange={[40, 30]}
+          style={{ pointerEvents: 'none' }}
+        >
           <div className={styles.nodeLabel}>
             <span
               className={styles.dot}
@@ -265,7 +268,7 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
             <strong>{labelFile.name}</strong>
             <span>{labelFile.route ?? labelFile.dir}</span>
           </div>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );

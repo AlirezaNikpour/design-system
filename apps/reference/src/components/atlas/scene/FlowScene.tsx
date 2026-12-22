@@ -1,10 +1,9 @@
-import { Html } from '@react-three/drei';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useAtlas } from '../store';
-import { computeFlowLayout, LANE_COLORS } from './layouts';
-import { hexToRgb, Pulses, Segments } from './primitives';
+import { computeFlowLayout, flowStagesFor, LANE_COLORS } from './layouts';
+import { hexToRgb, Pulses, Segments, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
 export default function FlowScene({ reduced }: { reduced: boolean }) {
@@ -19,7 +18,11 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
   const meshRef = useRef<THREE.InstancedMesh>(null);
 
-  const layout = useMemo(() => computeFlowLayout(manifest), [manifest]);
+  const activeFlowId = useAtlas((s) => s.activeRuntimeFlowId);
+  const layout = useMemo(
+    () => computeFlowLayout(manifest, flowStagesFor(manifest, activeFlowId)),
+    [manifest, activeFlowId],
+  );
   const nodes = useMemo(() => layout.stages.flatMap((stage) => stage.files), [layout]);
   const nodeStage = useMemo(
     () => layout.stages.flatMap((stage) => stage.files.map(() => stage.index)),
@@ -162,7 +165,7 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
                 toneMapped={false}
               />
             </lineSegments>
-            <Html
+            <SceneLabel
               position={[0, stage.height / 2 + 1.2, 0]}
               center
               zIndexRange={[20, 0]}
@@ -176,7 +179,7 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
               >
                 {String(i + 1).padStart(2, '0')}
               </span>
-            </Html>
+            </SceneLabel>
           </group>
         );
       })}
@@ -225,12 +228,12 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
       )}
 
       {hoverFile && hoverPos && (
-        <Html position={hoverPos} zIndexRange={[40, 30]} style={{ pointerEvents: 'none' }}>
+        <SceneLabel position={hoverPos} zIndexRange={[40, 30]} style={{ pointerEvents: 'none' }}>
           <div className={styles.nodeLabel}>
             <strong>{hoverFile.name}</strong>
             <span>{hoverFile.dir}</span>
           </div>
-        </Html>
+        </SceneLabel>
       )}
     </group>
   );
