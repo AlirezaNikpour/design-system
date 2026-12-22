@@ -19,6 +19,8 @@ export default function FlowGuide() {
   const manifest = useAtlas((s) => s.manifest);
   const step = useAtlas((s) => s.flowStep);
   const setFlowStep = useAtlas((s) => s.setFlowStep);
+  const activeRuntimeFlowId = useAtlas((s) => s.activeRuntimeFlowId);
+  const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
   const select = useAtlas((s) => s.select);
   const mobilePane = useAtlas((s) => s.mobilePane);
   const mobile = useMobileAtlas();
@@ -73,7 +75,22 @@ export default function FlowGuide() {
     return () => window.clearTimeout(id);
   }, [mobile, mobilePane, closeDetail, animMs]);
 
-  const stages = manifest?.flow.stages ?? [];
+  const runtimeFlows = manifest?.insights?.runtimeFlows ?? [];
+  const activeRuntimeFlow = activeRuntimeFlowId
+    ? runtimeFlows.find((f) => f.id === activeRuntimeFlowId) ?? null
+    : null;
+
+  const stages = useMemo(() => {
+    if (activeRuntimeFlow) {
+      return activeRuntimeFlow.steps.map((s) => ({
+        id: s.id,
+        label: s.safetyGated ? `${s.label} [guarded]` : s.label,
+        description: `${activeRuntimeFlow.description} Subsystem: ${s.subsystem}${s.safetyGated ? ' (safety-gated).' : '.'}`,
+        files: s.files,
+      }));
+    }
+    return manifest?.flow.stages ?? [];
+  }, [activeRuntimeFlow, manifest]);
 
   /** Import counts between each pair of layers, regardless of direction. */
   const pairCounts = useMemo(() => {
@@ -108,8 +125,9 @@ export default function FlowGuide() {
   const current = step !== null ? stages[step] : undefined;
   const prev = step !== null && step > 0 ? stages[step - 1] : undefined;
   const next = step !== null && step < stages.length - 1 ? stages[step + 1] : undefined;
-  const sourceNote =
-    manifest.flow.source === 'docs'
+  const sourceNote = activeRuntimeFlow
+    ? activeRuntimeFlow.description
+    : manifest.flow.source === 'docs'
       ? `Flow from ${manifest.flow.sourcePath ?? 'your architecture doc'}`
       : 'Inferred from file roles. Add an arrow chain (A → B → C) to an architecture doc to set your own flow.';
 
@@ -233,6 +251,29 @@ export default function FlowGuide() {
         <div className={styles.flowHeader}>
           <p className={styles.flowKicker}>How this project flows</p>
           <p className={styles.flowSource}>{sourceNote}</p>
+          {runtimeFlows.length > 0 && (
+            <div className={styles.flowStepButtons} role="group" aria-label="Flow mode">
+              <button
+                type="button"
+                className={styles.ghostButtonSm}
+                aria-pressed={!activeRuntimeFlow}
+                onClick={() => setActiveRuntimeFlowId(null)}
+              >
+                Layers
+              </button>
+              {runtimeFlows.map((rf) => (
+                <button
+                  key={rf.id}
+                  type="button"
+                  className={styles.ghostButtonSm}
+                  aria-pressed={activeRuntimeFlow?.id === rf.id}
+                  onClick={() => setActiveRuntimeFlowId(rf.id)}
+                >
+                  {rf.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

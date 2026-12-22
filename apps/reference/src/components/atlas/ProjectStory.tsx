@@ -53,9 +53,14 @@ function FileButton({ path, children }: { path: string; children?: ReactNode }) 
 
 export default function ProjectStory() {
   const manifest = useAtlas((s) => s.manifest);
+  const rawManifest = useAtlas((s) => s.rawManifest);
+  const hideNoise = useAtlas((s) => s.hideNoise);
+  const setHideNoise = useAtlas((s) => s.setHideNoise);
   const setView = useAtlas((s) => s.setView);
+  const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
   if (!manifest) return null;
-  const { story, stack, roles, metrics, flow, scripts, deployment } = manifest;
+  const { story, stack, roles, metrics, flow, scripts, deployment, insights } = manifest;
+  const noiseCount = rawManifest?.insights?.noiseCount ?? insights?.noiseCount ?? 0;
   const stackGroups = STACK_GROUPS.map((group) => ({
     ...group,
     items: stack.filter((item) => item.category === group.id),
@@ -69,6 +74,25 @@ export default function ProjectStory() {
         <h2 className={styles.inspectorTitle}>{story.headline}</h2>
       </header>
       <p className={styles.explanation}>{story.summary}</p>
+
+      {noiseCount > 0 && (
+        <div className={styles.block}>
+          <div className={styles.blockHead}>
+            <span className={styles.muted}>
+              {hideNoise
+                ? `Hid ${noiseCount.toLocaleString()} cache, backup, log, and runtime files.`
+                : `Showing ${noiseCount.toLocaleString()} cache, backup, log, and runtime files.`}
+            </span>
+            <button
+              type="button"
+              className={styles.ghostButtonSm}
+              onClick={() => setHideNoise(!hideNoise)}
+            >
+              {hideNoise ? 'Show all' : 'Hide noise'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {story.facts.length > 0 && (
         <ul className={styles.factList}>
@@ -142,6 +166,125 @@ export default function ProjectStory() {
           ))}
         </ul>
       </section>
+
+      {insights && insights.systems.nodes.length > 1 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>System map</h3>
+          <ul className={styles.deployList}>
+            {insights.systems.nodes.slice(0, 12).map((sys) => {
+              const out = insights.systems.edges
+                .filter((e) => e.from === sys.id)
+                .slice(0, 3);
+              const focusPath = sys.entryPoints[0] ?? sys.files[0];
+              return (
+                <li key={sys.id} className={styles.deployCard}>
+                  <span className={styles.deployKind}>{sys.kind}</span>
+                  <span className={styles.flowLabel}>{sys.label}</span>
+                  <span className={styles.muted}>
+                    {sys.files.length} file{sys.files.length === 1 ? '' : 's'} ·{' '}
+                    {sys.totalLines.toLocaleString()} lines
+                  </span>
+                  {out.length > 0 && (
+                    <span className={styles.muted}>
+                      Calls:{' '}
+                      {out
+                        .map((e) => {
+                          const target = insights.systems.nodes.find((n) => n.id === e.to);
+                          return `${target?.label ?? e.to}${e.kind === 'http' ? ' (HTTP)' : ''}`;
+                        })
+                        .join(', ')}
+                    </span>
+                  )}
+                  {focusPath && <FileButton path={focusPath} />}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {insights && insights.runtimeFlows.length > 0 && (
+        <section className={styles.block}>
+          <div className={styles.blockHead}>
+            <h3 className={styles.blockTitle}>Runtime flows</h3>
+            <button type="button" className={styles.ghostButtonSm} onClick={() => setView('flow')}>
+              Open Flow
+            </button>
+          </div>
+          <ul className={styles.deployList}>
+            {insights.runtimeFlows.map((rf) => (
+              <li key={rf.id} className={styles.deployCard}>
+                <div className={styles.blockHead}>
+                  <span className={styles.flowLabel}>{rf.label}</span>
+                  <button
+                    type="button"
+                    className={styles.ghostButtonSm}
+                    onClick={() => {
+                      setView('flow');
+                      setActiveRuntimeFlowId(rf.id);
+                    }}
+                  >
+                    Step through
+                  </button>
+                </div>
+                <span className={styles.muted}>
+                  {rf.steps.map((s) => `${s.label}${s.safetyGated ? ' [guarded]' : ''}`).join(' → ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {insights && insights.safety.guards.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Safety &amp; guardrails</h3>
+          <p className={styles.muted}>
+            {insights.safety.guards.length} guard module
+            {insights.safety.guards.length === 1 ? '' : 's'} protecting{' '}
+            {insights.safety.protectedPaths.length} file
+            {insights.safety.protectedPaths.length === 1 ? '' : 's'}.
+          </p>
+          <ul className={styles.linkList}>
+            {insights.safety.guards.slice(0, 6).map((g) => (
+              <li key={g.path} className={styles.metricRow}>
+                <FileButton path={g.path} />
+                <span className={styles.count}>
+                  {g.category} · {g.dependents}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {insights.safety.unprotectedEntries.length > 0 && (
+            <>
+              <p className={styles.muted}>
+                Entry/tool files without a direct guard import ({insights.safety.unprotectedEntries.length}):
+              </p>
+              <ul className={styles.linkList}>
+                {insights.safety.unprotectedEntries.slice(0, 5).map((path) => (
+                  <li key={path}>
+                    <FileButton path={path} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {insights && insights.hotspots.length > 0 && (
+        <section className={styles.block}>
+          <h3 className={styles.blockTitle}>Hotspots &amp; refactor candidates</h3>
+          <ul className={styles.stepList}>
+            {insights.hotspots.slice(0, 8).map((h) => (
+              <li key={h.path}>
+                <FileButton path={h.path} />
+                <span className={styles.muted}>{h.reasons.join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {flow.stages.length > 1 && (
         <section className={styles.block}>

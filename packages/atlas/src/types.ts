@@ -30,8 +30,8 @@ export type AtlasRole =
   | 'data'
   | 'other';
 
-/** `route` links an integration to a page it registers with `injectRoute()`. */
-export type AtlasEdgeKind = 'import' | 'asset' | 'route';
+/** `route` links an integration to a page it registers with `injectRoute()`; `http` links a client call to an API handler. */
+export type AtlasEdgeKind = 'import' | 'asset' | 'route' | 'http';
 
 export interface AtlasEdge {
   from: string;
@@ -152,6 +152,84 @@ export interface AtlasRoleSummary {
   count: number;
 }
 
+export type AtlasSystemKind =
+  | 'ui'
+  | 'api'
+  | 'service'
+  | 'data'
+  | 'security'
+  | 'ai'
+  | 'tooling'
+  | 'infra'
+  | 'other';
+
+export interface AtlasSystemNode {
+  id: string;
+  label: string;
+  kind: AtlasSystemKind;
+  files: string[];
+  totalLines: number;
+  entryPoints: string[];
+}
+
+export interface AtlasSystemEdge {
+  from: string;
+  to: string;
+  count: number;
+  kind: 'import' | 'http' | 'route';
+}
+
+export interface AtlasSystemMap {
+  nodes: AtlasSystemNode[];
+  edges: AtlasSystemEdge[];
+}
+
+export interface AtlasRuntimeFlowStep {
+  id: string;
+  label: string;
+  subsystem: string;
+  files: string[];
+  safetyGated: boolean;
+}
+
+export interface AtlasRuntimeFlow {
+  id: string;
+  label: string;
+  description: string;
+  steps: AtlasRuntimeFlowStep[];
+}
+
+export type AtlasSafetyCategory = 'auth' | 'guard' | 'approval' | 'audit';
+
+export interface AtlasSafetyGuard {
+  path: string;
+  category: AtlasSafetyCategory;
+  dependents: number;
+}
+
+export interface AtlasSafetyOverlay {
+  guards: AtlasSafetyGuard[];
+  protectedPaths: string[];
+  unprotectedEntries: string[];
+}
+
+export interface AtlasHotspotCandidate {
+  path: string;
+  lines: number;
+  dependents: number;
+  inCycle: boolean;
+  score: number;
+  reasons: string[];
+}
+
+export interface AtlasInsights {
+  systems: AtlasSystemMap;
+  runtimeFlows: AtlasRuntimeFlow[];
+  safety: AtlasSafetyOverlay;
+  hotspots: AtlasHotspotCandidate[];
+  noiseCount: number;
+}
+
 export interface AtlasManifest {
   schemaVersion: 1;
   generatedAt: string;
@@ -172,6 +250,8 @@ export interface AtlasManifest {
   story: AtlasStory;
   /** Present on analyses from this version. Older snapshots omit it. */
   deployment?: AtlasDeployment;
+  /** Present on analyses from this version. Older snapshots can derive it on the fly. */
+  insights?: AtlasInsights;
 }
 
 export interface AnalyzeOptions {
@@ -180,4 +260,6 @@ export interface AnalyzeOptions {
   docsHref?: (path: string) => string | null;
   /** Override the generation timestamp (useful for deterministic tests). */
   now?: Date;
+  /** Keep caches, backups, logs, and generated runtime outputs instead of skipping them. */
+  includeNoise?: boolean;
 }
