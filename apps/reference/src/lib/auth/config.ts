@@ -34,6 +34,7 @@ export type AuthPublicConfig = {
   enabled: boolean;
   methods: {
     github: boolean;
+    google: boolean;
     email: boolean;
   };
   /** Email self-serve registration (allowlisted, or public when Turnstile is configured). */
@@ -59,6 +60,7 @@ export type ResolvedAuthConfig = {
     secretKey: string | null;
   };
   github: { clientId: string; clientSecret: string } | null;
+  google: { clientId: string; clientSecret: string } | null;
   email: {
     enabled: boolean;
     signUpAllowed: boolean;
@@ -112,6 +114,7 @@ export function parseTrustedOrigins(baseUrl: string): string[] {
   };
 
   add(baseUrl);
+  addLoopbackPair(baseUrl, add);
   const extra = trim(process.env.BETTER_AUTH_TRUSTED_ORIGINS);
   if (extra) {
     for (const part of extra.split(',')) add(part.trim());
@@ -119,7 +122,26 @@ export function parseTrustedOrigins(baseUrl: string): string[] {
   add(vercelHttpsOrigin(process.env.VERCEL_URL));
   add(vercelHttpsOrigin(process.env.VERCEL_BRANCH_URL));
   add(vercelHttpsOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL));
+  // Keep the legacy production alias on the same cookie host as the canonical Atlas URL.
+  if (baseUrl === 'https://atlas-alirezanikpours-projects.vercel.app') {
+    add('https://design-system-reference-tau.vercel.app');
+  }
   return list;
+}
+
+function addLoopbackPair(baseUrl: string, add: (value: string | undefined) => void) {
+  try {
+    const url = new URL(baseUrl);
+    if (url.hostname === '127.0.0.1') {
+      url.hostname = 'localhost';
+      add(url.origin);
+    } else if (url.hostname === 'localhost') {
+      url.hostname = '127.0.0.1';
+      add(url.origin);
+    }
+  } catch {
+    // Ignore an unparseable base URL; the original value is already trusted.
+  }
 }
 
 export function resolveAuthConfig(): ResolvedAuthConfig {
@@ -137,8 +159,13 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
   const github =
     githubId && githubSecret ? { clientId: githubId, clientSecret: githubSecret } : null;
 
+  const googleId = trim(process.env.GOOGLE_CLIENT_ID);
+  const googleSecret = trim(process.env.GOOGLE_CLIENT_SECRET);
+  const google =
+    googleId && googleSecret ? { clientId: googleId, clientSecret: googleSecret } : null;
+
   const emailExplicit = process.env.BETTER_AUTH_EMAIL_PASSWORD === '1';
-  const emailDevFallback = !isProduction && !github;
+  const emailDevFallback = !isProduction && !github && !google;
   const emailEnabled = emailExplicit || emailDevFallback;
 
   const publicSignUpRequested =
@@ -152,7 +179,7 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
   const signUpAllowed =
     emailEnabled && (publicSignUpEnabled || allowedEmails.length > 0 || devOpenSignUp);
 
-  const hasProvider = Boolean(github || emailEnabled);
+  const hasProvider = Boolean(github || google || emailEnabled);
   const enabled = Boolean(secret && hasProvider);
 
   const publicCaptcha: AuthCaptchaPublicConfig = turnstile
@@ -163,6 +190,7 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
     enabled,
     methods: {
       github: Boolean(github),
+      google: Boolean(google),
       email: emailEnabled,
     },
     signUpAllowed,
@@ -185,6 +213,7 @@ export function resolveAuthConfig(): ResolvedAuthConfig {
       secretKey: turnstile?.secretKey ?? null,
     },
     github,
+    google,
     email: {
       enabled: emailEnabled,
       signUpAllowed,

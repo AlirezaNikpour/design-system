@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react';
 import { useAtlas } from '../store';
+import { useAtlasAccount } from '../../auth/useAtlasAccount';
 import { AiAnswer, ConsentPreview } from './AiOutput';
 import { buildAskRequest } from './prompts';
 import { isConfigured, useAiSettings } from './settings';
@@ -19,6 +20,7 @@ export default function AskPanel() {
   const index = useAtlas((s) => s.index);
   const selected = useAtlas((s) => s.selected);
   const openSettings = useAtlas((s) => s.setAiSettingsOpen);
+  const { isAdmin } = useAtlasAccount();
   const [question, setQuestion] = useState('');
   const [includeSelection, setIncludeSelection] = useState(true);
   const [history, setHistory] = useState<Array<{ question: string; answer: string }>>([]);
@@ -29,6 +31,7 @@ export default function AskPanel() {
 
   const ask = (text: string) => {
     if (!manifest || !text.trim()) return;
+    if (!isAdmin) return;
     if (!configured) {
       openSettings(true);
       return;
@@ -61,11 +64,17 @@ export default function AskPanel() {
         <h2 className={styles.inspectorTitle}>Your own AI guide</h2>
       </header>
       <p className={styles.muted}>
-        Uses your own API key, straight from this browser. Every request shows exactly what will be
-        sent before it leaves.{' '}
-        <button type="button" className={styles.linkButton} onClick={() => openSettings(true)}>
-          {configured ? 'AI settings' : 'Add a key'}
-        </button>
+        {isAdmin ? (
+          <>
+            Uses your own API key, straight from this browser. Every request shows exactly what will
+            be sent before it leaves.{' '}
+            <button type="button" className={styles.linkButton} onClick={() => openSettings(true)}>
+              {configured ? 'AI settings' : 'Add a key'}
+            </button>
+          </>
+        ) : (
+          'AI keys and provider settings are limited to the administrator account. Built-in file explanations still work without a key.'
+        )}
       </p>
 
       {history.map((turn, i) => (
@@ -92,56 +101,60 @@ export default function AskPanel() {
       {pending && state.phase !== 'consent' && <p className={styles.turnQuestion}>{pending}</p>}
       <AiAnswer state={state} onStop={stop} />
 
-      <form className={styles.askForm} onSubmit={onSubmit}>
-        <label htmlFor="atlas-ask" className="sr-only">
-          Question about the project
-        </label>
-        <textarea
-          id="atlas-ask"
-          className={styles.askInput}
-          rows={3}
-          value={question}
-          placeholder="e.g. Where would I change the footer links?"
-          onChange={(event) => setQuestion(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) ask(question);
-          }}
-        />
-        {selectedFile && (
-          <label className={styles.checkRow}>
-            <input
-              type="checkbox"
-              checked={includeSelection}
-              onChange={(event) => setIncludeSelection(event.currentTarget.checked)}
-            />
-            Include context about {selectedFile.name}
-          </label>
-        )}
-        <button
-          type="submit"
-          className={styles.primaryButtonSm}
-          disabled={!question.trim() || state.phase === 'streaming'}
-        >
-          Review &amp; ask
-        </button>
-      </form>
-
-      <ul className={styles.chipList} aria-label="Suggested questions">
-        {SUGGESTIONS.map((s) => (
-          <li key={s}>
-            <button
-              type="button"
-              className={styles.chipButton}
-              onClick={() => {
-                setQuestion(s);
-                ask(s);
+      {isAdmin ? (
+        <>
+          <form className={styles.askForm} onSubmit={onSubmit}>
+            <label htmlFor="atlas-ask" className="sr-only">
+              Question about the project
+            </label>
+            <textarea
+              id="atlas-ask"
+              className={styles.askInput}
+              rows={3}
+              value={question}
+              placeholder="e.g. Where would I change the footer links?"
+              onChange={(event) => setQuestion(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) ask(question);
               }}
+            />
+            {selectedFile && (
+              <label className={styles.checkRow}>
+                <input
+                  type="checkbox"
+                  checked={includeSelection}
+                  onChange={(event) => setIncludeSelection(event.currentTarget.checked)}
+                />
+                Include context about {selectedFile.name}
+              </label>
+            )}
+            <button
+              type="submit"
+              className={styles.primaryButtonSm}
+              disabled={!question.trim() || state.phase === 'streaming'}
             >
-              {s}
+              Review &amp; ask
             </button>
-          </li>
-        ))}
-      </ul>
+          </form>
+
+          <ul className={styles.chipList} aria-label="Suggested questions">
+            {SUGGESTIONS.map((s) => (
+              <li key={s}>
+                <button
+                  type="button"
+                  className={styles.chipButton}
+                  onClick={() => {
+                    setQuestion(s);
+                    ask(s);
+                  }}
+                >
+                  {s}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </div>
   );
 }

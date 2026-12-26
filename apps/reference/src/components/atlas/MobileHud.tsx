@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { exportSnapshot } from './snapshot';
 import { readableProjectName } from './projectTitle';
 import { useAtlas } from './store';
+import { useAtlasAccount } from '../auth/useAtlasAccount';
 import m from './AtlasMobile.module.css';
 
 const ORIGIN_SHORT = {
@@ -23,6 +24,7 @@ export default function MobileHud() {
   const setShareTarget = useAtlas((s) => s.setShareTarget);
   const githubProject = useAtlas((s) => s.githubProject);
   const setAiSettingsOpen = useAtlas((s) => s.setAiSettingsOpen);
+  const { isAdmin } = useAtlasAccount();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -129,19 +131,21 @@ export default function MobileHud() {
                 </button>
               </li>
             ) : null}
-            <li>
-              <button
-                type="button"
-                role="menuitem"
-                className={m.mobileMenuItem}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setAiSettingsOpen(true);
-                }}
-              >
-                AI settings
-              </button>
-            </li>
+            {isAdmin ? (
+              <li>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={m.mobileMenuItem}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setAiSettingsOpen(true);
+                  }}
+                >
+                  AI settings
+                </button>
+              </li>
+            ) : null}
             <li>
               <a role="menuitem" className={m.mobileMenuItem} href="/guide">
                 Guide

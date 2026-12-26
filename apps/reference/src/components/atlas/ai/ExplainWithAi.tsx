@@ -2,6 +2,7 @@ import type { AtlasFile } from '@agency/atlas';
 import { useEffect } from 'react';
 import { ensureSources } from '../loader';
 import { useAtlas } from '../store';
+import { useAtlasAccount } from '../../auth/useAtlasAccount';
 import { AiAnswer, ConsentPreview } from './AiOutput';
 import { buildExplainRequest } from './prompts';
 import { isConfigured, useAiSettings } from './settings';
@@ -12,12 +13,14 @@ export default function ExplainWithAi({ file }: { file: AtlasFile }) {
   const settings = useAiSettings();
   const manifest = useAtlas((s) => s.manifest);
   const openSettings = useAtlas((s) => s.setAiSettingsOpen);
+  const { isAdmin } = useAtlasAccount();
   const { state, prepare, send, stop, reset } = useAiRun();
 
   useEffect(() => reset(), [file.path, reset]);
 
   const start = async () => {
     if (!manifest) return;
+    if (!isAdmin) return;
     if (!isConfigured(settings)) {
       openSettings(true);
       return;

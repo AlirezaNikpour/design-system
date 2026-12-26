@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { signOut, useSession } from '../../lib/auth-client';
 import { toPublicUser, type PublicUser } from '../../lib/auth/user';
 import styles from '../../styles/Auth.module.css';
+import { useAtlasAccount } from './useAtlasAccount';
 
 function displayName(user: PublicUser): string {
   return user.name?.trim() || user.email.split('@')[0] || 'Account';
@@ -9,11 +10,13 @@ function displayName(user: PublicUser): string {
 
 export default function AccountMenu() {
   const { data: session, isPending } = useSession();
+  const account = useAtlasAccount();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const user = session?.user ? toPublicUser(session.user) : null;
+  const sessionUser = session?.user ? toPublicUser(session.user) : null;
+  const user = account.user ?? sessionUser;
 
   useEffect(() => {
     if (!open) return;
@@ -71,7 +74,7 @@ export default function AccountMenu() {
       {open ? (
         <div className={styles.menuPopover} role="menu">
           <p className={styles.menuMeta}>{user.email}</p>
-          {user.role === 'admin' ? (
+          {(account.ready ? account.isAdmin : user.role === 'admin') ? (
             <a role="menuitem" className={styles.menuItem} href="/admin">
               Admin
             </a>
