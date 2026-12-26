@@ -13,6 +13,7 @@ import {
 } from './scene/layouts';
 import { parseSnapshot } from './snapshot';
 import { buildIndex, useAtlas } from './store';
+import { describeView, startHereViews, viewCatalog, VIEWS } from './viewModes';
 
 const FILES: AtlasInputFile[] = [
   {
@@ -339,6 +340,26 @@ describe('Atlas client helpers', () => {
     expect(permissions.nodes.every((node) => node.radius >= 6)).toBe(true);
     const narrowTrust = computePerspectiveLayout(manifest, 'trust', true);
     expect(narrowTrust.mode).toBe('plan');
+  });
+
+  it('groups views and explains each map in plain language', () => {
+    const catalog = viewCatalog(VIEWS, manifest, true);
+    expect(catalog.map((group) => group.label)).toEqual(
+      expect.arrayContaining(['Maps', 'Understand', 'How it works']),
+    );
+    expect(catalog.find((group) => group.family === 'Maps')?.views.map((view) => view.id)).toEqual([
+      'galaxy',
+      'tree',
+      'flow',
+    ]);
+    const galaxy = describeView('galaxy', manifest);
+    expect(galaxy.what).toMatch(/glass bead/i);
+    expect(galaxy.steps.length).toBeGreaterThanOrEqual(3);
+    const purpose = describeView('purpose', manifest);
+    expect(purpose.familyLabel).toBe('Understand');
+    expect(purpose.steps[0]).toMatch(/platform/i);
+    expect(startHereViews(manifest, true)[0]).toBe('galaxy');
+    expect(startHereViews(manifest, false)).not.toContain('tree');
   });
 
   it('keeps file orbs in a narrow, readable size range', () => {

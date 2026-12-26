@@ -267,7 +267,10 @@ export default function FlowGuide() {
     >
       {!mobile && (
         <div className={styles.flowHeader}>
-          <p className={styles.flowKicker}>How this project flows</p>
+          <div>
+            <p className={styles.flowKicker}>Maps</p>
+            <h2 className={styles.mapGuideTitle}>Flow</h2>
+          </div>
           <p className={styles.flowSource}>{sourceNote}</p>
           {modes}
         </div>
@@ -295,8 +298,8 @@ export default function FlowGuide() {
             </div>
           ) : (
             <p className={styles.flowText}>
-              Read left to right. Each column is one layer of the project, and the lines between
-              layers are real imports. Pick a layer to zoom in and see what it does and what it
+              Read left to right. Each column is one layer, and the name above it is that layer.
+              Lines between columns are real imports. Pick a layer to see what it does and what it
               connects to.
             </p>
           )}

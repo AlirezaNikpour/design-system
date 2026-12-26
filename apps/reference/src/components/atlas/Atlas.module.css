@@ -501,12 +501,227 @@
   flex: 0 0 auto;
   align-self: center;
   padding: 0 var(--ref-space-2);
-  color: #c5d0de;
-  font-size: 0.68rem;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-2xs);
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viewPickerMobile {
+  position: static;
+  top: auto;
+  left: auto;
+  width: 100%;
+  max-width: none;
+  transform: none;
+}
+
+.viewCatalogScrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ref-z-raised);
+  border: 0;
+  background-color: var(--ref-scrim);
+  cursor: pointer;
+}
+
+.viewCatalog {
+  position: absolute;
+  top: calc(var(--atlas-top) + 3.4rem);
+  left: 50%;
+  z-index: var(--ref-z-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-space-3);
+  width: min(720px, calc(100% - var(--atlas-left) - var(--atlas-right) - var(--ref-space-6)));
+  max-height: min(68vh, 640px);
+  padding: var(--ref-space-4);
+  overflow: hidden;
+  border: 1px solid var(--ref-line-strong);
+  border-radius: var(--ref-radius-lg);
+  background-color: var(--ref-panel-solid);
+  box-shadow: var(--ref-shadow);
+  transform: translateX(-50%);
+}
+
+.stage[data-atlas-stage='tree'] .viewCatalog {
+  top: calc(var(--atlas-top) + 7.4rem);
+}
+
+.stage:has([data-atlas-view-catalog]) .flowGuide {
+  visibility: hidden;
+}
+
+.viewCatalogHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ref-space-3);
+}
+
+.viewCatalogTitle {
+  margin: var(--ref-space-1) 0 0;
+  font-family: var(--ref-font-display);
+  font-size: var(--ref-text-lg);
+  letter-spacing: -0.03em;
+}
+
+.viewCatalogLead,
+.viewCatalogBlurb {
+  margin: var(--ref-space-1) 0 0;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+}
+
+.viewCatalogSearch input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--ref-space-3);
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-pill);
+  background-color: var(--ref-bg-raised);
+  color: var(--ref-text);
+  font-family: var(--ref-font-body);
+  font-size: var(--ref-text-sm);
+}
+
+.viewCatalogScroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ref-space-4);
+  min-height: 0;
+  overflow: auto;
+}
+
+.viewCatalogGroup header h3 {
+  margin: 0;
+  font-family: var(--ref-font-display);
+  font-size: var(--ref-text-sm);
+}
+
+.viewCatalogList,
+.viewStartList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--ref-space-2);
+  margin: var(--ref-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.viewCatalogItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ref-space-2);
+  width: 100%;
+  padding: var(--ref-space-3);
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-md);
+  background-color: var(--ref-bg-raised);
+  color: var(--ref-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewCatalogItem strong,
+.viewCatalogItem em {
+  display: block;
+}
+
+.viewCatalogItem strong {
+  font-size: var(--ref-text-sm);
+}
+
+.viewCatalogItem em {
+  margin-top: var(--ref-space-1);
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-xs);
+  font-style: normal;
+}
+
+.viewCatalogItem[aria-pressed='true'] {
+  border-color: var(--ref-line-accent);
+  background-color: var(--ref-accent-soft);
+}
+
+.viewStartIndex {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--ref-radius-pill);
+  background-color: var(--ref-accent-soft);
+  color: var(--ref-accent);
+  font-family: var(--ref-font-mono);
+  font-size: var(--ref-text-2xs);
+}
+
+.mapGuide {
+  max-height: min(42%, 280px);
+}
+
+.mapGuideTitle {
+  margin: var(--ref-space-1) 0 0;
+  overflow: hidden;
+  font-family: var(--ref-font-display);
+  font-size: var(--ref-text-md);
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flowHeader > div {
+  min-width: 0;
+}
+
+.mapGuideWhat {
+  margin: 0;
+  color: var(--ref-text);
+  font-size: var(--ref-text-sm);
+  line-height: 1.45;
+}
+
+.mapGuideSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-space-1);
+  margin: 0;
+  padding-left: var(--ref-space-5);
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+}
+
+.mapGuideLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ref-space-2) var(--ref-space-3);
+  margin: var(--ref-space-2) 0 0;
+  padding: 0;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-xs);
+  list-style: none;
+}
+
+.mapGuideLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ref-space-1);
 }
 
 .viewTab {
@@ -674,8 +889,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--ref-space-1);
+  max-width: 9.5rem;
   min-width: 2.25rem;
   padding: var(--ref-space-1) var(--ref-space-2);
+  overflow: hidden;
   border: 1px solid var(--ref-line-strong);
   border-radius: var(--ref-radius-pill);
   background-color: var(--ref-scrim);
@@ -686,16 +904,26 @@
   transition-duration: var(--ref-dur-fast);
 }
 
+.stageNum em {
+  flex: 0 0 auto;
+  font-style: normal;
+}
+
+.stageNum span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .perspectiveGuide {
-  max-height: min(24%, 156px);
+  max-height: min(46%, 320px);
   gap: var(--ref-space-2);
 }
 
 .perspectiveGuide .flowSource {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
+  overflow: visible;
+  white-space: normal;
 }
 
 .perspectiveChips {
@@ -751,7 +979,7 @@
   position: absolute;
   bottom: var(--ref-space-5);
   left: calc(50% + (var(--atlas-left) - var(--atlas-right)) / 2);
-  z-index: var(--ref-z-raised);
+  z-index: var(--ref-z-nav);
   display: flex;
   flex-direction: column;
   gap: var(--ref-space-3);
@@ -2719,17 +2947,34 @@
     transform: none;
   }
 
-  .app[data-mobile] .perspectiveGuide {
+  .app[data-mobile] .perspectiveGuide,
+  .app[data-mobile] .mapGuide {
     bottom: 7.8rem;
-    max-height: min(28vh, 196px);
+    max-height: min(36vh, 260px);
     overflow-y: auto;
   }
 
   .app[data-mobile] .perspectiveGuide .flowSource {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    display: block;
+    overflow: visible;
+  }
+
+  .viewCatalogMobile {
+    position: fixed;
+    inset: auto var(--ref-gutter) calc(var(--atlas-dock-stack, 8.5rem) + var(--ref-space-3));
+    width: auto;
+    max-height: min(62vh, 560px);
+    transform: none;
+  }
+
+  .viewCatalogList,
+  .viewStartList {
+    grid-template-columns: 1fr;
+  }
+
+  .viewCatalogMobile + .viewCatalogScrim,
+  .viewCatalogScrim:has(+ .viewCatalogMobile) {
+    position: fixed;
   }
 
   .flowDetail {

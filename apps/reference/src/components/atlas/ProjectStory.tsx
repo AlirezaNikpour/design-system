@@ -10,6 +10,7 @@ import { roleColor } from '../../lib/role-colors';
 import { applyHideNoise } from './loader';
 import { useAtlas } from './store';
 import SystemMap from './SystemMap';
+import { describeView } from './viewModes';
 import styles from './Atlas.module.css';
 
 const STACK_GROUPS: Array<{ id: AtlasStackItem['category']; label: string }> = [
@@ -65,6 +66,7 @@ export default function ProjectStory() {
   const hideNoise = useAtlas((s) => s.hideNoise);
   const setMobilePane = useAtlas((s) => s.setMobilePane);
   const setView = useAtlas((s) => s.setView);
+  const view = useAtlas((s) => s.view);
   const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
   const noiseCount = useMemo(
     () => rawManifest?.files.filter((f) => isNoisePath(f.path)).length ?? 0,
@@ -83,12 +85,18 @@ export default function ProjectStory() {
   })).filter((group) => group.items.length > 0);
   const roleTotal = roles.reduce((sum, r) => sum + r.count, 0) || 1;
 
+  const currentView = describeView(view, manifest);
   return (
     <div className={styles.story} data-lenis-prevent>
       <header className={styles.inspectorHead}>
         <p className={styles.kicker}>Project story</p>
         <h2 className={styles.inspectorTitle}>{story.headline}</h2>
       </header>
+      <div className={styles.block} data-atlas-this-view="">
+        <p className={styles.kicker}>This view · {currentView.label}</p>
+        <p className={styles.muted}>{currentView.what}</p>
+        {currentView.summary && <p className={styles.muted}>{currentView.summary}</p>}
+      </div>
       <p className={styles.explanation}>{story.summary}</p>
       {insights?.profile && (
         <div className={styles.block}>

@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { AtlasPerspectiveId } from '@agency/atlas';
 import { useAtlas } from './store';
+import { useMobileAtlas } from './useMobileAtlas';
+import { describeView } from './viewModes';
 import styles from './Atlas.module.css';
 
 export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: AtlasPerspectiveId }) {
@@ -8,25 +10,49 @@ export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: Atl
   const select = useAtlas((s) => s.select);
   const focusGroup = useAtlas((s) => s.focusGroup);
   const setFocusGroup = useAtlas((s) => s.setFocusGroup);
+  const mobile = useMobileAtlas();
+  const [open, setOpen] = useState(true);
   const perspective = manifest?.insights?.perspectives?.find((item) => item.id === perspectiveId);
+  const guide = describeView(perspectiveId, manifest);
   useEffect(() => {
     setFocusGroup(perspective?.nodes[0]?.id ?? null);
   }, [perspectiveId, perspective, setFocusGroup]);
+  useEffect(() => {
+    setOpen(!mobile);
+  }, [mobile, perspectiveId]);
   if (!manifest) return null;
   const current =
     perspective?.nodes.find((node) => node.id === focusGroup) ?? perspective?.nodes[0] ?? null;
 
   return (
-    <aside
-      className={`${styles.flowGuide} ${styles.perspectiveGuide}`}
-      aria-label={perspective?.label ?? 'Perspective'}
-    >
+    <aside className={`${styles.flowGuide} ${styles.perspectiveGuide}`} aria-label={guide.label}>
       <div className={styles.flowHeader}>
-        <p className={styles.flowKicker}>{perspective?.label ?? 'Perspective'}</p>
-        <p className={styles.flowSource}>
-          {perspective?.summary ?? 'Atlas has nothing to show in this view for this project.'}
-        </p>
+        <div>
+          <p className={styles.flowKicker}>{guide.familyLabel}</p>
+          <h2 className={styles.mapGuideTitle}>{guide.label}</h2>
+        </div>
+        <button
+          type="button"
+          className={styles.ghostButtonSm}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? 'Hide' : 'How to read this'}
+        </button>
       </div>
+      {open ? (
+        <div className={styles.flowGuideScroll}>
+          <p className={styles.mapGuideWhat}>{guide.what}</p>
+          {guide.summary && <p className={styles.flowSource}>{guide.summary}</p>}
+          <ol className={styles.mapGuideSteps}>
+            {guide.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <p className={styles.flowText}>{guide.what}</p>
+      )}
       {perspective && perspective.nodes.length > 0 ? (
         <>
           <div className={styles.perspectiveChips} role="list">
@@ -49,7 +75,7 @@ export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: Atl
           </div>
           {current && (
             <p className={styles.perspectiveDetail}>
-              {current.detail}
+              {current.label}: {current.detail}
               {current.files[0] ? ` · ${current.files[0]}` : ''}
             </p>
           )}

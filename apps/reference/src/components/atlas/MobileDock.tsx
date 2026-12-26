@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAtlas, type MobilePane } from './store';
-import { MOBILE_MAP_VIEWS, viewTabs } from './viewModes';
-import styles from './Atlas.module.css';
+import ViewPicker from './ViewPicker';
 import m from './AtlasMobile.module.css';
 
 const PANES: Array<{ id: MobilePane; label: string; hint: string; glyph: string }> = [
@@ -19,66 +18,17 @@ export default function MobileDock() {
   const detailGlow = useAtlas((s) => s.mobileDetailGlow);
   const setMobilePane = useAtlas((s) => s.setMobilePane);
   const manifest = useAtlas((s) => s.manifest);
-  const view = useAtlas((s) => s.view);
-  const setView = useAtlas((s) => s.setView);
   const [mounted, setMounted] = useState(false);
-  const [showAllViews, setShowAllViews] = useState(false);
-  const viewTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    const current = viewTabsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    current?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [view, showAllViews, pane]);
 
   const showViewRail = pane === 'map' && Boolean(manifest);
 
   const dock = (
     <div className={m.dockWrap} data-atlas-dock-chrome="">
       {showViewRail && (
-        <div
-          className={`${styles.viewTabs} ${m.viewRail} ${m.dockViewRail}`}
-          role="group"
-          aria-label="3D view mode"
-        >
-          <div className={styles.viewTabScroll} ref={viewTabsRef}>
-            {viewTabs(MOBILE_MAP_VIEWS, manifest, view, showAllViews).map((item) => {
-              if (item.type === 'family') {
-                return (
-                  <span key={item.id} className={styles.viewFamily}>
-                    {item.label}
-                  </span>
-                );
-              }
-              const perspective = manifest?.insights?.perspectives?.find(
-                (perspectiveItem) => perspectiveItem.id === item.id,
-              );
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`${styles.viewTab} ${m.viewRailTab}${view === item.id ? ` ${m.viewRailTabPressed}` : ''}`}
-                  aria-pressed={view === item.id}
-                  title={perspective?.summary ?? item.hint}
-                  onClick={() => setView(item.id)}
-                >
-                  <span className={m.viewRailIcon} aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  {perspective?.label ?? item.label}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            className={`${styles.viewTab} ${styles.viewTabMore} ${m.viewRailTab}`}
-            aria-pressed={showAllViews}
-            onClick={() => setShowAllViews((open) => !open)}
-          >
-            {showAllViews ? 'Fewer' : 'More'}
-          </button>
+        <div className={`${m.viewRail} ${m.dockViewRail}`}>
+          <ViewPicker mobile />
         </div>
       )}
       <nav className={m.dock} aria-label="Atlas panels">

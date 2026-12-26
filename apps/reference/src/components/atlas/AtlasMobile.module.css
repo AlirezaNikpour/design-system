@@ -270,6 +270,17 @@
   pointer-events: auto;
 }
 
+.dockViewRail :global(.viewTabs),
+.dockViewRail > div {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
 .dockViewRail ~ .dock {
   order: 1;
 }
