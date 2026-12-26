@@ -43,6 +43,8 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--ref-space-4);
+  min-width: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -51,7 +53,10 @@
 }
 
 .titleBlock {
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: min(28rem, calc(50% - 11rem));
+  overflow: hidden;
 }
 
 .kicker {
@@ -65,11 +70,15 @@
 
 .projectTitle {
   margin: 0;
+  max-width: 100%;
+  overflow: hidden;
   font-family: var(--ref-font-display);
   font-size: var(--ref-text-xl);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .projectStats {
@@ -84,6 +93,7 @@
 
 .toolbarActions {
   display: flex;
+  flex: 0 0 auto;
   flex-wrap: wrap;
   gap: var(--ref-space-2);
 }
@@ -2793,6 +2803,10 @@
     flex-direction: column;
     align-items: stretch;
     gap: var(--ref-space-3);
+  }
+
+  .titleBlock {
+    max-width: 100%;
   }
 
   .toolbarActions {

@@ -26,6 +26,7 @@ import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/
 import { exportSnapshot } from './snapshot';
 import { isPerspectiveView, useAtlas, type AtlasView, type SidePanel } from './store';
 import TreeList from './TreeList';
+import { readableProjectName } from './projectTitle';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -321,6 +322,11 @@ export default function AtlasApp() {
   const selectedLabel = selected
     ? (index?.files.get(selected)?.name ?? index?.folders.get(selected)?.name ?? selected)
     : undefined;
+  const rawProjectName =
+    manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
+  const projectTitle = manifest
+    ? readableProjectName(manifest.projectName, githubProject?.fullName)
+    : rawProjectName;
 
   return (
     <div
@@ -348,8 +354,8 @@ export default function AtlasApp() {
                   }`
                 : ''}
             </p>
-            <h1 className={styles.projectTitle}>
-              {manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…')}
+            <h1 className={styles.projectTitle} title={manifest?.projectName ?? projectTitle}>
+              {projectTitle}
             </h1>
             {manifest && (
               <p className={styles.projectStats} data-atlas-stats>

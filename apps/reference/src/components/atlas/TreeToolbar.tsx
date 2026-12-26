@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { readableProjectName } from './projectTitle';
 import { useAtlas } from './store';
 import { useMobileAtlas } from './useMobileAtlas';
 import styles from './Atlas.module.css';
@@ -17,6 +18,7 @@ function crumbs(path: string | null, projectName: string): Array<{ label: string
 /** Breadcrumb + tree density / 2D map controls above the stage. */
 export default function TreeToolbar() {
   const manifest = useAtlas((s) => s.manifest);
+  const githubProject = useAtlas((s) => s.githubProject);
   const selected = useAtlas((s) => s.selected);
   const treeDensity = useAtlas((s) => s.treeDensity);
   const treeMap = useAtlas((s) => s.treeMap);
@@ -34,7 +36,10 @@ export default function TreeToolbar() {
   }, [selected]);
 
   if (!manifest) return null;
-  const parts = crumbs(selected, manifest.projectName);
+  const parts = crumbs(
+    selected,
+    readableProjectName(manifest.projectName, githubProject?.fullName),
+  );
 
   return (
     <div

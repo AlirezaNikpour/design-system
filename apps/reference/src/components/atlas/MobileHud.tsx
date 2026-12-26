@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { exportSnapshot } from './snapshot';
+import { readableProjectName } from './projectTitle';
 import { useAtlas } from './store';
 import m from './AtlasMobile.module.css';
 
@@ -26,7 +27,11 @@ export default function MobileHud() {
   const [mounted, setMounted] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const title = manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
+  const title = manifest
+    ? readableProjectName(manifest.projectName, githubProject?.fullName)
+    : status.phase === 'idle'
+      ? 'Project Atlas'
+      : 'Loading…';
 
   useEffect(() => setMounted(true), []);
 
@@ -56,7 +61,9 @@ export default function MobileHud() {
                 ? ORIGIN_SHORT[origin]
                 : 'Atlas'}
           </span>
-          <span className={m.hudTitle}>{title}</span>
+          <span className={m.hudTitle} title={manifest?.projectName ?? title}>
+            {title}
+          </span>
           {manifest && (
             <span className={m.hudStatsInline} aria-hidden="true">
               {manifest.totalFiles.toLocaleString('en-US')}·
