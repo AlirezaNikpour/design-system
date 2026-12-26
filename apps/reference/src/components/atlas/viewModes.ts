@@ -4,11 +4,27 @@ import {
   type AtlasPerspectiveId,
 } from '@agency/atlas';
 import type { AtlasView } from './store';
+import { readingFor } from './viewReadings';
 
 export const VIEWS: Array<{ id: AtlasView; label: string; hint: string; icon: string }> = [
-  { id: 'galaxy', label: 'Galaxy', hint: 'Every file as a star, wired by imports', icon: '✶' },
-  { id: 'tree', label: 'Tree', hint: 'The folder hierarchy as a 3D tree', icon: '▤' },
-  { id: 'flow', label: 'Flow', hint: 'How data moves through the layers', icon: '▥' },
+  {
+    id: 'galaxy',
+    label: 'Galaxy',
+    hint: 'Every file as a bead. Color is the job it does. Lines are imports.',
+    icon: '✶',
+  },
+  {
+    id: 'tree',
+    label: 'Tree',
+    hint: 'Folders and files in the same shape as the project tree.',
+    icon: '▤',
+  },
+  {
+    id: 'flow',
+    label: 'Flow',
+    hint: 'Read left to right. Each column is one layer of the project.',
+    icon: '▥',
+  },
   {
     id: 'shape',
     label: 'Shape',
@@ -652,7 +668,7 @@ export function primaryViews(
   );
 }
 
-const FAMILY_ORDER = [
+export const FAMILY_ORDER = [
   'Maps',
   'Understand',
   'Flow',
@@ -662,7 +678,105 @@ const FAMILY_ORDER = [
   'Operate',
   'Guard',
   'Plan',
-];
+] as const;
+
+export type ViewFamily = (typeof FAMILY_ORDER)[number];
+
+/** Plain names for the groups in the view catalog. */
+export const FAMILY_META: Record<ViewFamily, { label: string; blurb: string }> = {
+  Maps: { label: 'Maps', blurb: 'See the files themselves, and how they connect.' },
+  Understand: { label: 'Understand', blurb: 'What this project is, and where to start reading.' },
+  Flow: {
+    label: 'How it works',
+    blurb: 'How work moves from one part of the project to the next.',
+  },
+  Reach: { label: 'Ways in and out', blurb: 'What comes in, what goes out, and who uses it.' },
+  Change: { label: 'Change', blurb: 'What a change touches, and what is safer to edit.' },
+  Prove: { label: 'Checks', blurb: 'Tests, gaps, and questions the files leave open.' },
+  Operate: { label: 'Run and ship', blurb: 'How to run, configure, and ship the project.' },
+  Guard: { label: 'Safety', blurb: 'Secrets, permissions, and things that can go wrong.' },
+  Plan: { label: 'Plan', blurb: 'Data, time, cost, and what to do next.' },
+};
+
+export type ViewDescription = {
+  id: AtlasView;
+  label: string;
+  hint: string;
+  icon: string;
+  family: ViewFamily;
+  familyLabel: string;
+  what: string;
+  look: string;
+  steps: string[];
+  summary: string | null;
+};
+
+export function familyOf(view: AtlasView): ViewFamily {
+  const family = VIEW_FAMILY[view];
+  return FAMILY_ORDER.includes(family as ViewFamily) ? (family as ViewFamily) : 'Plan';
+}
+
+export function describeView(view: AtlasView, manifest: AtlasManifest | null): ViewDescription {
+  const meta = VIEWS.find((item) => item.id === view) ?? VIEWS[0]!;
+  const perspective = manifest?.insights?.perspectives?.find((item) => item.id === view);
+  const family = familyOf(view);
+  const reading = readingFor(view);
+  return {
+    id: view,
+    label: perspective?.label ?? meta.label,
+    hint: meta.hint,
+    icon: meta.icon,
+    family,
+    familyLabel: FAMILY_META[family].label,
+    what: reading.what,
+    look: reading.look,
+    steps: reading.steps,
+    summary: perspective?.summary ?? null,
+  };
+}
+
+export function availableViews(
+  views: Array<{ id: AtlasView; label: string; hint: string; icon: string }>,
+  manifest: AtlasManifest | null,
+  includeTree = true,
+) {
+  return views.filter((view) => {
+    if (view.id === 'tree' && !includeTree) return false;
+    if (view.id === 'galaxy' || view.id === 'tree' || view.id === 'flow') return true;
+    return Boolean(manifest?.insights?.perspectives?.some((item) => item.id === view.id));
+  });
+}
+
+/** Views grouped by the question they answer, for the catalog. */
+export function viewCatalog(
+  views: Array<{ id: AtlasView; label: string; hint: string; icon: string }>,
+  manifest: AtlasManifest | null,
+  includeTree = true,
+) {
+  const available = availableViews(views, manifest, includeTree);
+  return FAMILY_ORDER.map((family) => ({
+    family,
+    label: FAMILY_META[family].label,
+    blurb: FAMILY_META[family].blurb,
+    views: available
+      .filter((view) => familyOf(view.id) === family)
+      .map((view) => describeView(view.id, manifest)),
+  })).filter((group) => group.views.length > 0);
+}
+
+/** A short path for someone opening the map for the first time. */
+export function startHereViews(manifest: AtlasManifest | null, includeTree = true): AtlasView[] {
+  const recommended = manifest?.insights?.profile
+    ? recommendedPerspectives(manifest.insights.profile)
+    : [];
+  const available = new Set(manifest?.insights?.perspectives?.map((item) => item.id) ?? []);
+  const firstQuestion = recommended.find((id) => available.has(id));
+  const path: AtlasView[] = ['galaxy'];
+  if (firstQuestion) path.push(firstQuestion);
+  path.push('flow');
+  if (includeTree) path.push('tree');
+  return path;
+}
 
 /** Tabs for the strip. When every view is open, insert a family label before each group. */
 export function viewTabs(
@@ -676,17 +790,17 @@ export function viewTabs(
     return primary.map((view) => ({ type: 'view', ...view }));
   }
   const grouped = [...primary].sort((a, b) => {
-    const aFamily = FAMILY_ORDER.indexOf(VIEW_FAMILY[a.id] ?? 'Plan');
-    const bFamily = FAMILY_ORDER.indexOf(VIEW_FAMILY[b.id] ?? 'Plan');
+    const aFamily = FAMILY_ORDER.indexOf(familyOf(a.id));
+    const bFamily = FAMILY_ORDER.indexOf(familyOf(b.id));
     if (aFamily !== bFamily) return aFamily - bFamily;
     return primary.indexOf(a) - primary.indexOf(b);
   });
   const tabs: ViewTabItem[] = [];
-  let lastFamily = '';
+  let lastFamily: ViewFamily | '' = '';
   for (const view of grouped) {
-    const family = VIEW_FAMILY[view.id] ?? 'Plan';
+    const family = familyOf(view.id);
     if (family !== lastFamily) {
-      tabs.push({ type: 'family', id: `family-${family}`, label: family });
+      tabs.push({ type: 'family', id: `family-${family}`, label: FAMILY_META[family].label });
       lastFamily = family;
     }
     tabs.push({ type: 'view', ...view });

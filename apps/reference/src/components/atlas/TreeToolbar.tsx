@@ -46,7 +46,11 @@ export default function TreeToolbar() {
       <nav ref={crumbRef} className={styles.treeCrumb} aria-label="Current path">
         {parts.map((part, i) => (
           <span key={`${part.path}-${i}`} className={styles.treeCrumbItem}>
-            {i > 0 && <span className={styles.treeCrumbSep} aria-hidden="true">/</span>}
+            {i > 0 && (
+              <span className={styles.treeCrumbSep} aria-hidden="true">
+                /
+              </span>
+            )}
             <button
               type="button"
               className={styles.treeCrumbBtn}
@@ -66,7 +70,7 @@ export default function TreeToolbar() {
           title="Folders only — best for large projects"
           onClick={() => setTreeDensity('compact')}
         >
-          Folders
+          Folders only
         </button>
         <button
           type="button"
@@ -75,7 +79,7 @@ export default function TreeToolbar() {
           title="Show file leaves around each folder"
           onClick={() => setTreeDensity('files')}
         >
-          + Files
+          Show files
         </button>
         {!mobile && (
           <>
@@ -86,7 +90,7 @@ export default function TreeToolbar() {
               aria-pressed={treeMap === '3d'}
               onClick={() => setTreeMap('3d')}
             >
-              3D branches
+              3D tree
             </button>
             <button
               type="button"

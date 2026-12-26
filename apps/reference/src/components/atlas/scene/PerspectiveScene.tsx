@@ -377,7 +377,10 @@ export default function PerspectiveScene({
             className={styles.clusterLabel}
             data-active={activeGroup === node.id ? 'true' : undefined}
           >
-            {node.label} <em>{node.total}</em>
+            {node.label}{' '}
+            <em>
+              {node.total} {node.total === 1 ? 'file' : 'files'}
+            </em>
           </span>
         </SceneLabel>
       ))}

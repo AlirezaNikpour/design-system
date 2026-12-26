@@ -189,18 +189,18 @@ export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowT
               />
             </lineSegments>
             <SceneLabel
-              position={[0, stage.height / 2 + 1.2, 0]}
+              position={[0, stage.height / 2 + (i % 2 === 0 ? 1.15 : 2.35), 0]}
               center
               zIndexRange={[20, 0]}
               style={{ pointerEvents: 'none' }}
             >
-              {/* Short numbers only: the full names live in the Flow guide so they never collide */}
               <span
                 className={styles.stageNum}
                 style={{ borderColor: color, color, opacity: dimmed ? 0.35 : 1 }}
-                aria-hidden="true"
+                title={stage.label}
               >
-                {String(i + 1).padStart(2, '0')}
+                <em>{String(i + 1).padStart(2, '0')}</em>
+                <span>{stage.label}</span>
               </span>
             </SceneLabel>
           </group>
