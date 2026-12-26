@@ -42,16 +42,25 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
         />
       )}
       {manifest && view === 'tree' && treeMap === '3d' && (
-        <TreeScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
+        <TreeScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}`}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
       )}
       {manifest && view === 'flow' && (
-        <FlowScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
+        <FlowScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}`}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
       )}
       {manifest && isPerspectiveView(view) && (
         <PerspectiveScene
           key={`${manifest.generatedAt}-${manifest.totalFiles}-${view}`}
           perspectiveId={view as AtlasPerspectiveId}
           reduced={reduced}
+          lowTier={lowTier}
         />
       )}
       <OrbitControls
@@ -68,10 +77,10 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
         <EffectComposer multisampling={0}>
           <Bloom
             mipmapBlur
-            intensity={1.05}
-            luminanceThreshold={0.6}
-            luminanceSmoothing={0.25}
-            radius={0.72}
+            intensity={0.58}
+            luminanceThreshold={0.62}
+            luminanceSmoothing={0.22}
+            radius={0.58}
           />
         </EffectComposer>
       )}

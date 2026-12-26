@@ -68,7 +68,7 @@ export function computeTreeLayout(
       depth,
       position,
       color: roleColor(folder?.dominantRole ?? 'other'),
-      size: 0.5 + Math.min(0.55, Math.log10((folder?.fileCount ?? 1) + 1) * 0.25),
+      size: 0.62 + Math.min(0.48, Math.log10((folder?.fileCount ?? 1) + 1) * 0.22),
       expanded: isOpen,
     });
     if (!isOpen) return;
@@ -89,7 +89,7 @@ export function computeTreeLayout(
     // vertically so the halo stays between this level and the next).
     const files = entry.files.slice(0, MAX_FILES_PER_FOLDER);
     const n = files.length;
-    const haloRadius = 3 + Math.sqrt(n) * 0.7;
+    const haloRadius = 3.4 + Math.sqrt(n) * 0.82;
     files.forEach((filePath, i) => {
       const file = index.files.get(filePath);
       const t = (i + 0.5) / n;
@@ -108,7 +108,7 @@ export function computeTreeLayout(
           position[2] + Math.sin(theta) * ring * haloRadius,
         ],
         color: roleColor(file?.role ?? 'other'),
-        size: 0.12 + Math.min(0.12, Math.log10((file?.lines ?? 0) + 1) * 0.04),
+        size: 0.92 + Math.min(0.18, Math.log10((file?.lines ?? 0) + 1) * 0.055),
         expanded: false,
       });
     });
@@ -276,15 +276,15 @@ export function computeFlowLayout(
       label: stage.label,
       index: i,
       x,
-      height: Math.max(6, rows * 1.6 + 2),
-      depth: Math.max(6, cols * 1.6 + 2),
+      height: Math.max(8, rows * 3.15 + 3.4),
+      depth: Math.max(8, cols * 3.15 + 3.4),
       total: stage.files.length,
       files: files.map((path, j) => {
         const row = Math.floor(j / cols);
         const col = j % cols;
         return {
           path,
-          position: [x, (rows - 1) * 0.8 - row * 1.6, (col - (cols - 1) / 2) * 1.6] as Vec3,
+          position: [x, (rows - 1) * 1.57 - row * 3.15, (col - (cols - 1) / 2) * 3.15] as Vec3,
           color: roleColor(byPath.get(path)?.role ?? 'other'),
         };
       }),

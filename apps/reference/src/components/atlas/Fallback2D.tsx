@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { roleColor } from '../../lib/role-colors';
+import FlatOrb from './scene/FlatOrb';
+import { fileOrbScale } from './scene/orbs';
 import { useAtlas } from './store';
 import styles from './Atlas.module.css';
 
@@ -79,26 +81,29 @@ export default function Fallback2D() {
             );
           })}
         </g>
-        {projected.map(({ file, xy }) => (
-          <circle
-            key={file.path}
-            cx={xy[0]}
-            cy={xy[1]}
-            r={
-              file.path === selected
-                ? 9
-                : 3.5 + Math.min(5, Math.sqrt(file.dependents.length) * 1.4)
-            }
-            fill={roleColor(file.role)}
-            opacity={lit && !lit.has(file.path) ? 0.15 : 0.95}
-            data-graph-node={file.path}
-            onClick={() => select(file.path)}
-            onMouseEnter={() => setHovered(file.path)}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <title>{file.path}</title>
-          </circle>
-        ))}
+        {projected.map(({ file, xy }) => {
+          const radius = fileOrbScale(file.lines, file.dependents.length) * 6.4;
+          return (
+            <g
+              key={file.path}
+              data-graph-node={file.path}
+              onClick={() => select(file.path)}
+              onMouseEnter={() => setHovered(file.path)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <circle cx={xy[0]} cy={xy[1]} r={radius * 1.8} fill="transparent" />
+              <FlatOrb
+                x={xy[0]}
+                y={xy[1]}
+                radius={file.path === selected ? radius * 1.15 : radius}
+                color={roleColor(file.role)}
+                dimmed={Boolean(lit && !lit.has(file.path))}
+                selected={file.path === selected}
+              />
+              <title>{file.path}</title>
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
