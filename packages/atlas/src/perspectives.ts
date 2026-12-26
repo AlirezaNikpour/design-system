@@ -60,19 +60,46 @@ import {
   supplyPerspective,
 } from './outlook.ts';
 import {
+  assumptionsPerspective,
   changePerspective,
   compatPerspective,
   configPerspective,
   couplingPerspective,
+  decisionsPerspective,
   eventsPerspective,
   humanPerspective,
+  interfacesPerspective,
   layeringPerspective,
+  outcomePerspective,
   privacyPerspective,
   purposePerspective,
   qualityPerspective,
   runbookPerspective,
   tensionPerspective,
 } from './reading.ts';
+import {
+  compliancePerspective,
+  evolutionPerspective,
+  feedbackPerspective,
+  invariantsPerspective,
+  localePerspective,
+  performancePerspective,
+  tenancyPerspective,
+  topologyPerspective,
+  workshopPerspective,
+} from './compass.ts';
+import {
+  devicePerspective,
+  experimentPerspective,
+  firstRunPerspective,
+  integrationsPerspective,
+  moneyPerspective,
+  promisePerspective,
+  releasePerspective,
+  safetyPerspective,
+  schedulePerspective,
+  syncPerspective,
+} from './reach.ts';
 
 function groupEdges(
   edges: readonly AtlasEdge[],
@@ -145,22 +172,52 @@ const EXTRA_SHAPE: Partial<Record<AtlasProjectKind, { label: string; summary: st
   healthcare: { label: 'Care', summary: 'Patients, records, orders, and the systems around them.' },
   xr: { label: 'Space', summary: 'Scenes, tracking, input, and the session a person enters.' },
   vision: { label: 'Vision', summary: 'Capture, models, detections, and the outputs they write.' },
-  speech: { label: 'Voice', summary: 'Audio in, recognition or synthesis, and the text or speech out.' },
+  speech: {
+    label: 'Voice',
+    summary: 'Audio in, recognition or synthesis, and the text or speech out.',
+  },
   pwa: { label: 'App', summary: 'Screens, offline cache, and the installable shell.' },
-  lsp: { label: 'Language', summary: 'Protocol handlers, analysis, and the editor features they serve.' },
+  lsp: {
+    label: 'Language',
+    summary: 'Protocol handlers, analysis, and the editor features they serve.',
+  },
   linter: { label: 'Rules', summary: 'Rules, config, and the files a check reports on.' },
   serving: { label: 'Serving', summary: 'Model load, request path, batching, and health.' },
   dataapp: { label: 'Notebook app', summary: 'Inputs, views, and the data the app explores.' },
-  research: { label: 'Paper', summary: 'Claims, methods, figures, and the code that reproduces them.' },
+  research: {
+    label: 'Paper',
+    summary: 'Claims, methods, figures, and the code that reproduces them.',
+  },
   chat: { label: 'Chat', summary: 'Rooms, messages, presence, and delivery.' },
   webrtc: { label: 'Media', summary: 'Signaling, peers, tracks, and the session they share.' },
   gpu: { label: 'Kernels', summary: 'Host code, device kernels, and the buffers they share.' },
   hpc: { label: 'Cluster', summary: 'Jobs, ranks, shared data, and the scheduler around them.' },
   crm: { label: 'Desk', summary: 'People, tickets, conversations, and the actions on them.' },
   pos: { label: 'Till', summary: 'Catalog, cart, tender, and the receipt that closes a sale.' },
-  logistics: { label: 'Fleet', summary: 'Orders, routes, vehicles, and the events that move them.' },
-  privacy: { label: 'Consent', summary: 'Notices, choices, retention, and the requests people make.' },
+  logistics: {
+    label: 'Fleet',
+    summary: 'Orders, routes, vehicles, and the events that move them.',
+  },
+  privacy: {
+    label: 'Consent',
+    summary: 'Notices, choices, retention, and the requests people make.',
+  },
   sre: { label: 'Reliability', summary: 'SLOs, alerts, runbooks, and the incidents they close.' },
+  terraform: {
+    label: 'Stack',
+    summary: 'Modules, variables, outputs, and the providers they call.',
+  },
+  kubernetes: {
+    label: 'Cluster',
+    summary: 'Workloads, services, config, and the manifests that declare them.',
+  },
+  shopify: {
+    label: 'Theme',
+    summary: 'Templates, sections, snippets, and the storefront they render.',
+  },
+  laravel: { label: 'App', summary: 'Routes, controllers, models, jobs, and Blade views.' },
+  rails: { label: 'App', summary: 'Routes, controllers, models, jobs, and views.' },
+  django: { label: 'App', summary: 'URLs, views, models, templates, and management commands.' },
 };
 
 const EXTRA_SURFACE: Partial<Record<AtlasProjectKind, { label: string; summary: string }>> = {
@@ -188,15 +245,30 @@ const EXTRA_SURFACE: Partial<Record<AtlasProjectKind, { label: string; summary: 
   logistics: { label: 'Dispatch', summary: 'The orders and routes an operator sends out.' },
   privacy: { label: 'Choice', summary: 'The notice and consent a person sees.' },
   sre: { label: 'Alert', summary: 'The SLO, alert, or runbook an on-call opens.' },
+  terraform: { label: 'Apply', summary: 'Root modules and the variables an operator sets.' },
+  kubernetes: { label: 'Apply', summary: 'The manifests and commands that change the cluster.' },
+  shopify: { label: 'Storefront', summary: 'The templates a shopper actually opens.' },
+  laravel: { label: 'Routes', summary: 'The web and API routes a request hits first.' },
+  rails: { label: 'Routes', summary: 'The routes a request hits first.' },
+  django: { label: 'URLs', summary: 'The URL patterns a request hits first.' },
 };
 
 const EXTRA_JOURNEY: Partial<Record<AtlasProjectKind, { label: string; summary: string }>> = {
   rag: { label: 'Answer path', summary: 'How a question becomes a retrieved, grounded answer.' },
-  eval: { label: 'Score path', summary: 'How a case moves from input, through the system, to a score.' },
+  eval: {
+    label: 'Score path',
+    summary: 'How a case moves from input, through the system, to a score.',
+  },
   crawler: { label: 'Crawl path', summary: 'How a seed becomes a fetched, parsed, stored page.' },
-  dashboard: { label: 'Operator path', summary: 'How an operator action reaches data and a result.' },
+  dashboard: {
+    label: 'Operator path',
+    summary: 'How an operator action reaches data and a result.',
+  },
   ledger: { label: 'Posting path', summary: 'How a transaction becomes balanced ledger entries.' },
-  healthcare: { label: 'Care path', summary: 'How a record moves from intake to the chart and orders.' },
+  healthcare: {
+    label: 'Care path',
+    summary: 'How a record moves from intake to the chart and orders.',
+  },
   xr: { label: 'Session path', summary: 'How tracking and input become a frame in the headset.' },
   vision: { label: 'Detect path', summary: 'How a frame becomes a detection and an output.' },
   speech: { label: 'Voice path', summary: 'How audio becomes text, or text becomes speech.' },
@@ -204,17 +276,50 @@ const EXTRA_JOURNEY: Partial<Record<AtlasProjectKind, { label: string; summary: 
   lsp: { label: 'Edit path', summary: 'How an editor request becomes analysis and a response.' },
   linter: { label: 'Check path', summary: 'How a file is parsed, checked, and reported.' },
   serving: { label: 'Infer path', summary: 'How a request loads a model and returns a result.' },
-  dataapp: { label: 'Explore path', summary: 'How an input changes the view and the data behind it.' },
-  research: { label: 'Reproduce path', summary: 'How a claim is backed by code, data, and a figure.' },
+  dataapp: {
+    label: 'Explore path',
+    summary: 'How an input changes the view and the data behind it.',
+  },
+  research: {
+    label: 'Reproduce path',
+    summary: 'How a claim is backed by code, data, and a figure.',
+  },
   chat: { label: 'Message path', summary: 'How a message is stored, fanned out, and delivered.' },
   webrtc: { label: 'Media path', summary: 'How signaling sets up tracks between peers.' },
   gpu: { label: 'Kernel path', summary: 'How host code launches a kernel and reads the result.' },
   hpc: { label: 'Job path', summary: 'How a submitted job is scheduled, run, and collected.' },
   crm: { label: 'Ticket path', summary: 'How a request becomes a ticket, a reply, and a close.' },
   pos: { label: 'Sale path', summary: 'How a cart becomes tender, a receipt, and a ledger write.' },
-  logistics: { label: 'Move path', summary: 'How an order becomes a route, a trip, and a delivery.' },
+  logistics: {
+    label: 'Move path',
+    summary: 'How an order becomes a route, a trip, and a delivery.',
+  },
   privacy: { label: 'Choice path', summary: 'How a notice becomes a stored choice and later use.' },
   sre: { label: 'Incident path', summary: 'How an alert becomes a runbook step and a recovery.' },
+  terraform: {
+    label: 'Apply path',
+    summary: 'How a variable becomes a planned change and a resource.',
+  },
+  kubernetes: {
+    label: 'Rollout path',
+    summary: 'How a manifest becomes a running workload and a service.',
+  },
+  shopify: {
+    label: 'Shop path',
+    summary: 'How a shopper moves from a template to a product and a cart.',
+  },
+  laravel: {
+    label: 'Request',
+    summary: 'How a request moves from a route, through a controller, to a model and a view.',
+  },
+  rails: {
+    label: 'Request',
+    summary: 'How a request moves from a route, through a controller, to a model and a view.',
+  },
+  django: {
+    label: 'Request',
+    summary: 'How a request moves from a URL, through a view, to a model and a template.',
+  },
 };
 
 function shapeCopy(kind: AtlasProjectKind): { label: string; summary: string } {
@@ -3399,6 +3504,29 @@ export function buildPerspectives(input: {
     configPerspective(input.files, input.edges),
     humanPerspective(input.files, input.edges),
     compatPerspective(input.files, input.edges),
+    outcomePerspective(input.files, input.edges, input.profile),
+    interfacesPerspective(input.files, input.edges, input.profile),
+    assumptionsPerspective(input.files, input.edges),
+    decisionsPerspective(input.files, input.edges, input.profile),
+    topologyPerspective(input.files, input.edges, input.profile),
+    invariantsPerspective(input.files, input.edges),
+    performancePerspective(input.files, input.edges, input.profile),
+    evolutionPerspective(input.files, input.edges),
+    workshopPerspective(input.files, input.edges),
+    localePerspective(input.files, input.edges),
+    tenancyPerspective(input.files, input.edges),
+    compliancePerspective(input.files, input.edges),
+    feedbackPerspective(input.files, input.edges, input.profile),
+    promisePerspective(input.files, input.edges, input.profile),
+    firstRunPerspective(input.files, input.edges, input.profile),
+    integrationsPerspective(input.files, input.edges),
+    releasePerspective(input.files, input.edges, input.profile),
+    schedulePerspective(input.files, input.edges, input.profile),
+    syncPerspective(input.files, input.edges, input.profile),
+    devicePerspective(input.files, input.edges, input.profile),
+    moneyPerspective(input.files, input.edges),
+    safetyPerspective(input.files, input.edges, input.profile),
+    experimentPerspective(input.files, input.edges, input.profile),
     orphansPerspective(input.files, input.edges, input.profile),
   ];
   return all.filter((item) => item.nodes.length > 0);

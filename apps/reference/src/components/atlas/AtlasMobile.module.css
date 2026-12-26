@@ -359,7 +359,7 @@
   order: unset !important;
   width: auto !important;
   max-width: calc(100vw - 2 * var(--ref-gutter)) !important;
-  overflow-x: auto !important;
+  overflow: hidden !important;
   justify-content: flex-start !important;
   margin: 0 auto !important;
   padding: 3px !important;

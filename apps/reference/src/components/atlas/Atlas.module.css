@@ -465,12 +465,48 @@
   gap: var(--ref-space-1);
   max-width: calc(100% - var(--atlas-left) - var(--atlas-right) - var(--ref-space-6));
   padding: var(--ref-space-1);
-  overflow-x: auto;
+  overflow: hidden;
   border: 1px solid var(--ref-line);
   border-radius: var(--ref-radius-pill);
   background-color: var(--ref-panel);
   backdrop-filter: blur(16px);
   transform: translateX(-50%);
+}
+
+.viewTabScroll {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--ref-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent
+  );
+}
+
+.viewTabScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.viewTabMore {
+  flex: 0 0 auto;
+}
+
+.viewFamily {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 var(--ref-space-2);
+  color: #c5d0de;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .viewTab {
@@ -651,8 +687,15 @@
 }
 
 .perspectiveGuide {
-  max-height: min(36%, 228px);
+  max-height: min(24%, 156px);
   gap: var(--ref-space-2);
+}
+
+.perspectiveGuide .flowSource {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .perspectiveChips {
@@ -901,6 +944,33 @@
   gap: var(--ref-space-2);
 }
 
+.plannerQuestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-space-2);
+  margin-top: var(--ref-space-3);
+}
+
+.plannerQuestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-space-1);
+  width: 100%;
+  padding: var(--ref-space-2) var(--ref-space-3);
+  border: 1px solid color-mix(in srgb, var(--ref-text-muted) 28%, transparent);
+  border-radius: var(--ref-radius-md, 10px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plannerAsk {
+  font-size: var(--ref-text-sm);
+  font-weight: 600;
+}
+
 .systemMap {
   display: grid;
   gap: var(--ref-space-3);
@@ -1014,7 +1084,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-space-1);
-  max-width: min(320px, 78vw);
+  max-width: min(240px, 42vw);
   margin: 0;
   padding: var(--ref-space-2) var(--ref-space-3);
   overflow: hidden;
@@ -2492,7 +2562,7 @@
     max-width: none;
     transform: none;
     justify-content: stretch;
-    overflow-x: auto;
+    overflow: hidden;
   }
 
   .viewTab {
@@ -2631,7 +2701,8 @@
 
   .app[data-mobile] .perspectiveGuide {
     bottom: 7.8rem;
-    max-height: min(30vh, 210px);
+    max-height: min(28vh, 196px);
+    overflow-y: auto;
   }
 
   .app[data-mobile] .perspectiveGuide .flowSource {

@@ -10,11 +10,23 @@ import styles from '../Atlas.module.css';
 function boundsOf(layout: ReturnType<typeof computePerspectiveLayout>) {
   const points: Array<[number, number, number]> = [
     ...layout.nodes.map((node) => node.position),
-    ...layout.nodes.map((node) => node.labelPosition),
+    ...layout.nodes.flatMap((node) => [
+      node.labelPosition,
+      [node.labelPosition[0] - 4, node.labelPosition[1], node.labelPosition[2]] as [
+        number,
+        number,
+        number,
+      ],
+      [node.labelPosition[0] + 4, node.labelPosition[1], node.labelPosition[2]] as [
+        number,
+        number,
+        number,
+      ],
+    ]),
     ...layout.nodes.flatMap((node) => node.files.map((file) => file.position)),
   ];
   for (const node of layout.nodes) {
-    const reach = Math.max(node.radius * 1.35, 2);
+    const reach = Math.max(node.radius * 1.2, 2);
     points.push(
       [node.position[0] - reach, node.position[1] - node.height, node.position[2] - reach],
       [node.position[0] + reach, node.position[1] + node.height + 1.2, node.position[2] + reach],
@@ -41,8 +53,8 @@ function boundsOf(layout: ReturnType<typeof computePerspectiveLayout>) {
     (min[1]! + max[1]!) / 2,
     (min[2]! + max[2]!) / 2,
   ];
-  const width = Math.max(16, max[0]! - min[0]! + 18);
-  const height = Math.max(16, Math.max(max[1]! - min[1]!, max[2]! - min[2]!) + 14);
+  const width = Math.max(14, max[0]! - min[0]! + 8);
+  const height = Math.max(14, Math.max(max[1]! - min[1]!, max[2]! - min[2]!) + 8);
   const radius = Math.max(12, Math.hypot(width, height) * 0.5);
   return { center, radius, width, height };
 }
@@ -56,8 +68,10 @@ export default function PerspectiveScene({
   const manifest = useAtlas((s) => s.manifest)!;
   const selected = useAtlas((s) => s.selected);
   const hovered = useAtlas((s) => s.hovered);
+  const focusGroup = useAtlas((s) => s.focusGroup);
   const select = useAtlas((s) => s.select);
   const setHovered = useAtlas((s) => s.setHovered);
+  const setFocusGroup = useAtlas((s) => s.setFocusGroup);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls) as {
@@ -74,6 +88,13 @@ export default function PerspectiveScene({
     [manifest, perspectiveId, narrow],
   );
   const files = useMemo(() => layout.nodes.flatMap((node) => node.files), [layout]);
+  const groupOf = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const node of layout.nodes) for (const file of node.files) map.set(file.path, node.id);
+    return map;
+  }, [layout]);
+  const selectedGroup = selected ? groupOf.get(selected) : undefined;
+  const activeGroup = focusGroup ?? selectedGroup ?? layout.nodes[0]?.id ?? null;
   const frame = useMemo(() => boundsOf(layout), [layout]);
 
   useFrame(() => {
@@ -102,25 +123,27 @@ export default function PerspectiveScene({
       layout.mode === 'race' ||
       layout.mode === 'tempo' ||
       layout.mode === 'forge' ||
-      layout.mode === 'packs';
+      layout.mode === 'packs' ||
+      layout.mode === 'ports';
     const persp = camera as THREE.PerspectiveCamera;
     const fov = ((persp.fov ?? 50) * Math.PI) / 180;
-    const leftPad = narrow ? 12 : Math.min(size.width * 0.24, 320);
-    const rightPad = narrow ? 12 : Math.min(size.width * 0.3, 400);
+    const leftPad = narrow ? 22 : Math.min(size.width * 0.24, 312);
+    const rightPad = narrow ? 18 : Math.min(size.width * 0.29, 384);
     const usableWidth = Math.max(260, size.width - leftPad - rightPad);
-    const heightShare = wide ? 0.78 : narrow ? 0.46 : 0.74;
+    const heightShare = wide ? 0.84 : narrow ? 0.5 : stacked ? 0.64 : 0.74;
     const widthShare = usableWidth / Math.max(size.width, 1);
     const canvasAspect = size.width / Math.max(size.height, 1);
-    const fill = stacked ? (narrow ? 0.84 : 0.92) : narrow ? 0.84 : 0.92;
+    const fill = stacked ? (narrow ? 0.84 : 0.8) : narrow ? 0.82 : wide ? 0.94 : 0.9;
     const distH = frame.height / 2 / (Math.tan(fov / 2) * fill * heightShare);
     const distW =
       frame.width / 2 / (Math.tan(fov / 2) * Math.max(canvasAspect, 0.45) * fill * widthShare);
-    const dist = Math.max(18, distH, distW);
+    const dist = Math.max(16, distH, distW);
+    const panelShift = narrow ? 0 : ((rightPad - leftPad) / Math.max(size.width, 1)) * frame.width;
     if (stacked) {
       camera.position.set(
-        frame.center[0] + dist * (narrow ? 0.18 : 0.42),
-        frame.center[1] + dist * (narrow ? 0.16 : 0.12),
-        frame.center[2] + dist * (narrow ? 0.92 : 0.9),
+        frame.center[0] + dist * (narrow ? 0.16 : 0.34),
+        frame.center[1] + dist * (narrow ? 0.28 : 0.3),
+        frame.center[2] + dist * (narrow ? 0.88 : 0.84),
       );
     } else if (wide) {
       camera.position.set(
@@ -137,8 +160,8 @@ export default function PerspectiveScene({
     }
     // Keep the map between the view tabs and the guide card.
     controls.target.set(
-      frame.center[0],
-      frame.center[1] - frame.height * (narrow ? 0.78 : stacked ? 0.1 : 0.04),
+      frame.center[0] + panelShift,
+      frame.center[1] - frame.height * (narrow ? 0.52 : stacked ? 0.11 : wide ? 0.08 : 0.04),
       frame.center[2],
     );
     controls.update();
@@ -157,18 +180,20 @@ export default function PerspectiveScene({
     const color = new THREE.Color();
     files.forEach((file, i) => {
       const lit = file.path === selected || file.path === hovered;
-      matrix.makeScale(lit ? 1.35 : 1.08, lit ? 1.35 : 1.08, lit ? 1.35 : 1.08);
+      const inGroup = !activeGroup || groupOf.get(file.path) === activeGroup;
+      const scale = lit ? 1.35 : inGroup ? 1.08 : 0.7;
+      matrix.makeScale(scale, scale, scale);
       matrix.setPosition(...file.position);
       mesh.setMatrixAt(i, matrix);
       color.set(file.color);
-      color.multiplyScalar(lit ? 2.2 : 1.2);
+      color.multiplyScalar(lit ? 2.2 : inGroup ? 1.2 : 0.38);
       mesh.setColorAt(i, color);
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
     invalidate();
-  }, [files, selected, hovered, invalidate]);
+  }, [files, selected, hovered, activeGroup, groupOf, invalidate]);
 
   const lines = useMemo(() => {
     const positions: number[] = [];
@@ -188,7 +213,7 @@ export default function PerspectiveScene({
     document.body.style.cursor = 'pointer';
   };
 
-  const labelFile = files.find((file) => file.path === (hovered ?? selected));
+  const labelFile = hovered ? files.find((file) => file.path === hovered) : undefined;
 
   return (
     <group>
@@ -196,7 +221,12 @@ export default function PerspectiveScene({
         layout.mode === 'columns' ? (
           <mesh key={node.id} position={node.position}>
             <cylinderGeometry args={[node.radius, node.radius * 1.05, node.height, 28]} />
-            <meshBasicMaterial color={node.color} transparent opacity={0.55} toneMapped={false} />
+            <meshBasicMaterial
+              color={node.color}
+              transparent
+              opacity={activeGroup && activeGroup !== node.id ? 0.2 : 0.62}
+              toneMapped={false}
+            />
           </mesh>
         ) : layout.mode === 'layers' ||
           layout.mode === 'strata' ||
@@ -216,7 +246,8 @@ export default function PerspectiveScene({
           layout.mode === 'forge' ||
           layout.mode === 'leak' ||
           layout.mode === 'banks' ||
-          layout.mode === 'packs' ? (
+          layout.mode === 'packs' ||
+          layout.mode === 'ports' ? (
           <mesh key={node.id} position={node.position}>
             <boxGeometry
               args={[
@@ -245,7 +276,12 @@ export default function PerspectiveScene({
                     : 1.25),
               ]}
             />
-            <meshBasicMaterial color={node.color} transparent opacity={0.58} toneMapped={false} />
+            <meshBasicMaterial
+              color={node.color}
+              transparent
+              opacity={activeGroup && activeGroup !== node.id ? 0.2 : 0.68}
+              toneMapped={false}
+            />
           </mesh>
         ) : (
           <mesh
@@ -254,7 +290,12 @@ export default function PerspectiveScene({
             rotation={[-Math.PI / 2, 0, 0]}
           >
             <ringGeometry args={[node.radius, node.radius + 0.22, 48]} />
-            <meshBasicMaterial color={node.color} transparent opacity={0.78} toneMapped={false} />
+            <meshBasicMaterial
+              color={node.color}
+              transparent
+              opacity={activeGroup && activeGroup !== node.id ? 0.22 : 0.86}
+              toneMapped={false}
+            />
           </mesh>
         ),
       )}
@@ -270,7 +311,10 @@ export default function PerspectiveScene({
           onClick={(event) => {
             event.stopPropagation();
             const file = event.instanceId !== undefined ? files[event.instanceId] : undefined;
-            if (file) select(file.path);
+            if (file) {
+              select(file.path);
+              setFocusGroup(groupOf.get(file.path) ?? null);
+            }
           }}
         >
           <sphereGeometry args={[1.18, 16, 12]} />
@@ -288,7 +332,10 @@ export default function PerspectiveScene({
           zIndexRange={[20, 0]}
           style={{ pointerEvents: 'none' }}
         >
-          <span className={styles.clusterLabel}>
+          <span
+            className={styles.clusterLabel}
+            data-active={activeGroup === node.id ? 'true' : undefined}
+          >
             {node.label} <em>{node.total}</em>
           </span>
         </SceneLabel>

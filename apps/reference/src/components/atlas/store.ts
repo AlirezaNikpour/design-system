@@ -72,7 +72,30 @@ export type AtlasView =
   | 'tension'
   | 'config'
   | 'human'
-  | 'compat';
+  | 'compat'
+  | 'outcome'
+  | 'interfaces'
+  | 'assumptions'
+  | 'decisions'
+  | 'topology'
+  | 'invariants'
+  | 'performance'
+  | 'evolution'
+  | 'workshop'
+  | 'locale'
+  | 'tenancy'
+  | 'compliance'
+  | 'feedback'
+  | 'promise'
+  | 'firstrun'
+  | 'integrations'
+  | 'release'
+  | 'schedule'
+  | 'sync'
+  | 'device'
+  | 'money'
+  | 'safety'
+  | 'experiment';
 
 export const PERSPECTIVE_VIEWS: AtlasView[] = [
   'shape',
@@ -135,6 +158,29 @@ export const PERSPECTIVE_VIEWS: AtlasView[] = [
   'config',
   'human',
   'compat',
+  'outcome',
+  'interfaces',
+  'assumptions',
+  'decisions',
+  'topology',
+  'invariants',
+  'performance',
+  'evolution',
+  'workshop',
+  'locale',
+  'tenancy',
+  'compliance',
+  'feedback',
+  'promise',
+  'firstrun',
+  'integrations',
+  'release',
+  'schedule',
+  'sync',
+  'device',
+  'money',
+  'safety',
+  'experiment',
 ];
 
 export function isPerspectiveView(view: AtlasView): boolean {
@@ -235,6 +281,8 @@ interface AtlasState {
   panel: SidePanel;
   selected: string | null;
   hovered: string | null;
+  /** Perspective group highlighted by a guide chip, or null when none is chosen. */
+  focusGroup: string | null;
   expanded: Set<string>;
   query: string;
   status: LoadStatus;
@@ -282,6 +330,7 @@ interface AtlasState {
   setPanel: (panel: SidePanel) => void;
   select: (path: string | null) => void;
   setHovered: (path: string | null) => void;
+  setFocusGroup: (group: string | null) => void;
   toggleFolder: (path: string, open?: boolean) => void;
   setQuery: (query: string) => void;
   setStatus: (status: LoadStatus) => void;
@@ -311,6 +360,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   panel: 'story',
   selected: null,
   hovered: null,
+  focusGroup: null,
   expanded: new Set(['.']),
   query: '',
   status: { phase: 'idle', message: '', progress: null },
@@ -357,6 +407,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       shareTarget: null,
       selected: null,
       hovered: null,
+      focusGroup: null,
       expanded: defaultExpanded(active),
       query: '',
       panel: 'story',
@@ -376,7 +427,15 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   setSources: (sources) => set({ sources }),
   setShareTarget: (shareTarget) => set({ shareTarget }),
   setView: (view) =>
-    set({ view, flowStep: null, activeRuntimeFlowId: null, focus: null, selected: null, hovered: null }),
+    set({
+      view,
+      flowStep: null,
+      activeRuntimeFlowId: null,
+      focus: null,
+      selected: null,
+      hovered: null,
+      focusGroup: null,
+    }),
   setFlowStep: (flowStep) => set({ flowStep }),
   setActiveRuntimeFlowId: (activeRuntimeFlowId) =>
     set({ activeRuntimeFlowId, flowStep: activeRuntimeFlowId ? 0 : null }),
@@ -395,6 +454,7 @@ export const useAtlas = create<AtlasState>((set, get) => ({
       expanded: defaultExpanded(active),
       selected: null,
       hovered: null,
+      focusGroup: null,
       flowStep: null,
       activeRuntimeFlowId: null,
       treeDensity: active.totalFiles > 200 ? 'compact' : 'files',
@@ -456,6 +516,9 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   },
   setHovered: (path) => {
     if (get().hovered !== path) set({ hovered: path });
+  },
+  setFocusGroup: (focusGroup) => {
+    if (get().focusGroup !== focusGroup) set({ focusGroup });
   },
   toggleFolder: (path, open) => {
     const next = new Set(get().expanded);

@@ -309,6 +309,28 @@ export type AtlasProjectKind =
   | 'logistics'
   | 'privacy'
   | 'sre'
+  | 'marketplace'
+  | 'social'
+  | 'email'
+  | 'notify'
+  | 'lms'
+  | 'unity'
+  | 'godot'
+  | 'unreal'
+  | 'ansible'
+  | 'helm'
+  | 'wallet'
+  | 'recommend'
+  | 'ads'
+  | 'booking'
+  | 'insurance'
+  | 'interpreter'
+  | 'terraform'
+  | 'kubernetes'
+  | 'shopify'
+  | 'laravel'
+  | 'rails'
+  | 'django'
   | 'mixed';
 
 /** How the outside world reaches the project. */
@@ -352,7 +374,12 @@ export type AtlasCapability =
   | 'quality'
   | 'human'
   | 'offline'
-  | 'gpu';
+  | 'gpu'
+  | 'tenancy'
+  | 'money'
+  | 'compliance'
+  | 'integrations'
+  | 'schedule';
 
 export type AtlasPerspectiveId =
   | 'shape'
@@ -414,7 +441,30 @@ export type AtlasPerspectiveId =
   | 'tension'
   | 'config'
   | 'human'
-  | 'compat';
+  | 'compat'
+  | 'outcome'
+  | 'interfaces'
+  | 'assumptions'
+  | 'decisions'
+  | 'topology'
+  | 'invariants'
+  | 'performance'
+  | 'evolution'
+  | 'workshop'
+  | 'locale'
+  | 'tenancy'
+  | 'compliance'
+  | 'feedback'
+  | 'promise'
+  | 'firstrun'
+  | 'integrations'
+  | 'release'
+  | 'schedule'
+  | 'sync'
+  | 'device'
+  | 'money'
+  | 'safety'
+  | 'experiment';
 
 export interface AtlasPerspectiveNode {
   id: string;

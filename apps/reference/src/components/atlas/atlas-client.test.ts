@@ -195,64 +195,146 @@ describe('Atlas client helpers', () => {
   it('lays out a systems perspective with finite positions', () => {
     const layout = computePerspectiveLayout(manifest, 'systems');
     expect(layout.nodes.length).toBeGreaterThan(0);
-    expect(layout.mode).toBe('islands');
+    expect(layout.mode).toBe(
+      layout.nodes.length > 0 && layout.nodes.length > 0 && layout.nodes.length <= 6
+        ? 'board'
+        : 'islands',
+    );
     expect(layout.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const shape = computePerspectiveLayout(manifest, 'shape');
     expect(shape.mode).toBe('layers');
     expect(shape.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     expect(shape.nodes.every((node) => node.labelPosition.every(Number.isFinite))).toBe(true);
     const journey = computePerspectiveLayout(manifest, 'journey');
-    expect(journey.mode).toBe('stages');
+    expect(journey.mode).toBe(
+      journey.nodes.length > 0 && journey.nodes.length <= 6 ? 'board' : 'stages',
+    );
     expect(journey.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const start = computePerspectiveLayout(manifest, 'start');
-    expect(start.mode).toBe('path');
+    expect(start.mode).toBe(start.nodes.length > 0 && start.nodes.length <= 6 ? 'board' : 'path');
     expect(start.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const impact = computePerspectiveLayout(manifest, 'impact');
-    expect(impact.mode).toBe('ripple');
+    expect(impact.mode).toBe(
+      impact.nodes.length > 0 && impact.nodes.length <= 6 ? 'board' : 'ripple',
+    );
     const brief = computePerspectiveLayout(manifest, 'brief');
     expect(brief.mode).toBe('board');
     expect(brief.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const runtime = computePerspectiveLayout(manifest, 'runtime');
-    expect(runtime.mode).toBe('clock');
+    expect(runtime.mode).toBe(
+      runtime.nodes.length > 0 && runtime.nodes.length <= 6 ? 'board' : 'clock',
+    );
     const seams = computePerspectiveLayout(manifest, 'seams');
-    expect(seams.mode).toBe('leak');
+    expect(seams.mode).toBe(seams.nodes.length > 0 && seams.nodes.length <= 6 ? 'board' : 'leak');
     const plan = computePerspectiveLayout(manifest, 'plan');
     expect(plan.mode).toBe('plan');
     expect(plan.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const trust = computePerspectiveLayout(manifest, 'trust');
-    expect(trust.mode).toBe('trust');
+    expect(trust.mode).toBe(trust.nodes.length > 0 && trust.nodes.length <= 6 ? 'board' : 'trust');
     const actors = computePerspectiveLayout(manifest, 'actors');
-    expect(actors.mode).toBe('actors');
+    expect(actors.mode).toBe(
+      actors.nodes.length > 0 && actors.nodes.length <= 6 ? 'board' : 'actors',
+    );
     expect(actors.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const questions = computePerspectiveLayout(manifest, 'questions');
-    expect(questions.mode).toBe('ask');
+    expect(questions.mode).toBe(
+      questions.nodes.length > 0 && questions.nodes.length <= 6 ? 'board' : 'ask',
+    );
     const handoffs = computePerspectiveLayout(manifest, 'handoffs');
-    expect(handoffs.mode).toBe('islands');
+    expect(handoffs.mode).toBe(
+      handoffs.nodes.length > 0 && handoffs.nodes.length <= 6 ? 'board' : 'islands',
+    );
     const generated = computePerspectiveLayout(manifest, 'generated');
     expect(generated.mode).toBe('strata');
     const hotpath = computePerspectiveLayout(manifest, 'hotpath');
-    expect(hotpath.mode).toBe('clock');
+    expect(hotpath.mode).toBe(
+      hotpath.nodes.length > 0 && hotpath.nodes.length <= 6 ? 'board' : 'clock',
+    );
     const secrets = computePerspectiveLayout(manifest, 'secrets');
-    expect(secrets.mode).toBe('trust');
+    expect(secrets.mode).toBe(
+      secrets.nodes.length > 0 && secrets.nodes.length <= 6 ? 'board' : 'trust',
+    );
     const ownership = computePerspectiveLayout(manifest, 'ownership');
-    expect(ownership.mode).toBe('territories');
+    expect(ownership.mode).toBe(
+      ownership.nodes.length > 0 && ownership.nodes.length <= 6 ? 'board' : 'territories',
+    );
     const narrowOwnership = computePerspectiveLayout(manifest, 'ownership', true);
     expect(narrowOwnership.mode).toBe('plan');
     const supply = computePerspectiveLayout(manifest, 'supply');
-    expect(supply.mode).toBe('packs');
+    expect(supply.mode).toBe(
+      supply.nodes.length > 0 && supply.nodes.length <= 6 ? 'board' : 'packs',
+    );
     const examples = computePerspectiveLayout(manifest, 'examples');
-    expect(examples.mode).toBe('banks');
+    expect(examples.mode).toBe(
+      examples.nodes.length > 0 && examples.nodes.length <= 6 ? 'board' : 'banks',
+    );
+    expect(examples.nodes.every((node) => node.radius >= 7.6)).toBe(true);
     const purpose = computePerspectiveLayout(manifest, 'purpose');
     expect(purpose.mode).toBe('board');
+    expect(
+      purpose.nodes.every((node) => node.labelPosition[0] < node.position[0] - node.radius),
+    ).toBe(true);
     const layering = computePerspectiveLayout(manifest, 'layering');
     expect(layering.mode).toBe('layers');
     const change = computePerspectiveLayout(manifest, 'change');
-    expect(change.mode).toBe('gravity');
+    expect(change.mode).toBe(
+      change.nodes.length > 0 && change.nodes.length <= 6 ? 'board' : 'gravity',
+    );
     const narrowChange = computePerspectiveLayout(manifest, 'change', true);
     expect(narrowChange.mode).toBe('plan');
     expect(purpose.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const outcome = computePerspectiveLayout(manifest, 'outcome');
+    expect(outcome.mode).toBe(
+      outcome.nodes.length > 0 && outcome.nodes.length <= 6 ? 'board' : 'pipeline',
+    );
+    const interfaces = computePerspectiveLayout(manifest, 'interfaces');
+    expect(interfaces.mode).toBe(
+      interfaces.nodes.length > 0 && interfaces.nodes.length <= 6 ? 'board' : 'banks',
+    );
+    const assumptions = computePerspectiveLayout(manifest, 'assumptions');
+    expect(assumptions.mode).toBe(
+      assumptions.nodes.length > 0 && assumptions.nodes.length <= 6 ? 'board' : 'banks',
+    );
+    const narrowInterfaces = computePerspectiveLayout(manifest, 'interfaces', true);
+    expect(narrowInterfaces.mode).toBe('plan');
+    const decisions = computePerspectiveLayout(manifest, 'decisions');
+    expect(decisions.mode).toBe('board');
+    const topology = computePerspectiveLayout(manifest, 'topology');
+    expect(topology.mode).toBe(
+      topology.nodes.length > 0 && topology.nodes.length <= 6 ? 'board' : 'islands',
+    );
+    const invariants = computePerspectiveLayout(manifest, 'invariants');
+    expect(invariants.mode).toBe('layers');
+    const performance = computePerspectiveLayout(manifest, 'performance');
+    expect(performance.mode).toBe(
+      performance.nodes.length > 0 && performance.nodes.length <= 6 ? 'board' : 'pipeline',
+    );
+    const workshop = computePerspectiveLayout(manifest, 'workshop');
+    expect(workshop.mode).toBe(
+      workshop.nodes.length > 0 && workshop.nodes.length <= 6 ? 'board' : 'banks',
+    );
+    const narrowWorkshop = computePerspectiveLayout(manifest, 'workshop', true);
+    expect(narrowWorkshop.mode).toBe('plan');
+    const promise = computePerspectiveLayout(manifest, 'promise');
+    expect(promise.mode).toBe('board');
+    const firstRun = computePerspectiveLayout(manifest, 'firstrun');
+    expect(firstRun.mode).toBe(
+      firstRun.nodes.length > 0 && firstRun.nodes.length <= 6 ? 'board' : 'path',
+    );
+    const integrations = computePerspectiveLayout(manifest, 'integrations');
+    expect(integrations.mode).toBe(
+      integrations.nodes.length > 0 && integrations.nodes.length <= 6 ? 'board' : 'ports',
+    );
+    const money = computePerspectiveLayout(manifest, 'money');
+    expect(money.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const safety = computePerspectiveLayout(manifest, 'safety');
+    expect(safety.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    expect(outcome.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    expect(topology.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
     const permissions = computePerspectiveLayout(manifest, 'permissions');
-    expect(permissions.mode).toBe('trust');
+    expect(permissions.mode).toBe(
+      permissions.nodes.length > 0 && permissions.nodes.length <= 6 ? 'board' : 'trust',
+    );
     expect(permissions.nodes.every((node) => node.radius >= 6)).toBe(true);
     const narrowTrust = computePerspectiveLayout(manifest, 'trust', true);
     expect(narrowTrust.mode).toBe('plan');

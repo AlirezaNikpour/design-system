@@ -359,11 +359,248 @@ export const VIEWS: Array<{ id: AtlasView; label: string; hint: string; icon: st
     hint: 'Versions, deprecations, and the public surface',
     icon: '▢',
   },
+  {
+    id: 'outcome',
+    label: 'Outcome',
+    hint: 'What this project produces, from input to result',
+    icon: '⇢',
+  },
+  {
+    id: 'interfaces',
+    label: 'Interfaces',
+    hint: 'Every door in and out of the project',
+    icon: '▣',
+  },
+  {
+    id: 'assumptions',
+    label: 'Assumptions',
+    hint: 'Environment, secrets, hosts, packages, and hardware it expects',
+    icon: '△',
+  },
+  {
+    id: 'decisions',
+    label: 'Decisions',
+    hint: 'Language, framework, store, look, and ship choices',
+    icon: '◇',
+  },
+  {
+    id: 'topology',
+    label: 'Topology',
+    hint: 'Processes, services, workers, browsers, and devices',
+    icon: '◉',
+  },
+  {
+    id: 'invariants',
+    label: 'Invariants',
+    hint: 'Types, schemas, validation, and rules that must stay true',
+    icon: '◇',
+  },
+  {
+    id: 'performance',
+    label: 'Performance',
+    hint: 'Caches, indexes, batches, hot loops, and device work',
+    icon: '▸',
+  },
+  {
+    id: 'evolution',
+    label: 'Evolution',
+    hint: 'Migrations, flags, deprecations, and version notes',
+    icon: '⇢',
+  },
+  {
+    id: 'workshop',
+    label: 'Workshop',
+    hint: 'Scripts, generators, formatters, and local setup',
+    icon: '⇧',
+  },
+  {
+    id: 'locale',
+    label: 'Locale',
+    hint: 'Languages, regions, timezones, and currency',
+    icon: '☰',
+  },
+  {
+    id: 'tenancy',
+    label: 'Tenancy',
+    hint: 'How customers, orgs, and workspaces stay apart',
+    icon: '▢',
+  },
+  {
+    id: 'compliance',
+    label: 'Compliance',
+    hint: 'Licenses, audit logs, retention, and policy',
+    icon: '△',
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    hint: 'Waiting, empty, error, and success states',
+    icon: '◎',
+  },
+  {
+    id: 'promise',
+    label: 'Promise',
+    hint: 'What the project claims, and the surface that delivers it',
+    icon: '◇',
+  },
+  {
+    id: 'firstrun',
+    label: 'First run',
+    hint: 'Install, start, and the check that the project runs',
+    icon: '▸',
+  },
+  {
+    id: 'integrations',
+    label: 'Integrations',
+    hint: 'Outside services this project calls while it runs',
+    icon: '◎',
+  },
+  {
+    id: 'release',
+    label: 'Release',
+    hint: 'How a change becomes a version other people can take',
+    icon: '⇧',
+  },
+  {
+    id: 'schedule',
+    label: 'Schedule',
+    hint: 'Clocks, queues, frames, and work that starts without a click',
+    icon: '⇢',
+  },
+  {
+    id: 'sync',
+    label: 'Sync',
+    hint: 'What stays local, what stays remote, and how they meet',
+    icon: '▦',
+  },
+  {
+    id: 'device',
+    label: 'Device',
+    hint: 'Screens, sensors, radios, and the native shell',
+    icon: '▣',
+  },
+  {
+    id: 'money',
+    label: 'Money',
+    hint: 'Prices, payments, ledgers, wallets, refunds, and tax',
+    icon: '◎',
+  },
+  {
+    id: 'safety',
+    label: 'Safety',
+    hint: 'What can hurt a person, a device, or a regulated record',
+    icon: '△',
+  },
+  {
+    id: 'experiment',
+    label: 'Experiment',
+    hint: 'Evals, benchmarks, flags, and notebooks that judge a change',
+    icon: '✓',
+  },
 ];
 
 export const MOBILE_MAP_VIEWS = VIEWS.filter((v) => v.id !== 'tree');
 
 const MAP_VIEWS = new Set<AtlasView>(['galaxy', 'tree', 'flow']);
+
+export const VIEW_FAMILY: Partial<Record<AtlasView, string>> = {
+  galaxy: 'Maps',
+  tree: 'Maps',
+  flow: 'Maps',
+  purpose: 'Understand',
+  promise: 'Understand',
+  brief: 'Understand',
+  start: 'Understand',
+  shape: 'Understand',
+  systems: 'Understand',
+  layering: 'Understand',
+  decisions: 'Understand',
+  words: 'Understand',
+  languages: 'Understand',
+  outcome: 'Flow',
+  journey: 'Flow',
+  runtime: 'Flow',
+  hotpath: 'Flow',
+  events: 'Flow',
+  lineage: 'Flow',
+  handoffs: 'Flow',
+  lifecycle: 'Flow',
+  performance: 'Flow',
+  feedback: 'Flow',
+  schedule: 'Flow',
+  sync: 'Flow',
+  change: 'Change',
+  impact: 'Change',
+  coupling: 'Change',
+  gravity: 'Change',
+  seams: 'Change',
+  boundaries: 'Change',
+  ownership: 'Change',
+  evolution: 'Change',
+  release: 'Change',
+  proof: 'Prove',
+  quality: 'Prove',
+  tension: 'Prove',
+  gaps: 'Prove',
+  questions: 'Prove',
+  unknown: 'Prove',
+  examples: 'Prove',
+  invariants: 'Prove',
+  experiment: 'Prove',
+  local: 'Operate',
+  ship: 'Operate',
+  environments: 'Operate',
+  runbook: 'Operate',
+  observe: 'Operate',
+  recovery: 'Operate',
+  build: 'Operate',
+  config: 'Operate',
+  topology: 'Operate',
+  workshop: 'Operate',
+  firstrun: 'Operate',
+  trust: 'Guard',
+  secrets: 'Guard',
+  permissions: 'Guard',
+  privacy: 'Guard',
+  risk: 'Guard',
+  failure: 'Guard',
+  human: 'Guard',
+  assumptions: 'Guard',
+  tenancy: 'Guard',
+  compliance: 'Guard',
+  safety: 'Guard',
+  money: 'Guard',
+  surface: 'Reach',
+  interfaces: 'Reach',
+  outside: 'Reach',
+  actors: 'Reach',
+  contracts: 'Reach',
+  dependencies: 'Reach',
+  supply: 'Reach',
+  compat: 'Reach',
+  locale: 'Reach',
+  integrations: 'Reach',
+  device: 'Reach',
+  plan: 'Plan',
+  cost: 'Plan',
+  time: 'Plan',
+  state: 'Plan',
+  data: 'Plan',
+  control: 'Plan',
+  concurrency: 'Plan',
+  generated: 'Plan',
+  orphans: 'Plan',
+};
+
+export type ViewTabItem =
+  | { type: 'family'; id: string; label: string }
+  | {
+      type: 'view';
+      id: AtlasView;
+      label: string;
+      hint: string;
+      icon: string;
+    };
 
 /** Map views first, then the lenses this project kind should open with. */
 export function orderedViews(
@@ -413,4 +650,46 @@ export function primaryViews(
       recommended.has(view.id as AtlasPerspectiveId) ||
       view.id === current,
   );
+}
+
+const FAMILY_ORDER = [
+  'Maps',
+  'Understand',
+  'Flow',
+  'Reach',
+  'Change',
+  'Prove',
+  'Operate',
+  'Guard',
+  'Plan',
+];
+
+/** Tabs for the strip. When every view is open, insert a family label before each group. */
+export function viewTabs(
+  views: Array<{ id: AtlasView; label: string; hint: string; icon: string }>,
+  manifest: AtlasManifest | null,
+  current: AtlasView,
+  showAll: boolean,
+): ViewTabItem[] {
+  const primary = primaryViews(views, manifest, current, showAll);
+  if (!showAll) {
+    return primary.map((view) => ({ type: 'view', ...view }));
+  }
+  const grouped = [...primary].sort((a, b) => {
+    const aFamily = FAMILY_ORDER.indexOf(VIEW_FAMILY[a.id] ?? 'Plan');
+    const bFamily = FAMILY_ORDER.indexOf(VIEW_FAMILY[b.id] ?? 'Plan');
+    if (aFamily !== bFamily) return aFamily - bFamily;
+    return primary.indexOf(a) - primary.indexOf(b);
+  });
+  const tabs: ViewTabItem[] = [];
+  let lastFamily = '';
+  for (const view of grouped) {
+    const family = VIEW_FAMILY[view.id] ?? 'Plan';
+    if (family !== lastFamily) {
+      tabs.push({ type: 'family', id: `family-${family}`, label: family });
+      lastFamily = family;
+    }
+    tabs.push({ type: 'view', ...view });
+  }
+  return tabs;
 }

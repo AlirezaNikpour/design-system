@@ -382,7 +382,7 @@ export interface PerspectiveLayout {
 }
 
 const MAX_PERSPECTIVE_NODES = 18;
-const MAX_FILES_PER_NODE = 28;
+const MAX_FILES_PER_NODE = 10;
 
 const MODE_FOR: Record<AtlasPerspectiveId, PerspectiveLayoutMode> = {
   shape: 'layers',
@@ -445,6 +445,29 @@ const MODE_FOR: Record<AtlasPerspectiveId, PerspectiveLayoutMode> = {
   config: 'wall',
   human: 'actors',
   compat: 'stages',
+  outcome: 'pipeline',
+  interfaces: 'banks',
+  assumptions: 'banks',
+  decisions: 'board',
+  topology: 'islands',
+  invariants: 'layers',
+  performance: 'pipeline',
+  evolution: 'stages',
+  workshop: 'banks',
+  locale: 'banks',
+  tenancy: 'territories',
+  compliance: 'banks',
+  feedback: 'fork',
+  promise: 'board',
+  firstrun: 'path',
+  integrations: 'ports',
+  release: 'stages',
+  schedule: 'clock',
+  sync: 'fork',
+  device: 'islands',
+  money: 'pipeline',
+  safety: 'trust',
+  experiment: 'banks',
 };
 
 function placeFiles(
@@ -459,7 +482,7 @@ function placeFiles(
     const file = byPath.get(path);
     if (!file) return [];
     const fileAngle = (fileIndex / Math.max(shown.length, 1)) * Math.PI * 2;
-    const dist = shown.length === 1 ? 0 : radius * 0.72;
+    const dist = shown.length === 1 ? 0 : radius * 0.76;
     return [
       {
         path,
@@ -488,7 +511,7 @@ function nodeCenter(
     return { position: [0, y, 0], radius: Math.max(radius, 6.2), height: 0.55 };
   }
   if (mode === 'board' || mode === 'plan') {
-    const y = (count - 1 - index) * 12.5;
+    const y = (count - 1 - index) * 13.4;
     return {
       position: [0, y, 0],
       radius: Math.max(radius, 9.6),
@@ -530,20 +553,20 @@ function nodeCenter(
     };
   }
   if (mode === 'trust') {
-    if (count <= 1) return { position: [0, 2.2, 0], radius: Math.max(radius, 8.4), height: 1.4 };
+    if (count <= 1) return { position: [0, 2.2, 0], radius: Math.max(radius, 9.2), height: 1.4 };
     if (count === 2) {
       return {
-        position: [index === 0 ? -14 : 14, 1.8, 0],
-        radius: Math.max(radius, 8.2),
+        position: [index === 0 ? -12 : 12, 1.8, 0],
+        radius: Math.max(radius, 9.4),
         height: 1.35,
       };
     }
-    if (index === 0) return { position: [0, 2.6, 0], radius: Math.max(radius, 8.2), height: 1.4 };
+    if (index === 0) return { position: [0, 2.6, 0], radius: Math.max(radius, 8.8), height: 1.4 };
     const angle = ((index - 1) / Math.max(count - 1, 1)) * Math.PI * 2 - Math.PI / 2;
-    const ring = 22 + Math.min(count, 6);
+    const ring = 28 + Math.min(count, 6);
     return {
       position: [Math.cos(angle) * ring, 1.1, Math.sin(angle) * ring],
-      radius: Math.max(radius, 6.6),
+      radius: Math.max(radius, 7.4),
       height: 1.2,
     };
   }
@@ -599,22 +622,22 @@ function nodeCenter(
     };
   }
   if (mode === 'pipeline' || mode === 'stages' || mode === 'wall' || mode === 'path') {
-    const gap = mode === 'wall' ? 16 : mode === 'path' ? 18 : 18;
+    const gap = mode === 'pipeline' ? 28 : mode === 'wall' ? 16 : mode === 'path' ? 18 : 18;
     const x = (index - (count - 1) / 2) * gap;
     const y = mode === 'path' ? 6 - index * 2.4 : mode === 'wall' ? 2.2 : 1.4;
     return {
       position: [x, y, mode === 'path' ? index * 1.2 : 0],
-      radius: Math.max(radius, 7.2),
+      radius: Math.max(radius, mode === 'pipeline' ? 9.2 : 7.2),
       height: 1.3,
     };
   }
   if (mode === 'ports') {
-    if (index === 0) return { position: [0, 1.6, 0], radius: radius + 1.6, height: 1.4 };
-    const angle = ((index - 1) / Math.max(count - 1, 1)) * Math.PI * 2 - Math.PI / 2;
+    const angle = (index / Math.max(count, 1)) * Math.PI * 2 - Math.PI / 2;
+    const ring = count <= 1 ? 0 : Math.max(28, count * 6.4);
     return {
-      position: [Math.cos(angle) * 20, 0.6, Math.sin(angle) * 20],
-      radius,
-      height: 0.7,
+      position: [Math.cos(angle) * ring, 1.2, Math.sin(angle) * ring],
+      radius: Math.max(radius, 7.6),
+      height: 1.1,
     };
   }
   if (mode === 'ripple') {
@@ -639,8 +662,8 @@ function nodeCenter(
     const col = index % cols;
     const row = Math.floor(index / cols);
     return {
-      position: [(col - (cols - 1) / 2) * 18, 1, row * 14],
-      radius: Math.max(radius, 4.4),
+      position: [(col - (cols - 1) / 2) * 20, 1, row * 16],
+      radius: Math.max(radius, 7.6),
       height: 1,
     };
   }
@@ -673,7 +696,7 @@ function nodeCenter(
     };
   }
   // islands and territories: a loose grid with height from weight
-  const gap = mode === 'territories' ? 20 : 16;
+  const gap = mode === 'territories' ? 20 : 18;
   const cols = Math.max(2, Math.ceil(Math.sqrt(count)));
   const col = index % cols;
   const row = Math.floor(index / cols);
@@ -681,7 +704,7 @@ function nodeCenter(
   const x = (col - (cols - 1) / 2) * gap;
   const z = (row - (rows - 1) / 2) * gap;
   const y = 0.6 + (weight / Math.max(maxWeight, 1)) * 4;
-  return { position: [x, y, z], radius, height: y };
+  return { position: [x, y, z], radius: Math.max(radius, 6.6), height: y };
 }
 
 function labelFor(
@@ -690,18 +713,28 @@ function labelFor(
   radius: number,
   height: number,
   index: number,
+  narrow = false,
 ): Vec3 {
-  const stagger = index % 2 === 0 ? 0 : mode === 'trust' ? 4.2 : 2.8;
+  const stagger =
+    index % 2 === 0
+      ? 0
+      : mode === 'trust'
+        ? 4.2
+        : mode === 'pipeline' || mode === 'ports'
+          ? 4.8
+          : 2.8;
   if (
     mode === 'layers' ||
     mode === 'strata' ||
     mode === 'board' ||
     mode === 'plan' ||
     mode === 'stageset'
-  )
-    return [-radius - 4.2, position[1] + 1.1, position[2]];
-  if (mode === 'gravity') {
-    return [position[0], position[1] + radius + 2.6 + stagger, position[2]];
+  ) {
+    const gap = narrow ? 19.5 : 14.4;
+    return [-radius - gap, position[1] + (narrow ? 2.1 : 1.15), position[2]];
+  }
+  if (mode === 'gravity' || mode === 'islands' || mode === 'territories') {
+    return [position[0], position[1] + radius + 3.8 + stagger, position[2]];
   }
   if (mode === 'columns') {
     return [position[0], position[1] + height / 2 + 2.2 + stagger, position[2]];
@@ -719,7 +752,8 @@ function labelFor(
     mode === 'trust' ||
     mode === 'race' ||
     mode === 'tempo' ||
-    mode === 'forge'
+    mode === 'forge' ||
+    mode === 'ports'
   ) {
     return [position[0], position[1] + radius + 4.4 + stagger, position[2]];
   }
@@ -750,6 +784,13 @@ const WIDE_MODES = new Set<PerspectiveLayoutMode>([
   'boundary',
   'stores',
   'field',
+  'ports',
+  'ripple',
+  'ask',
+  'fog',
+  'observe',
+  'spend',
+  'constellation',
 ]);
 
 export function computePerspectiveLayout(
@@ -798,7 +839,30 @@ export function computePerspectiveLayout(
     perspectiveId === 'layering' ||
     perspectiveId === 'tension' ||
     perspectiveId === 'config' ||
-    perspectiveId === 'compat';
+    perspectiveId === 'compat' ||
+    perspectiveId === 'outcome' ||
+    perspectiveId === 'interfaces' ||
+    perspectiveId === 'assumptions' ||
+    perspectiveId === 'decisions' ||
+    perspectiveId === 'topology' ||
+    perspectiveId === 'invariants' ||
+    perspectiveId === 'performance' ||
+    perspectiveId === 'evolution' ||
+    perspectiveId === 'workshop' ||
+    perspectiveId === 'locale' ||
+    perspectiveId === 'tenancy' ||
+    perspectiveId === 'compliance' ||
+    perspectiveId === 'feedback' ||
+    perspectiveId === 'promise' ||
+    perspectiveId === 'firstrun' ||
+    perspectiveId === 'integrations' ||
+    perspectiveId === 'release' ||
+    perspectiveId === 'schedule' ||
+    perspectiveId === 'sync' ||
+    perspectiveId === 'device' ||
+    perspectiveId === 'money' ||
+    perspectiveId === 'safety' ||
+    perspectiveId === 'experiment';
   const source = keepOrder
     ? [...(perspective?.nodes ?? [])]
     : [...(perspective?.nodes ?? [])].sort((a, b) => b.weight - a.weight);
@@ -818,7 +882,15 @@ export function computePerspectiveLayout(
   const byPath = new Map(manifest.files.map((file) => [file.path, file]));
   const span = Math.max(36, kept.length * 10);
   const maxWeight = Math.max(...kept.map((item) => item.weight), 1);
-  const placeMode = narrow && WIDE_MODES.has(mode) ? 'plan' : mode;
+  const compact =
+    kept.length > 0 &&
+    kept.length <= 6 &&
+    (WIDE_MODES.has(mode) || mode === 'islands' || mode === 'territories' || mode === 'packs');
+  const placeMode = narrow
+    ? 'plan'
+    : compact && mode !== 'layers' && mode !== 'board'
+      ? 'board'
+      : mode;
   const nodes = kept.map((item, index) => {
     const placed = nodeCenter(placeMode, index, kept.length, item.weight, maxWeight, span);
     return {
@@ -828,7 +900,14 @@ export function computePerspectiveLayout(
       detail: item.detail,
       color: PERSPECTIVE_COLORS[item.kind] ?? PERSPECTIVE_COLORS.other!,
       position: placed.position,
-      labelPosition: labelFor(placeMode, placed.position, placed.radius, placed.height, index),
+      labelPosition: labelFor(
+        placeMode,
+        placed.position,
+        placed.radius,
+        placed.height,
+        index,
+        narrow,
+      ),
       radius: placed.radius,
       height: placed.height,
       files: placeFiles(

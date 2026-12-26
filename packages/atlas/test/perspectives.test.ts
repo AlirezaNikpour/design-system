@@ -3,6 +3,7 @@ import {
   analyzeProject,
   detectProjectProfile,
   isNoisePath,
+  plannerQuestions,
   recommendedPerspectives,
   type AtlasInputFile,
 } from '../src/index.ts';
@@ -101,10 +102,11 @@ describe('project kind and perspectives', () => {
       { path: 'modules/net/main.tf', content: 'resource "null_resource" "n" {}' },
     ];
     const manifest = analyze(files);
-    expect(manifest.insights?.profile?.kind).toBe('infra');
+    expect(manifest.insights?.profile?.kind).toBe('terraform');
+    expect(manifest.insights?.profile?.facets).toEqual(expect.arrayContaining(['infra']));
     expect(manifest.insights?.perspectives?.some((item) => item.id === 'ship')).toBe(true);
     expect(manifest.insights?.perspectives?.find((item) => item.id === 'shape')?.label).toBe(
-      'Topology',
+      'Stack',
     );
   });
 
@@ -151,7 +153,8 @@ describe('project kind and perspectives', () => {
       { path: 'values.yaml', content: 'replicaCount: 1\n' },
       { path: 'templates/deploy.yaml', content: 'kind: Deployment\n' },
     ]);
-    expect(helm.insights?.profile?.kind).toBe('infra');
+    expect(helm.insights?.profile?.kind).toBe('helm');
+    expect(helm.insights?.profile?.facets).toEqual(expect.arrayContaining(['infra']));
   });
 
   it('reads a Flutter tree as a mobile app', () => {
@@ -295,7 +298,7 @@ describe('project kind and perspectives', () => {
       { path: 'templates/product.liquid', content: '{{ product.title }}\n' },
       { path: 'sections/header.liquid', content: '<header></header>\n' },
     ]);
-    expect(shop.insights?.profile?.kind).toBe('commerce');
+    expect(shop.insights?.profile?.kind).toBe('shopify');
     expect(shop.insights?.perspectives?.some((item) => item.id === 'brief')).toBe(true);
 
     const planned = analyze([
@@ -663,7 +666,192 @@ describe('project kind and perspectives', () => {
       manifest.insights?.perspectives?.find((item) => item.id === 'purpose')?.nodes.length,
     ).toBeGreaterThan(0);
     expect(recommendedPerspectives(manifest.insights!.profile!)).toEqual(
-      expect.arrayContaining(['purpose', 'layering', 'change']),
+      expect.arrayContaining(['purpose', 'start', 'outcome', 'layering', 'change', 'interfaces']),
     );
+  });
+
+  it('builds outcome, interfaces, assumptions, and decisions for different project kinds', () => {
+    const api = analyze([
+      { path: 'pyproject.toml', content: '[project]\nname = "svc"\ndependencies = ["fastapi"]\n' },
+      {
+        path: 'app.py',
+        content: 'from fastapi import FastAPI\napp = FastAPI()\n',
+      },
+      { path: '.env.example', content: 'TOKEN=\n' },
+      { path: 'src/secret.py', content: 'TOKEN = ""\n' },
+      { path: 'README.md', content: '# Service\n' },
+    ]);
+    expect(api.insights?.perspectives?.find((item) => item.id === 'outcome')?.label).toBe(
+      'Outcome',
+    );
+    expect(api.insights?.perspectives?.find((item) => item.id === 'outcome')?.summary).toMatch(
+      /response/i,
+    );
+    expect(api.insights?.perspectives?.some((item) => item.id === 'interfaces')).toBe(true);
+    expect(api.insights?.perspectives?.some((item) => item.id === 'assumptions')).toBe(true);
+    expect(api.insights?.perspectives?.some((item) => item.id === 'decisions')).toBe(true);
+
+    const flutter = analyze([
+      { path: 'pubspec.yaml', content: 'name: app\ndependencies:\n  flutter:\n    sdk: flutter\n' },
+      { path: 'lib/main.dart', content: 'void main() {}\n' },
+      { path: 'lib/screens/home.dart', content: 'class Home {}\n' },
+    ]);
+    expect(flutter.insights?.profile?.kind).toBe('mobile');
+    expect(flutter.insights?.perspectives?.find((item) => item.id === 'outcome')?.label).toBe(
+      'Outcome',
+    );
+    expect(flutter.insights?.perspectives?.find((item) => item.id === 'outcome')?.summary).toMatch(
+      /screen/i,
+    );
+
+    const php = analyze([
+      { path: 'composer.json', content: '{"require":{"laravel/framework":"^11.0"}}' },
+      { path: 'artisan', content: '#!/usr/bin/env php\n' },
+      { path: 'routes/web.php', content: '<?php\n' },
+      {
+        path: 'app/Http/Controllers/HomeController.php',
+        content: '<?php\nclass HomeController {}\n',
+      },
+    ]);
+    expect(php.insights?.profile?.kind).toBe('laravel');
+    expect(php.insights?.perspectives?.some((item) => item.id === 'interfaces')).toBe(true);
+    expect(php.insights?.perspectives?.some((item) => item.id === 'decisions')).toBe(true);
+  });
+
+  it('builds topology, invariants, workshop, and feedback for any project', () => {
+    const manifest = analyze([
+      { path: 'README.md', content: '# Shop\n' },
+      { path: 'package.json', content: '{"name":"shop","scripts":{"dev":"vite"}}' },
+      {
+        path: 'src/index.ts',
+        content: "import { cart } from './cart';\nexport const main = cart;\n",
+      },
+      { path: 'src/cart.ts', content: 'export const cart = () => 1;\n' },
+      { path: 'src/schema.ts', content: 'export const schema = {};\n' },
+      {
+        path: 'src/validate.ts',
+        content: "import { schema } from './schema';\nexport const ok = schema;\n",
+      },
+      { path: 'src/loading.tsx', content: 'export const Loading = () => null;\n' },
+      { path: 'locales/en.json', content: '{"hello":"Hello"}' },
+      { path: 'LICENSE', content: 'MIT\n' },
+      { path: 'docker-compose.yml', content: 'services: {}\n' },
+    ]);
+    const ids = manifest.insights?.perspectives?.map((item) => item.id) ?? [];
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'topology',
+        'invariants',
+        'performance',
+        'evolution',
+        'workshop',
+        'locale',
+        'compliance',
+        'feedback',
+      ]),
+    );
+    expect(
+      manifest.insights?.perspectives?.find((item) => item.id === 'workshop')?.nodes.length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('reads Unity, Helm, marketplace, and interpreter trees as their own kinds', () => {
+    const unity = analyze([
+      { path: 'ProjectSettings/ProjectVersion.txt', content: 'm_EditorVersion: 2022.3\n' },
+      { path: 'Assets/Scenes/Main.unity', content: '%YAML 1.1\n' },
+      { path: 'Assets/Scripts/Player.cs', content: 'class Player {}\n' },
+    ]);
+    expect(unity.insights?.profile?.kind).toBe('unity');
+
+    const helm = analyze([
+      { path: 'Chart.yaml', content: 'name: api\nversion: 0.1.0\n' },
+      { path: 'values.yaml', content: 'replicaCount: 1\n' },
+      { path: 'templates/deploy.yaml', content: 'kind: Deployment\n' },
+    ]);
+    expect(helm.insights?.profile?.kind).toBe('helm');
+
+    const market = analyze([
+      {
+        path: 'src/listings/page.tsx',
+        content: 'export default function Page() { return null }\n',
+      },
+      {
+        path: 'src/sellers/page.tsx',
+        content: 'export default function Sellers() { return null }\n',
+      },
+      { path: 'app/api/listings/route.ts', content: 'export function GET() { return null }\n' },
+      { path: 'package.json', content: '{"name":"market"}' },
+    ]);
+    expect(market.insights?.profile?.kind).toBe('marketplace');
+
+    const vm = analyze([
+      { path: 'src/interpreter/eval.ts', content: 'export const evalOp = 1;\n' },
+      { path: 'src/interpreter/parse.ts', content: 'export const parse = 1;\n' },
+      { path: 'src/vm/opcode.ts', content: 'export const ADD = 1;\n' },
+      { path: 'README.md', content: '# vm\n' },
+    ]);
+    expect(vm.insights?.profile?.kind).toBe('interpreter');
+  });
+
+  it('asks planner questions and builds the newer universal views', () => {
+    const manifest = analyze([
+      { path: 'README.md', content: '# Shop\nA checkout for a small store.\n' },
+      {
+        path: 'package.json',
+        content: '{"name":"shop","scripts":{"dev":"vite","test":"vitest"}}',
+      },
+      { path: '.env.example', content: 'STRIPE_KEY=\n' },
+      {
+        path: 'src/checkout.ts',
+        content: "import Stripe from 'stripe';\nexport const pay = () => Stripe;\n",
+      },
+      { path: 'src/price.ts', content: 'export const price = 12;\n' },
+      { path: 'src/jobs/cron.ts', content: 'export const nightly = () => 1;\n' },
+      { path: 'CHANGELOG.md', content: '# Changes\n' },
+      { path: 'src/index.ts', content: "import { pay } from './checkout';\npay();\n" },
+    ]);
+    const ids = manifest.insights?.perspectives?.map((item) => item.id) ?? [];
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        'promise',
+        'firstrun',
+        'integrations',
+        'release',
+        'schedule',
+        'money',
+      ]),
+    );
+    const questions = plannerQuestions(
+      manifest.insights!.profile!,
+      manifest.insights!.perspectives!,
+      manifest.files,
+    );
+    expect(questions.length).toBeGreaterThanOrEqual(4);
+    expect(questions[0]?.question).toMatch(/what is this project/i);
+    expect(questions.some((item) => item.perspective === 'firstrun')).toBe(true);
+    expect(recommendedPerspectives(manifest.insights!.profile!).length).toBeLessThanOrEqual(16);
+  });
+
+  it('reads Rails, Django, and Kubernetes trees as their own kinds', () => {
+    const rails = analyze([
+      { path: 'Gemfile', content: "gem 'rails'\n" },
+      { path: 'config/routes.rb', content: 'Rails.application.routes.draw {}\n' },
+      { path: 'app/controllers/home_controller.rb', content: 'class HomeController; end\n' },
+    ]);
+    expect(rails.insights?.profile?.kind).toBe('rails');
+
+    const django = analyze([
+      { path: 'manage.py', content: '#!/usr/bin/env python\n' },
+      { path: 'mysite/settings.py', content: 'DEBUG = True\n' },
+      { path: 'mysite/urls.py', content: 'urlpatterns = []\n' },
+    ]);
+    expect(django.insights?.profile?.kind).toBe('django');
+
+    const cluster = analyze([
+      { path: 'kustomization.yaml', content: 'resources:\n  - deploy.yaml\n' },
+      { path: 'deploy/deployment.yaml', content: 'kind: Deployment\n' },
+      { path: 'deploy/service.yaml', content: 'kind: Service\n' },
+    ]);
+    expect(cluster.insights?.profile?.kind).toBe('kubernetes');
   });
 });

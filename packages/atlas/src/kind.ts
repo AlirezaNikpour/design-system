@@ -104,6 +104,28 @@ export const KIND_LABEL: Record<AtlasProjectKind, string> = {
   logistics: 'Logistics or fleet project',
   privacy: 'Privacy or consent project',
   sre: 'SRE or reliability project',
+  marketplace: 'Marketplace project',
+  social: 'Social project',
+  email: 'Email project',
+  notify: 'Notification project',
+  lms: 'Learning platform',
+  unity: 'Unity project',
+  godot: 'Godot project',
+  unreal: 'Unreal project',
+  ansible: 'Ansible project',
+  helm: 'Helm chart project',
+  wallet: 'Wallet project',
+  recommend: 'Recommendation project',
+  ads: 'Ads project',
+  booking: 'Booking project',
+  insurance: 'Insurance project',
+  interpreter: 'Interpreter or runtime project',
+  terraform: 'Terraform project',
+  kubernetes: 'Kubernetes project',
+  shopify: 'Shopify project',
+  laravel: 'Laravel project',
+  rails: 'Rails project',
+  django: 'Django project',
   mixed: 'Mixed project',
 };
 
@@ -226,6 +248,17 @@ function detectEntries(
   if (kind === 'lsp' || kind === 'linter') add('cli');
   if (kind === 'webrtc' || kind === 'logistics') add('events');
   if (kind === 'hpc') add('files');
+  if (kind === 'marketplace' || kind === 'social' || kind === 'lms' || kind === 'booking')
+    add('ui');
+  if (kind === 'email' || kind === 'notify') add('events');
+  if (kind === 'unity' || kind === 'godot' || kind === 'unreal') add('device');
+  if (kind === 'ansible' || kind === 'helm') add('cli');
+  if (kind === 'wallet' || kind === 'insurance') add('http');
+  if (kind === 'recommend' || kind === 'ads') add('http');
+  if (kind === 'interpreter') add('cli');
+  if (kind === 'terraform' || kind === 'kubernetes') add('cli');
+  if (kind === 'shopify' || kind === 'laravel' || kind === 'rails' || kind === 'django') add('ui');
+  if (kind === 'laravel' || kind === 'rails' || kind === 'django') add('http');
   return entries;
 }
 
@@ -876,7 +909,9 @@ export function detectProjectProfile(
   if (
     paths.some((path) => /(^|\/)(xr|openxr|webxr)\//i.test(path)) ||
     files.some((file) =>
-      file.externalImports.some((name) => /^(@react-three\/xr|aframe|webxr|@babylonjs\/core)$/i.test(name)),
+      file.externalImports.some((name) =>
+        /^(@react-three\/xr|aframe|webxr|@babylonjs\/core)$/i.test(name),
+      ),
     )
   ) {
     add('xr', 10, 'XR or immersive files');
@@ -987,9 +1022,7 @@ export function detectProjectProfile(
   ) {
     add('pos', 9, 'point of sale files');
   }
-  if (
-    paths.some((path) => /(^|\/)(fleet|dispatch|routing|warehouse|shipment)\//i.test(path))
-  ) {
+  if (paths.some((path) => /(^|\/)(fleet|dispatch|routing|warehouse|shipment)\//i.test(path))) {
     add('logistics', 9, 'fleet or logistics files');
   }
   if (
@@ -1003,6 +1036,125 @@ export function detectProjectProfile(
     paths.some((path) => /(^|\/)(slo|runbook).*\.(md|ya?ml)$/i.test(path))
   ) {
     add('sre', 9, 'SLO or runbook files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(listings?|sellers?|buyers?|marketplace)\//i.test(path)) &&
+    (routes > 0 || apis > 0)
+  ) {
+    add('marketplace', 10, 'marketplace files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(feed|follows?|timeline)\//i.test(path)) &&
+    (routes > 0 || apis > 0)
+  ) {
+    add('social', 9, 'social feed files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(mailers?|smtp|imap|inbox|mailbox)\//i.test(path)) ||
+    files.some((file) =>
+      file.externalImports.some((name) => /^(nodemailer|sendgrid|mailgun|postmark)/i.test(name)),
+    )
+  ) {
+    add('email', 10, 'email files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(notifications?|push|sms|webhooks?)\//i.test(path)) &&
+    (apis > 0 || paths.some((path) => /(fcm|apns|twilio)/i.test(path)))
+  ) {
+    add('notify', 9, 'notification files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(courses?|lessons?|enroll|curriculum|lms)\//i.test(path)) &&
+    (routes > 0 || apis > 0)
+  ) {
+    add('lms', 9, 'learning platform files');
+  }
+  if (
+    paths.some(
+      (path) => path === 'ProjectSettings/ProjectVersion.txt' || path.startsWith('Assets/'),
+    ) &&
+    paths.some((path) => path.startsWith('ProjectSettings/') || path.endsWith('.unity'))
+  ) {
+    add('unity', 12, 'Unity project files');
+  }
+  if (paths.some((path) => path === 'project.godot')) {
+    add('godot', 12, 'Godot project files');
+  }
+  if (paths.some((path) => path.endsWith('.uproject') || path.startsWith('Source/'))) {
+    if (paths.some((path) => path.endsWith('.uproject'))) add('unreal', 12, 'Unreal project files');
+  }
+  if (
+    paths.some((path) => path === 'ansible.cfg' || /(^|\/)playbooks?\//i.test(path)) ||
+    paths.some((path) => /(^|\/)roles\/.+\/tasks\//i.test(path))
+  ) {
+    add('ansible', 11, 'Ansible files');
+  }
+  if (paths.some((path) => path === 'Chart.yaml' || /(^|\/)charts\/.+\/Chart\.yaml$/.test(path))) {
+    add('helm', 11, 'Helm chart files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(wallet|keystore|mnemonic|seed)\//i.test(path)) ||
+    files.some((file) =>
+      file.externalImports.some((name) => /^(ethers|web3|viem|bitcoinjs)/i.test(name)),
+    )
+  ) {
+    add('wallet', 10, 'wallet files');
+  }
+  if (paths.some((path) => /(^|\/)(recommend|ranker|ranking|candidates?)\//i.test(path))) {
+    add('recommend', 9, 'recommendation files');
+  }
+  if (paths.some((path) => /(^|\/)(campaigns?|adsets?|impressions?|creatives?)\//i.test(path))) {
+    add('ads', 9, 'ads files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(bookings?|reservations?|availability)\//i.test(path)) &&
+    (routes > 0 || apis > 0)
+  ) {
+    add('booking', 9, 'booking files');
+  }
+  if (paths.some((path) => /(^|\/)(policies|claims?|underwrit|premiums?)\//i.test(path))) {
+    add('insurance', 9, 'insurance files');
+  }
+  if (
+    paths.some((path) => /(^|\/)(interpreter|vm|bytecode|eval)\//i.test(path)) &&
+    paths.some((path) => /(lex|parse|opcode|runtime)/i.test(path))
+  ) {
+    add('interpreter', 10, 'interpreter or VM files');
+  }
+  const terraformFiles = countExt(files, ['.tf', '.tfvars']);
+  if (terraformFiles >= 2 || paths.some((path) => path.endsWith('.tf.json'))) {
+    add('terraform', 12, `${Math.max(terraformFiles, 1)} Terraform files`);
+  }
+  if (
+    paths.some((path) => /(^|\/)kustomization\.ya?ml$/.test(path)) ||
+    paths.filter((path) => /(^|\/)(deployment|service|ingress|statefulset).*\.ya?ml$/i.test(path))
+      .length >= 2
+  ) {
+    add('kubernetes', 11, 'Kubernetes manifests');
+  }
+  if (
+    paths.some(
+      (path) =>
+        /\.liquid$/i.test(path) ||
+        /(^|\/)(config\/settings_schema\.json|shopify\.theme)/i.test(path),
+    )
+  ) {
+    add('shopify', 11, 'Shopify theme files');
+  }
+  if (hasStack(stack, ['laravel']) || paths.includes('artisan')) {
+    add('laravel', 12, 'Laravel');
+  }
+  if (
+    hasStack(stack, ['rails']) ||
+    (paths.includes('config/routes.rb') && paths.some((path) => /(^|\/)Gemfile$/.test(path)))
+  ) {
+    add('rails', 12, 'Rails');
+  }
+  if (
+    hasStack(stack, ['django']) ||
+    (paths.includes('manage.py') && paths.some((path) => /(^|\/)settings\.py$/.test(path)))
+  ) {
+    add('django', 12, 'Django');
   }
 
   if (
@@ -1269,6 +1421,38 @@ function detectCapabilities(
   ) {
     add('gpu');
   }
+  if (paths.some((path) => /(tenant|workspace|org[-_]?id|multi[-_]?tenant)/i.test(path))) {
+    add('tenancy');
+  }
+  if (
+    paths.some((path) => /(payment|invoice|ledger|billing|checkout|price|currency)/i.test(path)) ||
+    hasStack(stack, ['stripe'])
+  ) {
+    add('money');
+  }
+  if (
+    paths.some((path) =>
+      /(^|\/)(license|licence|notice|audit|retention|gdpr|hipaa|soc2)/i.test(path),
+    )
+  ) {
+    add('compliance');
+  }
+  if (
+    files.some((file) =>
+      file.externalImports.some((name) =>
+        /(stripe|sendgrid|twilio|openai|sentry|auth0|shopify|firebase|aws-sdk)/i.test(name),
+      ),
+    ) ||
+    paths.some((path) => /(^|\/)(integrations?|vendors?)\//i.test(path))
+  ) {
+    add('integrations');
+  }
+  if (
+    paths.some((path) => /(cron|schedule|sidekiq|celery|worker|queue|job)/i.test(path)) ||
+    entries.includes('events')
+  ) {
+    add('schedule');
+  }
   return capabilities;
 }
 
@@ -1444,6 +1628,39 @@ function kindRecommendations(kind: AtlasProjectKind): AtlasPerspectiveId[] {
       return ['purpose', 'plan', 'privacy', 'permissions', 'human'];
     case 'sre':
       return ['purpose', 'plan', 'runbook', 'observe', 'recovery'];
+    case 'marketplace':
+    case 'social':
+    case 'lms':
+    case 'booking':
+      return ['purpose', 'plan', 'surface', 'lifecycle', 'permissions'];
+    case 'email':
+    case 'notify':
+      return ['purpose', 'plan', 'events', 'privacy', 'recovery'];
+    case 'unity':
+    case 'godot':
+    case 'unreal':
+      return ['purpose', 'plan', 'runtime', 'hotpath', 'state'];
+    case 'ansible':
+    case 'helm':
+      return ['purpose', 'plan', 'topology', 'environments', 'ship'];
+    case 'wallet':
+      return ['purpose', 'plan', 'trust', 'secrets', 'invariants'];
+    case 'recommend':
+    case 'ads':
+      return ['purpose', 'plan', 'lineage', 'performance', 'privacy'];
+    case 'insurance':
+      return ['purpose', 'plan', 'invariants', 'privacy', 'compliance'];
+    case 'interpreter':
+      return ['purpose', 'plan', 'shape', 'journey', 'proof'];
+    case 'terraform':
+    case 'kubernetes':
+      return ['purpose', 'plan', 'topology', 'environments', 'firstrun'];
+    case 'shopify':
+      return ['purpose', 'plan', 'surface', 'money', 'release'];
+    case 'laravel':
+    case 'rails':
+    case 'django':
+      return ['purpose', 'plan', 'journey', 'invariants', 'firstrun'];
     case 'docs':
       return ['brief', 'plan', 'shape', 'surface', 'start'];
     default:
@@ -1457,13 +1674,17 @@ export function recommendedPerspectives(
 ): AtlasPerspectiveId[] {
   const profile = typeof input === 'string' ? null : input;
   const kind = typeof input === 'string' ? input : input.kind;
-  const ordered = [...kindRecommendations(kind)];
+  const ordered: AtlasPerspectiveId[] = [];
   const push = (id: AtlasPerspectiveId) => {
     if (!ordered.includes(id)) ordered.push(id);
   };
   push('purpose');
+  push('start');
+  push('outcome');
   push('layering');
   push('change');
+  push('interfaces');
+  for (const id of kindRecommendations(kind)) push(id);
   if (profile?.facets?.includes('data') || profile?.facets?.includes('ml')) push('state');
   if (profile?.facets?.includes('infra') || profile?.facets?.includes('serverless')) push('ship');
   if (profile?.facets?.includes('monorepo')) push('boundaries');
@@ -1508,5 +1729,96 @@ export function recommendedPerspectives(
     push('compat');
   }
   if (profile?.capabilities?.includes('polyglot')) push('coupling');
-  return ordered.slice(0, 14);
+  if (
+    profile?.capabilities?.includes('secrets') ||
+    profile?.capabilities?.includes('flags') ||
+    profile?.kind === 'infra'
+  ) {
+    push('assumptions');
+  }
+  if (profile?.confidence === 'low' || profile?.kind === 'mixed' || profile?.kind === 'monorepo') {
+    push('decisions');
+  }
+  if (
+    profile?.kind === 'microservices' ||
+    profile?.kind === 'infra' ||
+    profile?.kind === 'helm' ||
+    profile?.kind === 'ansible' ||
+    profile?.facets?.includes('infra') ||
+    profile?.capabilities?.includes('jobs')
+  ) {
+    push('topology');
+  }
+  if (profile?.capabilities?.includes('contracts') || profile?.capabilities?.includes('data')) {
+    push('invariants');
+  }
+  if (
+    profile?.capabilities?.includes('cache') ||
+    profile?.capabilities?.includes('gpu') ||
+    profile?.kind === 'gpu' ||
+    profile?.kind === 'hpc' ||
+    profile?.kind === 'serving'
+  ) {
+    push('performance');
+  }
+  if (profile?.capabilities?.includes('migrations') || profile?.capabilities?.includes('flags')) {
+    push('evolution');
+  }
+  if (profile?.kind === 'library' || profile?.kind === 'sdk' || profile?.confidence === 'low') {
+    push('workshop');
+  }
+  if (profile?.capabilities?.includes('i18n')) push('locale');
+  if (profile?.capabilities?.includes('tenancy')) push('tenancy');
+  if (profile?.capabilities?.includes('compliance') || profile?.capabilities?.includes('privacy')) {
+    push('compliance');
+  }
+  if (profile?.capabilities?.includes('ui') || profile?.capabilities?.includes('http')) {
+    push('feedback');
+  }
+  if (profile?.capabilities?.includes('money')) {
+    push('invariants');
+    push('money');
+  }
+  if (profile?.capabilities?.includes('integrations')) push('integrations');
+  if (profile?.capabilities?.includes('schedule') || profile?.capabilities?.includes('jobs')) {
+    push('schedule');
+  }
+  if (profile?.capabilities?.includes('offline') || profile?.entries?.includes('device')) {
+    push('sync');
+  }
+  if (
+    profile?.capabilities?.includes('hardware') ||
+    profile?.entries?.includes('device') ||
+    profile?.kind === 'mobile' ||
+    profile?.kind === 'embedded'
+  ) {
+    push('device');
+  }
+  if (
+    profile?.kind === 'library' ||
+    profile?.kind === 'sdk' ||
+    profile?.kind === 'design-system' ||
+    profile?.kind === 'cli'
+  ) {
+    push('release');
+  }
+  if (
+    profile?.kind === 'healthcare' ||
+    profile?.kind === 'robotics' ||
+    profile?.kind === 'industrial' ||
+    profile?.kind === 'embedded'
+  ) {
+    push('safety');
+  }
+  if (
+    profile?.kind === 'ml' ||
+    profile?.kind === 'eval' ||
+    profile?.kind === 'research' ||
+    profile?.facets?.includes('ml')
+  ) {
+    push('experiment');
+  }
+  if (profile?.confidence === 'low' || profile?.kind === 'mixed') push('promise');
+  push('firstrun');
+  return ordered.slice(0, 16);
 }

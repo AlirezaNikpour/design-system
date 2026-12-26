@@ -1,9 +1,11 @@
+import { isEntryFile } from './lenses.ts';
 import type {
   AtlasEdge,
   AtlasFile,
   AtlasPerspective,
   AtlasPerspectiveEdge,
   AtlasPerspectiveNode,
+  AtlasProjectKind,
   AtlasProjectProfile,
 } from './types.ts';
 
@@ -139,10 +141,18 @@ export function purposePerspective(
       'No README, entry, or public export stood out.',
     );
   }
+  const also =
+    profile.facets && profile.facets.length > 0
+      ? ` Atlas also reads it as ${profile.facets.slice(0, 3).join(', ')}.`
+      : '';
+  const sees =
+    profile.capabilities && profile.capabilities.length > 0
+      ? ` It also sees ${profile.capabilities.slice(0, 6).join(', ')}.`
+      : '';
   return perspective(
     'purpose',
     'Purpose',
-    `${profile.summary} This view gathers the files that say what the project is for.`,
+    `${profile.summary}${also}${sees} This view gathers the files that say what the project is for.`,
     nodes,
     groupEdges(
       files.flatMap((file) =>
@@ -864,6 +874,403 @@ export function compatPerspective(
     'compat',
     'Compat',
     'What must stay stable, what is going away, and how callers are meant to move.',
+    nodes,
+    groupEdges(edges, (path) => groupOf.get(path)),
+  );
+}
+
+function outcomeCopy(kind: AtlasProjectKind): { output: string; summary: string } {
+  switch (kind) {
+    case 'api':
+    case 'proxy':
+    case 'mcp':
+      return {
+        output: 'What callers receive',
+        summary: 'How a call becomes a response, and the files that shape that result.',
+      };
+    case 'cli':
+    case 'devtools':
+    case 'linter':
+      return {
+        output: 'What the command returns',
+        summary: 'How a command becomes output, a report, or an exit.',
+      };
+    case 'library':
+    case 'sdk':
+      return {
+        output: 'What a caller gets back',
+        summary: 'How a public call moves through the package and what it returns.',
+      };
+    case 'design-system':
+      return {
+        output: 'What a consumer uses',
+        summary: 'How a component, token, or pattern moves from source to the thing a product uses.',
+      };
+    case 'website':
+    case 'web-app':
+    case 'static-site':
+    case 'cms':
+    case 'pwa':
+    case 'dashboard':
+      return {
+        output: 'What a person sees',
+        summary: 'How a visit becomes a page, a screen, or an action.',
+      };
+    case 'mobile':
+    case 'desktop':
+      return {
+        output: 'What the app shows',
+        summary: 'How input becomes a screen, a saved change, or a device action.',
+      };
+    case 'ml':
+    case 'serving':
+    case 'eval':
+    case 'vision':
+    case 'speech':
+      return {
+        output: 'Scores, labels, or artifacts',
+        summary: 'How input becomes a score, a label, or a saved model artifact.',
+      };
+    case 'data':
+    case 'etl':
+    case 'analytics':
+    case 'dataset':
+    case 'rag':
+      return {
+        output: 'What the pipeline writes',
+        summary: 'How source data becomes a table, an index, or a report.',
+      };
+    case 'infra':
+    case 'gitops':
+    case 'nix':
+    case 'serverless':
+      return {
+        output: 'What gets created or changed',
+        summary: 'How a plan becomes running infrastructure.',
+      };
+    case 'game':
+    case 'xr':
+    case 'graphics':
+      return {
+        output: 'What the player or viewer sees',
+        summary: 'How input and assets become a frame or a session.',
+      };
+    case 'compiler':
+    case 'wasm':
+      return {
+        output: 'What the build writes',
+        summary: 'How source becomes a compiled or packaged artifact.',
+      };
+    case 'docs':
+    case 'book':
+    case 'course':
+    case 'research':
+      return {
+        output: 'What a reader opens',
+        summary: 'How source notes become the page a reader sees.',
+      };
+    default:
+      return {
+        output: 'What the project produces',
+        summary: 'How work enters, what the project does with it, and what comes out.',
+      };
+  }
+}
+
+/** What the project produces, from the files that take work in to the files that write the result. */
+export function outcomePerspective(
+  files: readonly AtlasFile[],
+  edges: readonly AtlasEdge[],
+  profile: AtlasProjectProfile,
+): AtlasPerspective {
+  const copy = outcomeCopy(profile.kind);
+  const { nodes, groupOf } = take(files, [
+    {
+      id: 'in',
+      label: 'What comes in',
+      kind: 'ui',
+      match: (file) => isEntryFile(file, profile.kind),
+    },
+    {
+      id: 'work',
+      label: 'The work',
+      kind: 'service',
+      match: (file) =>
+        file.role !== 'test' &&
+        file.role !== 'doc' &&
+        file.role !== 'config' &&
+        file.role !== 'ci' &&
+        (file.imports.length > 0 || file.dependents.length > 0 || file.role === 'lib'),
+    },
+    {
+      id: 'out',
+      label: copy.output,
+      kind: 'api',
+      match: (file) =>
+        file.exportsList.length > 0 ||
+        file.role === 'route' ||
+        file.role === 'content' ||
+        named(file, /(output|result|report|response|render|emit|publish|artifact)/i),
+    },
+    {
+      id: 'kept',
+      label: 'What is kept',
+      kind: 'data',
+      match: (file) =>
+        ['schema', 'data'].includes(file.role) ||
+        named(file, /(store|repo|db|cache|warehouse|index|ledger)/i),
+    },
+    {
+      id: 'proof',
+      label: 'How we know',
+      kind: 'tooling',
+      match: (file) => file.role === 'test' || named(file, /(metric|eval|assert|snapshot)/i),
+    },
+  ]);
+  if (nodes.length === 0) {
+    return fallback('outcome', 'Outcome', copy.summary, files, 'Atlas could not trace an outcome.');
+  }
+  return perspective(
+    'outcome',
+    'Outcome',
+    copy.summary,
+    nodes,
+    groupEdges(edges, (path) => groupOf.get(path)),
+  );
+}
+
+function interfacesCopy(kind: AtlasProjectKind): { summary: string } {
+  if (kind === 'library' || kind === 'sdk' || kind === 'design-system') {
+    return {
+      summary: 'Public exports, examples, and the packages this library calls.',
+    };
+  }
+  if (kind === 'api' || kind === 'mcp' || kind === 'proxy') {
+    return {
+      summary: 'HTTP, events, files, and the outside services this API depends on.',
+    };
+  }
+  if (kind === 'cli' || kind === 'devtools') {
+    return {
+      summary: 'Commands, files, environment, and the outside tools this CLI calls.',
+    };
+  }
+  return {
+    summary: 'Every door in and out: people, callers, files, devices, events, and packages.',
+  };
+}
+
+/** Every way the outside world talks to the project, and every way the project talks back. */
+export function interfacesPerspective(
+  files: readonly AtlasFile[],
+  edges: readonly AtlasEdge[],
+  profile: AtlasProjectProfile,
+): AtlasPerspective {
+  const copy = interfacesCopy(profile.kind);
+  const { nodes, groupOf } = take(files, [
+    {
+      id: 'people',
+      label: 'People',
+      kind: 'ui',
+      match: (file) =>
+        ['route', 'layout', 'ui', 'component', 'template', 'section'].includes(file.role),
+    },
+    {
+      id: 'callers',
+      label: 'Callers',
+      kind: 'api',
+      match: (file) => file.role === 'api' || named(file, /(handler|controller|endpoint|rpc|grpc)/i),
+    },
+    {
+      id: 'commands',
+      label: 'Commands',
+      kind: 'tooling',
+      match: (file) =>
+        /(^|\/)(cmd|bin|cli)\//.test(file.path) || /^(cli|main)\./i.test(file.name),
+    },
+    {
+      id: 'packages',
+      label: 'Other packages',
+      kind: 'service',
+      match: (file) =>
+        file.exportsList.length > 0 &&
+        (file.dependents.length === 0 || /^(src\/)?(index|lib|mod)\.[^.]+$/.test(file.path)),
+    },
+    {
+      id: 'files',
+      label: 'Files and IO',
+      kind: 'data',
+      match: (file) => named(file, /(upload|download|import|export|csv|parser|reader|writer)/i),
+    },
+    {
+      id: 'events',
+      label: 'Events',
+      kind: 'api',
+      match: (file) => named(file, /(webhook|queue|topic|consumer|producer|event)/i),
+    },
+    {
+      id: 'devices',
+      label: 'Devices',
+      kind: 'infra',
+      match: (file) =>
+        named(file, /(gpio|sensor|firmware|ble|usb|serial|camera|microphone)/i) ||
+        file.ext === '.ino',
+    },
+    {
+      id: 'outbound',
+      label: 'Calls outward',
+      kind: 'infra',
+      match: (file) => file.externalImports.length > 0 && file.role !== 'test',
+    },
+  ]);
+  if (nodes.length === 0) {
+    return fallback(
+      'interfaces',
+      'Interfaces',
+      copy.summary,
+      files,
+      'Atlas did not find a clear door in or out.',
+    );
+  }
+  return perspective(
+    'interfaces',
+    'Interfaces',
+    copy.summary,
+    nodes,
+    groupEdges(edges, (path) => groupOf.get(path)),
+  );
+}
+
+/** What the project takes for granted: environment, secrets, hosts, packages, and hardware. */
+export function assumptionsPerspective(
+  files: readonly AtlasFile[],
+  edges: readonly AtlasEdge[],
+): AtlasPerspective {
+  const { nodes, groupOf } = take(files, [
+    {
+      id: 'env',
+      label: 'Environment',
+      kind: 'infra',
+      match: (file) => named(file, /(^|\/)(\.env|env\.|environment|dotenv)/i),
+    },
+    {
+      id: 'secrets',
+      label: 'Secrets',
+      kind: 'security',
+      match: (file) => named(file, /(secret|credential|token|password|apikey|api[-_]?key)/i),
+    },
+    {
+      id: 'packages',
+      label: 'Outside packages',
+      kind: 'service',
+      match: (file) => file.externalImports.length > 0 && file.role !== 'test',
+    },
+    {
+      id: 'hosts',
+      label: 'Hosts and platforms',
+      kind: 'infra',
+      match: (file) =>
+        file.role === 'ci' ||
+        named(file, /(docker|compose|k8s|helm|terraform|vercel|netlify|fly\.toml|procfile)/i),
+    },
+    {
+      id: 'flags',
+      label: 'Flags and toggles',
+      kind: 'api',
+      match: (file) => named(file, /(flag|feature[-_]?toggle|experiment|rollout)/i),
+    },
+    {
+      id: 'hardware',
+      label: 'Hardware',
+      kind: 'infra',
+      match: (file) =>
+        named(file, /(board|pinout|device[-_]?tree|firmware)/i) ||
+        ['.ino', '.vhd', '.vhdl'].includes(file.ext),
+    },
+  ]);
+  if (nodes.length === 0) {
+    return fallback(
+      'assumptions',
+      'Assumptions',
+      'What this project takes for granted before a line of feature code runs.',
+      files,
+      'Atlas did not find environment, secret, host, or package assumptions.',
+    );
+  }
+  return perspective(
+    'assumptions',
+    'Assumptions',
+    'Environment, secrets, hosts, packages, and hardware this project expects to be there.',
+    nodes,
+    groupEdges(edges, (path) => groupOf.get(path)),
+  );
+}
+
+/** Visible architectural choices: language, framework, store, UI, and how it ships. */
+export function decisionsPerspective(
+  files: readonly AtlasFile[],
+  edges: readonly AtlasEdge[],
+  profile: AtlasProjectProfile,
+): AtlasPerspective {
+  const { nodes, groupOf } = take(files, [
+    {
+      id: 'runtime',
+      label: 'Language and runtime',
+      kind: 'tooling',
+      match: (file) =>
+        /^(package\.json|pyproject\.toml|requirements\.txt|Cargo\.toml|go\.mod|composer\.json|pubspec\.yaml|Gemfile|mix\.exs|Package\.swift|pom\.xml|build\.gradle|build\.gradle\.kts)$/i.test(
+          file.name,
+        ) || /\.(csproj|fsproj)$/i.test(file.name),
+    },
+    {
+      id: 'framework',
+      label: 'Framework choices',
+      kind: 'api',
+      match: (file) =>
+        named(
+          file,
+          /(next\.config|astro\.config|vite\.config|nuxt\.config|svelte\.config|angular\.json|settings\.py|manage\.py|artisan|wp-config|app\.module)/i,
+        ),
+    },
+    {
+      id: 'store',
+      label: 'Where data lives',
+      kind: 'data',
+      match: (file) =>
+        ['schema', 'data'].includes(file.role) ||
+        named(file, /(prisma|schema\.sql|models?|migrat|orm)/i),
+    },
+    {
+      id: 'ui',
+      label: 'How it looks',
+      kind: 'ui',
+      match: (file) =>
+        file.role === 'style' ||
+        file.role === 'tokens' ||
+        named(file, /(tailwind|theme|tokens|design)/i),
+    },
+    {
+      id: 'ship',
+      label: 'How it ships',
+      kind: 'infra',
+      match: (file) =>
+        file.role === 'ci' ||
+        named(file, /(dockerfile|compose|vercel|netlify|fly\.toml|chart|kustomize)/i),
+    },
+  ]);
+  if (nodes.length === 0) {
+    return fallback(
+      'decisions',
+      'Decisions',
+      `${profile.label} with no obvious manifest, store, or ship files.`,
+      files,
+      'Atlas could not see the choices that shape this project.',
+    );
+  }
+  return perspective(
+    'decisions',
+    'Decisions',
+    `${profile.summary} These files show the language, store, look, and ship choices behind that reading.`,
     nodes,
     groupEdges(edges, (path) => groupOf.get(path)),
   );

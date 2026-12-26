@@ -22,13 +22,14 @@ import styles from '../styles/Pages.module.css';
       ledger, healthcare, XR, vision, speech, offline web app, language server, linter, model
       serving, data app, research paper, chat, realtime media, GPU, HPC, CRM, point of sale,
       logistics, privacy, SRE, or infrastructure tree. Files appear as stars, and higher views read
-      the same project as purpose, change, coupling, privacy, quality, a runbook, events, layering,
-      tension, config, human steps, compatibility, a brief, a plan, handoffs, generated code,
-      lifecycle, permissions, lineage, recovery, the hot path, secrets, ownership, supply, examples,
-      actors, environments, dependencies, questions, trust, runtime, cost, risk, proof, and
-      shipping. Analysis runs in your browser (Web Workers and IndexedDB). Folder drops stay on this
-      device. A GitHub map is downloaded for the session and is not stored. Nothing is sent to an AI
-      provider unless you ask.
+      the same project as purpose, start, outcome, interfaces, assumptions, decisions, change,
+      coupling, privacy, quality, a runbook, events, layering, tension, config, human steps,
+      compatibility, a brief, a plan, handoffs, generated code, lifecycle, permissions, lineage,
+      recovery, the hot path, secrets, ownership, supply, examples, actors, environments,
+      dependencies, questions, trust, runtime, cost, risk, proof, and shipping. Analysis runs in
+      your browser (Web Workers and IndexedDB). Folder drops stay on this device. A GitHub map is
+      downloaded for the session and is not stored. Nothing is sent to an AI provider unless you
+      ask.
     </p>
     <h2 class={styles.sectionTitle}>Load a project</h2>
     <p class={styles.lead}>
@@ -84,6 +85,10 @@ import styles from '../styles/Pages.module.css';
       </li>
       <li>
         <strong>Ship</strong> — build, CI, and deploy files.
+      </li>
+      <li>
+        <strong>Story questions</strong> — the Story panel asks what this project is, how to run it,
+        and what is risky to change, then opens the view that answers each question.
       </li>
       <li>
         <strong>Start</strong> — a reading order for someone new: entries, then what they import,
@@ -243,6 +248,79 @@ import styles from '../styles/Pages.module.css';
       </li>
       <li>
         <strong>Compat</strong> — versions, deprecations, and the public surface.
+      </li>
+      <li>
+        <strong>Outcome</strong> — what the project produces, from the files that take work in to
+        the files that write the result. The label follows the project kind.
+      </li>
+      <li>
+        <strong>Interfaces</strong> — every door in and out: people, callers, commands, packages,
+        files, events, devices, and outbound calls.
+      </li>
+      <li>
+        <strong>Assumptions</strong> — environment, secrets, hosts, packages, flags, and hardware
+        the project expects to be there.
+      </li>
+      <li>
+        <strong>Decisions</strong> — the language, framework, store, look, and ship choices visible
+        in the files.
+      </li>
+      <li>
+        <strong>Topology</strong> — processes, services, workers, browsers, and devices.
+      </li>
+      <li>
+        <strong>Invariants</strong> — types, schemas, validation, and rules that must stay true.
+      </li>
+      <li>
+        <strong>Performance</strong> — caches, indexes, batches, hot loops, and device work.
+      </li>
+      <li>
+        <strong>Evolution</strong> — migrations, flags, deprecations, and version notes.
+      </li>
+      <li>
+        <strong>Workshop</strong> — scripts, generators, formatters, and local setup.
+      </li>
+      <li>
+        <strong>Locale</strong> — languages, regions, timezones, and currency.
+      </li>
+      <li>
+        <strong>Tenancy</strong> — how customers, orgs, and workspaces stay apart.
+      </li>
+      <li>
+        <strong>Compliance</strong> — licenses, audit logs, retention, and policy.
+      </li>
+      <li>
+        <strong>Feedback</strong> — waiting, empty, error, and success states.
+      </li>
+      <li>
+        <strong>Promise</strong> — what the project claims, and the surface that delivers it.
+      </li>
+      <li>
+        <strong>First run</strong> — install, start, and the check that the project runs.
+      </li>
+      <li>
+        <strong>Integrations</strong> — outside services the project calls while it runs.
+      </li>
+      <li>
+        <strong>Release</strong> — how a change becomes a version other people can take.
+      </li>
+      <li>
+        <strong>Schedule</strong> — clocks, queues, frames, and work that starts without a click.
+      </li>
+      <li>
+        <strong>Sync</strong> — what stays local, what stays remote, and how they meet.
+      </li>
+      <li>
+        <strong>Device</strong> — screens, sensors, radios, and the native shell.
+      </li>
+      <li>
+        <strong>Money</strong> — prices, payments, ledgers, wallets, refunds, and tax.
+      </li>
+      <li>
+        <strong>Safety</strong> — what can hurt a person, a device, or a regulated record.
+      </li>
+      <li>
+        <strong>Experiment</strong> — evals, benchmarks, flags, and notebooks that judge a change.
       </li>
     </ul>
     <h2 class={styles.sectionTitle}>Try the built-in sample</h2>

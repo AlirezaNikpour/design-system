@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import {
   isNoisePath,
+  plannerQuestions,
   recommendedPerspectives,
   type AtlasScript,
   type AtlasStackItem,
@@ -107,6 +108,26 @@ export default function ProjectStory() {
             <p className={styles.muted}>
               Atlas also sees {insights.profile.capabilities.slice(0, 8).join(', ')}.
             </p>
+          )}
+          {insights.perspectives && insights.perspectives.length > 0 && (
+            <div className={styles.plannerQuestions}>
+              {plannerQuestions(insights.profile, insights.perspectives, manifest.files).map(
+                (item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.plannerQuestion}
+                    onClick={() => {
+                      setView(item.perspective);
+                      setMobilePane('map');
+                    }}
+                  >
+                    <span className={styles.plannerAsk}>{item.question}</span>
+                    <span className={styles.muted}>{item.answer}</span>
+                  </button>
+                ),
+              )}
+            </div>
           )}
           {insights.perspectives && insights.perspectives.length > 0 && (
             <div className={styles.flowStepButtons}>

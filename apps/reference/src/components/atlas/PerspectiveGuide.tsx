@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { AtlasPerspectiveId } from '@agency/atlas';
 import { useAtlas } from './store';
 import styles from './Atlas.module.css';
@@ -6,11 +6,15 @@ import styles from './Atlas.module.css';
 export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: AtlasPerspectiveId }) {
   const manifest = useAtlas((s) => s.manifest);
   const select = useAtlas((s) => s.select);
+  const focusGroup = useAtlas((s) => s.focusGroup);
+  const setFocusGroup = useAtlas((s) => s.setFocusGroup);
   const perspective = manifest?.insights?.perspectives?.find((item) => item.id === perspectiveId);
-  const [active, setActive] = useState<string | null>(null);
-  useEffect(() => setActive(null), [perspectiveId]);
+  useEffect(() => {
+    setFocusGroup(perspective?.nodes[0]?.id ?? null);
+  }, [perspectiveId, perspective, setFocusGroup]);
   if (!manifest) return null;
-  const current = perspective?.nodes.find((node) => node.id === active) ?? perspective?.nodes[0];
+  const current =
+    perspective?.nodes.find((node) => node.id === focusGroup) ?? perspective?.nodes[0] ?? null;
 
   return (
     <aside
@@ -34,7 +38,7 @@ export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: Atl
                 className={styles.perspectiveChip}
                 aria-pressed={current?.id === node.id}
                 onClick={() => {
-                  setActive(node.id);
+                  setFocusGroup(node.id);
                   if (node.files[0]) select(node.files[0]);
                 }}
               >
