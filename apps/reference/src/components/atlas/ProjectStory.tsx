@@ -1,5 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
-import { isNoisePath, type AtlasScript, type AtlasStackItem } from '@agency/atlas';
+import {
+  isNoisePath,
+  plannerQuestions,
+  recommendedPerspectives,
+  type AtlasScript,
+  type AtlasStackItem,
+} from '@agency/atlas';
 import { roleColor } from '../../lib/role-colors';
 import { applyHideNoise } from './loader';
 import { useAtlas } from './store';
@@ -84,6 +90,74 @@ export default function ProjectStory() {
         <h2 className={styles.inspectorTitle}>{story.headline}</h2>
       </header>
       <p className={styles.explanation}>{story.summary}</p>
+      {insights?.profile && (
+        <div className={styles.block}>
+          <p className={styles.kicker}>{insights.profile.label}</p>
+          <p className={styles.muted}>{insights.profile.summary}</p>
+          <p className={styles.muted}>
+            {insights.profile.confidence === 'high'
+              ? 'Clear reading'
+              : insights.profile.confidence === 'medium'
+                ? 'Likely reading'
+                : 'Tentative reading'}
+            {insights.profile.signals.length > 0
+              ? ` · ${insights.profile.signals.slice(0, 4).join(', ')}`
+              : ''}
+          </p>
+          {insights.profile.capabilities && insights.profile.capabilities.length > 0 && (
+            <p className={styles.muted}>
+              Atlas also sees {insights.profile.capabilities.slice(0, 8).join(', ')}.
+            </p>
+          )}
+          {insights.perspectives && insights.perspectives.length > 0 && (
+            <div className={styles.plannerQuestions}>
+              {plannerQuestions(insights.profile, insights.perspectives, manifest.files).map(
+                (item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.plannerQuestion}
+                    onClick={() => {
+                      setView(item.perspective);
+                      setMobilePane('map');
+                    }}
+                  >
+                    <span className={styles.plannerAsk}>{item.question}</span>
+                    <span className={styles.muted}>{item.answer}</span>
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          {insights.perspectives && insights.perspectives.length > 0 && (
+            <div className={styles.flowStepButtons}>
+              {[...insights.perspectives]
+                .filter((perspective) =>
+                  recommendedPerspectives(insights.profile!).includes(perspective.id),
+                )
+                .sort((a, b) => {
+                  const order = recommendedPerspectives(insights.profile!);
+                  const aRank = order.indexOf(a.id);
+                  const bRank = order.indexOf(b.id);
+                  return (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank);
+                })
+                .map((perspective) => (
+                  <button
+                    key={perspective.id}
+                    type="button"
+                    className={styles.ghostButtonSm}
+                    onClick={() => {
+                      setView(perspective.id);
+                      setMobilePane('map');
+                    }}
+                  >
+                    {perspective.label}
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {noiseCount > 0 && (
         <div className={styles.block}>

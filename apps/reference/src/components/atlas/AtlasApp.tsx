@@ -1,10 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ROLE_META } from '@agency/atlas';
 import { roleColor } from '../../lib/role-colors';
 import AiSettingsDialog from './ai/AiSettingsDialog';
 import AskPanel from './ai/AskPanel';
 import Fallback2D from './Fallback2D';
 import FlowGuide from './FlowGuide';
+import PerspectiveGuide from './PerspectiveGuide';
+import PerspectiveMap2D from './PerspectiveMap2D';
 import MobileAtmosphere from './MobileAtmosphere';
 import MobileDock from './MobileDock';
 import MobileHeader from './MobileHeader';
@@ -22,9 +24,9 @@ import { loadDemo, restoreLastProject } from './loader';
 import ProjectStory from './ProjectStory';
 import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/capabilities';
 import { exportSnapshot } from './snapshot';
-import { useAtlas, type SidePanel } from './store';
+import { isPerspectiveView, useAtlas, type AtlasView, type SidePanel } from './store';
 import TreeList from './TreeList';
-import { VIEWS } from './viewModes';
+import { viewTabs, VIEWS } from './viewModes';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -164,7 +166,6 @@ function Stage() {
   const view = useAtlas((s) => s.view);
   const setView = useAtlas((s) => s.setView);
   const mobile = useMobileAtlas();
-  const mobilePane = useAtlas((s) => s.mobilePane);
   const positions = useAtlas((s) => s.positions);
   const selected = useAtlas((s) => s.selected);
   const select = useAtlas((s) => s.select);
@@ -172,12 +173,19 @@ function Stage() {
   const setViewStore = useAtlas((s) => s.setView);
   const reduced = useReducedMotion();
   const [graphics, setGraphics] = useState<GraphicsSupport | null>(null);
+  const [showAllViews, setShowAllViews] = useState(false);
+  const viewTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Wait for the first paint before deciding to pull in three.js
     const id = window.requestAnimationFrame(() => setGraphics(detectGraphics()));
     return () => window.cancelAnimationFrame(id);
   }, []);
+
+  useEffect(() => {
+    const current = viewTabsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [view, showAllViews]);
 
   useEffect(() => {
     if (mobile && view === 'tree') setViewStore('galaxy');
@@ -191,21 +199,43 @@ function Stage() {
       {manifest && view === 'tree' && !mobile && <TreeToolbar />}
       {graphics?.webgl !== false && manifest && !mobile && (
         <div className={styles.viewTabs} role="group" aria-label="3D view mode">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className={styles.viewTab}
-              aria-pressed={view === v.id}
-              title={v.hint}
-              onClick={() => setView(v.id)}
-            >
-              <span className={styles.viewTabIcon} aria-hidden="true">
-                {v.icon}
-              </span>
-              {v.label}
-            </button>
-          ))}
+          <div className={styles.viewTabScroll} ref={viewTabsRef}>
+            {viewTabs(VIEWS, manifest, view, showAllViews).map((item) => {
+              if (item.type === 'family') {
+                return (
+                  <span key={item.id} className={styles.viewFamily}>
+                    {item.label}
+                  </span>
+                );
+              }
+              const perspective = manifest?.insights?.perspectives?.find(
+                (perspectiveItem) => perspectiveItem.id === item.id,
+              );
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={styles.viewTab}
+                  aria-pressed={view === item.id}
+                  title={perspective?.summary ?? item.hint}
+                  onClick={() => setView(item.id)}
+                >
+                  <span className={styles.viewTabIcon} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {perspective?.label ?? item.label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className={`${styles.viewTab} ${styles.viewTabMore}`}
+            aria-pressed={showAllViews}
+            onClick={() => setShowAllViews((open) => !open)}
+          >
+            {showAllViews ? 'Fewer' : 'More'}
+          </button>
         </div>
       )}
 
@@ -218,10 +248,14 @@ function Stage() {
           <WelcomeHero />
         ) : treeFlat ? (
           <TreeMap2D />
-        ) : graphics?.webgl && positions ? (
+        ) : graphics?.webgl && (positions || isPerspectiveView(view)) ? (
           <Suspense fallback={<div className={styles.poster} />}>
             <Scene reduced={reduced} lowTier={graphics.lowTier} />
           </Suspense>
+        ) : graphics && !graphics.webgl && manifest && isPerspectiveView(view) ? (
+          <PerspectiveMap2D
+            perspectiveId={view as Exclude<AtlasView, 'galaxy' | 'tree' | 'flow'>}
+          />
         ) : graphics && !graphics.webgl && manifest ? (
           <Fallback2D />
         ) : (
@@ -232,6 +266,8 @@ function Stage() {
       <StatusOverlay />
       {view === 'flow' && graphics?.webgl ? (
         <FlowGuide />
+      ) : isPerspectiveView(view) ? (
+        <PerspectiveGuide perspectiveId={view as Exclude<AtlasView, 'galaxy' | 'tree' | 'flow'>} />
       ) : (
         <>
           <Legend />

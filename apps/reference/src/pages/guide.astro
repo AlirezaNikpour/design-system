@@ -10,10 +10,26 @@ import styles from '../styles/Pages.module.css';
     <p class={styles.eyebrow}>Project Atlas</p>
     <h1 class={styles.pageTitle}>Understand any codebase in minutes</h1>
     <p class={styles.lead}>
-      Atlas turns a GitHub repository, local folder, or ZIP into an interactive 3D map: files as
-      stars, folders as a tree, and layers as a left-to-right flow. Analysis runs in your browser
-      (Web Workers and IndexedDB). Folder drops stay on this device. A GitHub map is downloaded for
-      the session and is not stored. Nothing is sent to an AI provider unless you ask.
+      Atlas turns a GitHub repository, local folder, or ZIP into an interactive map of any kind of
+      project: a site, API, library, mobile app, game, agent, notebook, design system, SDK, IoT or
+      home automation tree, graphics or audio project, PCB or CAD design, GitHub Action, protocol
+      spec, proxy, observability stack, Nix flake, realtime app, media pipeline, Wasm module,
+      operator, simulation, analytics or search system, data or ML pipeline, firmware, robot,
+      hardware design, store, serverless functions, stream processor, kernel, compiler, CMS, bot,
+      smart-contract repo, workflow engine, developer tool, static site, GIS, bioinformatics, MLOps,
+      MCP server, GitOps fleet, database engine, editor, game mod, book, payments, identity, course,
+      dataset, industrial control, microservices, ETL, queue, retrieval, eval, crawler, dashboard,
+      ledger, healthcare, XR, vision, speech, offline web app, language server, linter, model
+      serving, data app, research paper, chat, realtime media, GPU, HPC, CRM, point of sale,
+      logistics, privacy, SRE, or infrastructure tree. Files appear as stars, and higher views read
+      the same project as purpose, start, outcome, interfaces, assumptions, decisions, change,
+      coupling, privacy, quality, a runbook, events, layering, tension, config, human steps,
+      compatibility, a brief, a plan, handoffs, generated code, lifecycle, permissions, lineage,
+      recovery, the hot path, secrets, ownership, supply, examples, actors, environments,
+      dependencies, questions, trust, runtime, cost, risk, proof, and shipping. Analysis runs in
+      your browser (Web Workers and IndexedDB). Folder drops stay on this device. A GitHub map is
+      downloaded for the session and is not stored. Nothing is sent to an AI provider unless you
+      ask.
     </p>
     <h2 class={styles.sectionTitle}>Load a project</h2>
     <p class={styles.lead}>
@@ -32,6 +48,279 @@ import styles from '../styles/Pages.module.css';
       </li>
       <li>
         <strong>Flow</strong> — architecture layers with a step-by-step guide at the bottom.
+      </li>
+      <li>
+        <strong>Shape</strong> — what the project is made of. A game shows scenes and assets; a
+        library shows its public entry and internals.
+      </li>
+      <li>
+        <strong>Systems</strong> — the parts of the project and the links between them.
+      </li>
+      <li>
+        <strong>Surface</strong> — where people, clients, commands, or other packages first reach
+        the project. The label follows the project kind.
+      </li>
+      <li>
+        <strong>Journey</strong> — how work moves from an entry, through logic, to data and checks.
+        An API reads this as a request path; a library reads it as a call path.
+      </li>
+      <li>
+        <strong>Contracts</strong> — handlers, pages, schemas, and exports other code depends on.
+      </li>
+      <li>
+        <strong>Boundaries</strong> — packages and top-level folders, and the imports that cross
+        them.
+      </li>
+      <li>
+        <strong>Gravity</strong> — the shared files the rest of the project leans on.
+      </li>
+      <li>
+        <strong>Data</strong> — schemas, models, migrations, notebooks, and structured data.
+      </li>
+      <li>
+        <strong>Risk</strong> — hotspots, import cycles, and entry files with no guard import.
+      </li>
+      <li>
+        <strong>Proof</strong> — tests, and the parts of the project they do not obviously reach.
+      </li>
+      <li>
+        <strong>Ship</strong> — build, CI, and deploy files.
+      </li>
+      <li>
+        <strong>Story questions</strong> — the Story panel asks what this project is, how to run it,
+        and what is risky to change, then opens the view that answers each question.
+      </li>
+      <li>
+        <strong>Start</strong> — a reading order for someone new: entries, then what they import,
+        then the shared core.
+      </li>
+      <li>
+        <strong>Outside</strong> — network calls, databases, jobs, host APIs, secrets, and outside
+        packages.
+      </li>
+      <li>
+        <strong>Impact</strong> — the files a change hits first, then the files one and two imports
+        away.
+      </li>
+      <li>
+        <strong>Gaps</strong> — what this kind of project usually has, and what this one is missing.
+      </li>
+      <li>
+        <strong>Languages</strong> — each language in the project, and the files that join them.
+      </li>
+      <li>
+        <strong>Loose files</strong> — files nothing imports and that are not an entry.
+      </li>
+      <li>
+        <strong>Brief</strong> — what Atlas thinks this project is, where work enters, and what a
+        change hits.
+      </li>
+      <li>
+        <strong>Runtime</strong> — startup, the live path, background work, and cleanup.
+      </li>
+      <li>
+        <strong>State</strong> — memory, saved data, files on disk, and remote state.
+      </li>
+      <li>
+        <strong>Control</strong> — config, environment, flags, and permission.
+      </li>
+      <li>
+        <strong>Failure</strong> — error paths, retries, and guards.
+      </li>
+      <li>
+        <strong>Local</strong> — how to run and check the project on a machine.
+      </li>
+      <li>
+        <strong>Words</strong> — the names this project uses across folders and exports.
+      </li>
+      <li>
+        <strong>Seams</strong> — cycles, UI-to-data shortcuts, and imports that cross a boundary.
+      </li>
+      <li>
+        <strong>Plan</strong> — what to read first, what to change carefully, what to prove, guard,
+        and ship.
+      </li>
+      <li>
+        <strong>Trust</strong> — untrusted input, secrets, outbound calls, writes, and dynamic
+        execution.
+      </li>
+      <li>
+        <strong>Observe</strong> — logs, metrics, traces, health checks, and alerts.
+      </li>
+      <li>
+        <strong>Concurrency</strong> — workers, locks, queues, and async boundaries.
+      </li>
+      <li>
+        <strong>Build</strong> — compile, generate, package, and the scripts that turn source into
+        an artifact.
+      </li>
+      <li>
+        <strong>Time</strong> — schedules, timeouts, caches, and rate limits.
+      </li>
+      <li>
+        <strong>Cost</strong> — cloud services, model calls, paid APIs, and stored data.
+      </li>
+      <li>
+        <strong>Unknown</strong> — files Atlas could not read or classify.
+      </li>
+      <li>
+        <strong>Actors</strong> — people, services, devices, jobs, and packages that reach the
+        project.
+      </li>
+      <li>
+        <strong>Environments</strong> — local, CI, preview, production, and the config they share.
+      </li>
+      <li>
+        <strong>Dependencies</strong> — outside packages grouped by the job they do.
+      </li>
+      <li>
+        <strong>Questions</strong> — what the files cannot tell a planner, such as secret values,
+        runtime traffic, and missing proof.
+      </li>
+      <li>
+        <strong>Handoffs</strong> — where one language, runtime, or process hands work to another.
+      </li>
+      <li>
+        <strong>Generated</strong> — handwritten source versus generated or machine-written files.
+      </li>
+      <li>
+        <strong>Lifecycle</strong> — create, read, update, delete, and archive.
+      </li>
+      <li>
+        <strong>Permissions</strong> — who may act, and the files that decide it.
+      </li>
+      <li>
+        <strong>Lineage</strong> — where data enters, how it changes, and where it lands.
+      </li>
+      <li>
+        <strong>Recovery</strong> — migrations, backups, rollbacks, and replay.
+      </li>
+      <li>
+        <strong>Hot path</strong> — the live request, frame, or command versus setup and background
+        work.
+      </li>
+      <li>
+        <strong>Secrets</strong> — where credentials enter the project, and which files read them.
+      </li>
+      <li>
+        <strong>Ownership</strong> — packages, apps, and the files that say who owns them.
+      </li>
+      <li>
+        <strong>Supply</strong> — lockfiles, vendored code, and the files that call outside
+        packages.
+      </li>
+      <li>
+        <strong>Examples</strong> — examples, stories, fixtures, and guides that teach the project.
+      </li>
+      <li>
+        <strong>Purpose</strong> — what job the project claims to do, from docs, entries, and public
+        names.
+      </li>
+      <li>
+        <strong>Change</strong> — what is load-bearing, and what is safer to edit first.
+      </li>
+      <li>
+        <strong>Coupling</strong> — hubs and imports that bind many parts together.
+      </li>
+      <li>
+        <strong>Privacy</strong> — personal data, tracking, and consent or retention files.
+      </li>
+      <li>
+        <strong>Quality</strong> — tests, types, lint, and CI.
+      </li>
+      <li>
+        <strong>Runbook</strong> — health, logs, deploy, and backup.
+      </li>
+      <li>
+        <strong>Events</strong> — messages, topics, webhooks, and handlers.
+      </li>
+      <li>
+        <strong>Layering</strong> — presentation, application, domain, data, and infrastructure.
+      </li>
+      <li>
+        <strong>Tension</strong> — where docs, tests, entries, and source do not line up.
+      </li>
+      <li>
+        <strong>Config</strong> — environment, settings, flags, and cache.
+      </li>
+      <li>
+        <strong>Human</strong> — approvals, admin actions, and other steps a person must take.
+      </li>
+      <li>
+        <strong>Compat</strong> — versions, deprecations, and the public surface.
+      </li>
+      <li>
+        <strong>Outcome</strong> — what the project produces, from the files that take work in to
+        the files that write the result. The label follows the project kind.
+      </li>
+      <li>
+        <strong>Interfaces</strong> — every door in and out: people, callers, commands, packages,
+        files, events, devices, and outbound calls.
+      </li>
+      <li>
+        <strong>Assumptions</strong> — environment, secrets, hosts, packages, flags, and hardware
+        the project expects to be there.
+      </li>
+      <li>
+        <strong>Decisions</strong> — the language, framework, store, look, and ship choices visible
+        in the files.
+      </li>
+      <li>
+        <strong>Topology</strong> — processes, services, workers, browsers, and devices.
+      </li>
+      <li>
+        <strong>Invariants</strong> — types, schemas, validation, and rules that must stay true.
+      </li>
+      <li>
+        <strong>Performance</strong> — caches, indexes, batches, hot loops, and device work.
+      </li>
+      <li>
+        <strong>Evolution</strong> — migrations, flags, deprecations, and version notes.
+      </li>
+      <li>
+        <strong>Workshop</strong> — scripts, generators, formatters, and local setup.
+      </li>
+      <li>
+        <strong>Locale</strong> — languages, regions, timezones, and currency.
+      </li>
+      <li>
+        <strong>Tenancy</strong> — how customers, orgs, and workspaces stay apart.
+      </li>
+      <li>
+        <strong>Compliance</strong> — licenses, audit logs, retention, and policy.
+      </li>
+      <li>
+        <strong>Feedback</strong> — waiting, empty, error, and success states.
+      </li>
+      <li>
+        <strong>Promise</strong> — what the project claims, and the surface that delivers it.
+      </li>
+      <li>
+        <strong>First run</strong> — install, start, and the check that the project runs.
+      </li>
+      <li>
+        <strong>Integrations</strong> — outside services the project calls while it runs.
+      </li>
+      <li>
+        <strong>Release</strong> — how a change becomes a version other people can take.
+      </li>
+      <li>
+        <strong>Schedule</strong> — clocks, queues, frames, and work that starts without a click.
+      </li>
+      <li>
+        <strong>Sync</strong> — what stays local, what stays remote, and how they meet.
+      </li>
+      <li>
+        <strong>Device</strong> — screens, sensors, radios, and the native shell.
+      </li>
+      <li>
+        <strong>Money</strong> — prices, payments, ledgers, wallets, refunds, and tax.
+      </li>
+      <li>
+        <strong>Safety</strong> — what can hurt a person, a device, or a regulated record.
+      </li>
+      <li>
+        <strong>Experiment</strong> — evals, benchmarks, flags, and notebooks that judge a change.
       </li>
     </ul>
     <h2 class={styles.sectionTitle}>Try the built-in sample</h2>

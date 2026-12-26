@@ -1,10 +1,12 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
-import { useAtlas } from '../store';
+import type { AtlasPerspectiveId } from '@agency/atlas';
+import { isPerspectiveView, useAtlas } from '../store';
 import CameraRig from './CameraRig';
 import FlowScene from './FlowScene';
 import Galaxy from './Galaxy';
+import PerspectiveScene from './PerspectiveScene';
 import { Starfield } from './primitives';
 import TreeScene from './TreeScene';
 
@@ -30,7 +32,7 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
       gl={{ antialias: !lowTier, powerPreference: 'high-performance', alpha: false }}
     >
       <color attach="background" args={['#05060a']} />
-      <fog attach="fog" args={['#05060a', 140, 520]} />
+      <fog attach="fog" args={['#05060a', isPerspectiveView(view) ? 420 : 220, 980]} />
       <Starfield reduced={reduced} />
       {manifest && view === 'galaxy' && positions && (
         <Galaxy
@@ -40,16 +42,32 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
         />
       )}
       {manifest && view === 'tree' && treeMap === '3d' && (
-        <TreeScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
+        <TreeScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}`}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
       )}
       {manifest && view === 'flow' && (
-        <FlowScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
+        <FlowScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}`}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
+      )}
+      {manifest && isPerspectiveView(view) && (
+        <PerspectiveScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}-${view}`}
+          perspectiveId={view as AtlasPerspectiveId}
+          reduced={reduced}
+          lowTier={lowTier}
+        />
       )}
       <OrbitControls
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        autoRotate={!reduced && !selected}
+        autoRotate={!reduced && !selected && !isPerspectiveView(view)}
         autoRotateSpeed={0.35}
         minDistance={3}
         maxDistance={700}
@@ -59,10 +77,10 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
         <EffectComposer multisampling={0}>
           <Bloom
             mipmapBlur
-            intensity={1.05}
-            luminanceThreshold={0.6}
-            luminanceSmoothing={0.25}
-            radius={0.72}
+            intensity={0.58}
+            luminanceThreshold={0.62}
+            luminanceSmoothing={0.22}
+            radius={0.58}
           />
         </EffectComposer>
       )}

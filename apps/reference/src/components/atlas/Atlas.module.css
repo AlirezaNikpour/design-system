@@ -14,8 +14,10 @@
   overflow: hidden;
   color: var(--ref-text);
   transition:
-    --atlas-left var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-    --atlas-right var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+    --atlas-left var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    --atlas-right var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .app[data-desktop-left='collapsed'] {
@@ -124,7 +126,8 @@
   gap: var(--ref-space-2);
   padding: var(--ref-space-2) var(--ref-space-3);
   border-bottom: 1px solid var(--ref-line);
-  transition: border-color var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: border-color var(--atlas-surface-dur, 0.34s)
+    var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .desktopAsideFrame[data-collapsed] .desktopAsideHead {
@@ -160,7 +163,8 @@
   font-size: var(--ref-text-sm);
   line-height: 1;
   cursor: pointer;
-  transition: transform var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: transform var(--atlas-surface-dur, 0.34s)
+    var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .desktopAsideFrame[data-collapsed] .desktopAsideToggle {
@@ -175,8 +179,10 @@
   opacity: 1;
   overflow: hidden;
   transition:
-    grid-template-rows var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-    opacity calc(var(--atlas-surface-dur, 0.34s) * 0.9) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+    grid-template-rows var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity calc(var(--atlas-surface-dur, 0.34s) * 0.9)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .desktopAsideBody[data-open='false'] {
@@ -457,12 +463,50 @@
   z-index: var(--ref-z-raised);
   display: flex;
   gap: var(--ref-space-1);
+  max-width: calc(100% - var(--atlas-left) - var(--atlas-right) - var(--ref-space-6));
   padding: var(--ref-space-1);
+  overflow: hidden;
   border: 1px solid var(--ref-line);
   border-radius: var(--ref-radius-pill);
   background-color: var(--ref-panel);
   backdrop-filter: blur(16px);
   transform: translateX(-50%);
+}
+
+.viewTabScroll {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--ref-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent
+  );
+}
+
+.viewTabScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.viewTabMore {
+  flex: 0 0 auto;
+}
+
+.viewFamily {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 var(--ref-space-2);
+  color: #c5d0de;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .viewTab {
@@ -471,7 +515,8 @@
   justify-content: center;
   gap: var(--ref-space-2);
   min-height: 34px;
-  padding: 0 var(--ref-space-4);
+  padding: 0 var(--ref-space-3);
+  white-space: nowrap;
   border: 0;
   border-radius: var(--ref-radius-pill);
   background-color: transparent;
@@ -641,6 +686,66 @@
   transition-duration: var(--ref-dur-fast);
 }
 
+.perspectiveGuide {
+  max-height: min(24%, 156px);
+  gap: var(--ref-space-2);
+}
+
+.perspectiveGuide .flowSource {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.perspectiveChips {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--ref-space-2);
+  overflow: visible;
+}
+
+.perspectiveChip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ref-space-2);
+  min-height: 32px;
+  padding: 0 var(--ref-space-3);
+  border: 1px solid var(--ref-line);
+  border-radius: var(--ref-radius-pill);
+  background: transparent;
+  color: var(--ref-text);
+  font: inherit;
+  font-size: var(--ref-text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.perspectiveChipCount {
+  color: var(--ref-text-muted);
+}
+
+.perspectiveChip[aria-pressed='true'] {
+  border-color: var(--ref-text);
+  background-color: var(--ref-text);
+  color: var(--ref-text-inverse);
+}
+
+.perspectiveChip[aria-pressed='true'] .perspectiveChipCount {
+  color: var(--ref-text-inverse);
+}
+
+.perspectiveDetail {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ref-text-muted);
+  font-size: var(--ref-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Flow guide: overlays the stage; shrinks when asides are open */
 .flowGuide {
   position: absolute;
@@ -663,7 +768,8 @@
   pointer-events: auto;
   transition:
     width var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-    max-height var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+    max-height var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .flowGuide:not([data-mobile-flow]) .flowRail {
@@ -770,8 +876,10 @@
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-    opacity calc(var(--atlas-surface-dur, 0.34s) * 0.88) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+    grid-template-rows var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity calc(var(--atlas-surface-dur, 0.34s) * 0.88)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .surfaceReveal[data-open] {
@@ -790,7 +898,8 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  animation: atlasPanelIn var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation: atlasPanelIn var(--atlas-surface-dur, 0.34s)
+    var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 @keyframes atlasPanelIn {
@@ -833,6 +942,33 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ref-space-2);
+}
+
+.plannerQuestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ref-space-2);
+  margin-top: var(--ref-space-3);
+}
+
+.plannerQuestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ref-space-1);
+  width: 100%;
+  padding: var(--ref-space-2) var(--ref-space-3);
+  border: 1px solid color-mix(in srgb, var(--ref-text-muted) 28%, transparent);
+  border-radius: var(--ref-radius-md, 10px);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plannerAsk {
+  font-size: var(--ref-text-sm);
+  font-weight: 600;
 }
 
 .systemMap {
@@ -948,13 +1084,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--ref-space-1);
-  margin: var(--ref-space-3) 0 0 var(--ref-space-3);
+  max-width: min(240px, 42vw);
+  margin: 0;
   padding: var(--ref-space-2) var(--ref-space-3);
+  overflow: hidden;
   border: 1px solid var(--ref-line-accent);
   border-radius: var(--ref-radius-sm);
-  background-color: var(--ref-panel-solid);
+  background-color: color-mix(in srgb, var(--ref-panel-solid) 84%, transparent);
   box-shadow: var(--ref-glow);
   font-size: var(--ref-text-xs);
+  transform: translate(78px, -50%);
+  backdrop-filter: blur(14px);
 }
 
 .nodeLabel strong {
@@ -967,6 +1107,7 @@
   color: var(--ref-text-muted);
   font-family: var(--ref-font-mono);
   font-size: var(--ref-text-2xs);
+  overflow-wrap: anywhere;
 }
 
 /* Buttons */
@@ -1132,7 +1273,8 @@
 }
 
 .resultList {
-  animation: atlasPanelIn var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation: atlasPanelIn var(--atlas-surface-dur, 0.34s)
+    var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 .tree,
@@ -1193,14 +1335,31 @@
 .folderDot {
   display: inline-block;
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background-image:
+    radial-gradient(
+      circle at 32% 28%,
+      color-mix(in srgb, var(--ref-text) 92%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 62%,
+      transparent 38%,
+      color-mix(in srgb, var(--ref-bg) 28%, transparent)
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ref-text) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ref-text) 10%, transparent),
+    0 0 12px color-mix(in srgb, var(--ref-text) 14%, transparent);
 }
 
 .folderDot {
-  border-radius: var(--ref-radius-xs);
-  opacity: 0.8;
+  width: 11px;
+  height: 8px;
+  border-radius: var(--ref-radius-pill);
+  opacity: 0.92;
 }
 
 .treeName {
@@ -1862,8 +2021,8 @@
 
 .loader[open] .loaderInner,
 .settingsDialog[open] .settingsForm {
-  animation: atlasModalIn var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1))
-    both;
+  animation: atlasModalIn var(--atlas-surface-dur, 0.34s)
+    var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
 }
 
 @keyframes atlasModalIn {
@@ -2146,7 +2305,8 @@
   min-height: 0;
 }
 
-.fallbackSvg circle {
+.fallbackSvg circle,
+.fallbackSvg g {
   cursor: pointer;
 }
 
@@ -2422,7 +2582,7 @@
     max-width: none;
     transform: none;
     justify-content: stretch;
-    overflow-x: auto;
+    overflow: hidden;
   }
 
   .viewTab {
@@ -2559,6 +2719,19 @@
     transform: none;
   }
 
+  .app[data-mobile] .perspectiveGuide {
+    bottom: 7.8rem;
+    max-height: min(28vh, 196px);
+    overflow-y: auto;
+  }
+
+  .app[data-mobile] .perspectiveGuide .flowSource {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   .flowDetail {
     max-height: 22vh;
     overflow-y: auto;
@@ -2660,8 +2833,8 @@
   .app:global(.atlas-mobile-award) {
     --atlas-nav-clearance: 0px;
     --atlas-dock-stack: calc(
-      var(--ref-space-2) + 2.75rem + var(--ref-space-1) + 3.75rem
-        + max(var(--ref-space-3), env(safe-area-inset-bottom, 0px))
+      var(--ref-space-2) + 2.75rem + var(--ref-space-1) + 3.75rem +
+        max(var(--ref-space-3), env(safe-area-inset-bottom, 0px))
     );
     --atlas-dock-height: var(--atlas-dock-stack);
     --atlas-mobile-hud-bottom: calc(
@@ -2773,9 +2946,12 @@
 
   .app:global(.atlas-mobile-award) .left {
     transition:
-      max-height var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-      border-radius var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
-      box-shadow var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+      max-height var(--atlas-surface-dur, 0.34s)
+        var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      border-radius var(--atlas-surface-dur, 0.34s)
+        var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      box-shadow var(--atlas-surface-dur, 0.34s)
+        var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .app:global(.atlas-mobile-award)[data-aside-collapsed='true'] .left {
@@ -2797,7 +2973,8 @@
   .app:global(.atlas-mobile-award)[data-aside-collapsed='true'] [data-snap='collapsed'] {
     height: auto;
     max-height: 3.5rem;
-    transition: max-height var(--atlas-surface-dur, 0.34s) var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
+    transition: max-height var(--atlas-surface-dur, 0.34s)
+      var(--atlas-surface-ease, cubic-bezier(0.16, 1, 0.3, 1));
   }
 
   .app:global(.atlas-mobile-award)[data-mobile-pane='files'] .viewTabs,

@@ -27,6 +27,8 @@ Three linked views share one selection:
 | **Tree**   | The folder hierarchy in 3D. Click a folder to collapse or expand it.                                               |
 | **Flow**   | The request path through the architecture, from routes to layouts, sections, components and data.                  |
 
+Atlas also reads the project kind, facets, and capabilities, then recommends higher views for that reading. **Purpose**, **Start**, **Outcome**, **Layering**, **Change**, and **Interfaces** work on any project. Other views cover promise, first run, integrations, release, schedule, sync, device, money, safety, experiment, topology, invariants, performance, evolution, workshop, locale, tenancy, compliance, feedback, assumptions, decisions, privacy, quality, events, runbooks, coupling, tension, config, human steps, and compatibility, plus the earlier brief, plan, trust, lineage, and ship maps. Open **More** for the full set, grouped by the question each view answers. The Story panel asks the questions that fit this project and opens the view that answers each one. Atlas reads many project kinds, including Laravel, Rails, Django, Shopify, Terraform, Kubernetes, marketplaces, games, charts, wallets, interpreters, and mixed trees, and still builds a useful map when the kind is unclear.
+
 Click any point to fly the camera to it and highlight its direct connections. Press **Escape** to clear the selection and reframe the whole project. Drag to orbit, scroll to zoom.
 
 The left panel is an accessible tree list with search (`#atlas-search`). It mirrors the 3D views and is fully keyboard operable: arrow keys move, **Home**/**End** jump, **Enter** opens a file or toggles a folder.

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAtlas, type MobilePane } from './store';
-import { MOBILE_MAP_VIEWS } from './viewModes';
+import { MOBILE_MAP_VIEWS, viewTabs } from './viewModes';
 import styles from './Atlas.module.css';
 import m from './AtlasMobile.module.css';
 
@@ -22,8 +22,15 @@ export default function MobileDock() {
   const view = useAtlas((s) => s.view);
   const setView = useAtlas((s) => s.setView);
   const [mounted, setMounted] = useState(false);
+  const [showAllViews, setShowAllViews] = useState(false);
+  const viewTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    const current = viewTabsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [view, showAllViews, pane]);
 
   const showViewRail = pane === 'map' && Boolean(manifest);
 
@@ -35,21 +42,43 @@ export default function MobileDock() {
           role="group"
           aria-label="3D view mode"
         >
-          {MOBILE_MAP_VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className={`${styles.viewTab} ${m.viewRailTab}${view === v.id ? ` ${m.viewRailTabPressed}` : ''}`}
-              aria-pressed={view === v.id}
-              title={v.hint}
-              onClick={() => setView(v.id)}
-            >
-              <span className={m.viewRailIcon} aria-hidden="true">
-                {v.icon}
-              </span>
-              {v.label}
-            </button>
-          ))}
+          <div className={styles.viewTabScroll} ref={viewTabsRef}>
+            {viewTabs(MOBILE_MAP_VIEWS, manifest, view, showAllViews).map((item) => {
+              if (item.type === 'family') {
+                return (
+                  <span key={item.id} className={styles.viewFamily}>
+                    {item.label}
+                  </span>
+                );
+              }
+              const perspective = manifest?.insights?.perspectives?.find(
+                (perspectiveItem) => perspectiveItem.id === item.id,
+              );
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`${styles.viewTab} ${m.viewRailTab}${view === item.id ? ` ${m.viewRailTabPressed}` : ''}`}
+                  aria-pressed={view === item.id}
+                  title={perspective?.summary ?? item.hint}
+                  onClick={() => setView(item.id)}
+                >
+                  <span className={m.viewRailIcon} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {perspective?.label ?? item.label}
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className={`${styles.viewTab} ${styles.viewTabMore} ${m.viewRailTab}`}
+            aria-pressed={showAllViews}
+            onClick={() => setShowAllViews((open) => !open)}
+          >
+            {showAllViews ? 'Fewer' : 'More'}
+          </button>
         </div>
       )}
       <nav className={m.dock} aria-label="Atlas panels">
@@ -61,11 +90,7 @@ export default function MobileDock() {
         {PANES.map((item) => {
           const active = pane === item.id;
           const glow = item.id === 'details' && detailGlow && !active;
-          const className = [
-            m.dockItem,
-            active && m.dockItemActive,
-            glow && m.dockItemGlow,
-          ]
+          const className = [m.dockItem, active && m.dockItemActive, glow && m.dockItemGlow]
             .filter(Boolean)
             .join(' ');
           return (

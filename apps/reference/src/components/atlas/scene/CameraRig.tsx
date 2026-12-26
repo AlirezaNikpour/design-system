@@ -13,13 +13,18 @@ interface OrbitControlsImpl {
 /** Smoothly flies the orbit target and camera to the store's focus request. */
 export default function CameraRig({ reduced }: { reduced: boolean }) {
   const focus = useAtlas((s) => s.focus);
+  const view = useAtlas((s) => s.view);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   const flight = useRef<{ target: THREE.Vector3; position: THREE.Vector3 } | null>(null);
 
   useEffect(() => {
-    if (!focus || !controls) return;
+    const mapView = view === 'galaxy' || view === 'tree' || view === 'flow';
+    if (!focus || !controls || !mapView) {
+      flight.current = null;
+      return;
+    }
     const target = new THREE.Vector3(...focus.position);
     const direction = camera.position.clone().sub(controls.target);
     if (direction.lengthSq() < 1e-6) direction.set(0.3, 0.35, 1);
@@ -43,7 +48,7 @@ export default function CameraRig({ reduced }: { reduced: boolean }) {
     controls.addEventListener('start', cancel);
     invalidate();
     return () => controls.removeEventListener('start', cancel);
-  }, [focus, controls, camera, reduced, invalidate]);
+  }, [focus, view, controls, camera, reduced, invalidate]);
 
   useFrame((_, delta) => {
     const current = flight.current;
