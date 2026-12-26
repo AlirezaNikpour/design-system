@@ -4,6 +4,7 @@ import {
   type AtlasPerspectiveId,
 } from '@agency/atlas';
 import type { AtlasView } from './store';
+import { readingFor } from './viewReadings';
 
 export const VIEWS: Array<{ id: AtlasView; label: string; hint: string; icon: string }> = [
   {
@@ -697,39 +698,6 @@ export const FAMILY_META: Record<ViewFamily, { label: string; blurb: string }> =
   Plan: { label: 'Plan', blurb: 'Data, time, cost, and what to do next.' },
 };
 
-const MAP_GUIDE: Record<'galaxy' | 'tree' | 'flow', { what: string; steps: string[] }> = {
-  galaxy: {
-    what: 'Every file is a glass bead. Color is the job the file does. A line means one file imports another. Beads that sit together usually live in the same folder.',
-    steps: [
-      'Read the folder labels to see how the project is grouped.',
-      'Click a bead to inspect that file, its imports, and what uses it.',
-      'Open All views when you want a question answered, such as Purpose or Plan.',
-    ],
-  },
-  tree: {
-    what: 'This is the folder tree in 3D. Flat tokens are folders. Round beads are files. A line connects a folder to what it contains.',
-    steps: [
-      'Click a folder to open it and see the files inside.',
-      'Use the file list if you already know the path.',
-      'Switch to Galaxy to see imports between files.',
-    ],
-  },
-  flow: {
-    what: 'Read left to right. Each column is one layer. The name above a column is the layer. Lines between columns are real imports.',
-    steps: [
-      'Start at the first column and follow the lines to the right.',
-      'Click a layer to see what it does and which files it holds.',
-      'Use the layer chips below if a column is hard to pick in 3D.',
-    ],
-  },
-};
-
-const PERSPECTIVE_STEPS = [
-  'Each platform is a group of files that belong together in this view.',
-  'Click a group to focus it, then click a file to inspect it.',
-  'Lines between platforms are imports between those groups.',
-];
-
 export type ViewDescription = {
   id: AtlasView;
   label: string;
@@ -738,6 +706,7 @@ export type ViewDescription = {
   family: ViewFamily;
   familyLabel: string;
   what: string;
+  look: string;
   steps: string[];
   summary: string | null;
 };
@@ -751,7 +720,7 @@ export function describeView(view: AtlasView, manifest: AtlasManifest | null): V
   const meta = VIEWS.find((item) => item.id === view) ?? VIEWS[0]!;
   const perspective = manifest?.insights?.perspectives?.find((item) => item.id === view);
   const family = familyOf(view);
-  const mapGuide = view === 'galaxy' || view === 'tree' || view === 'flow' ? MAP_GUIDE[view] : null;
+  const reading = readingFor(view);
   return {
     id: view,
     label: perspective?.label ?? meta.label,
@@ -759,8 +728,9 @@ export function describeView(view: AtlasView, manifest: AtlasManifest | null): V
     icon: meta.icon,
     family,
     familyLabel: FAMILY_META[family].label,
-    what: mapGuide?.what ?? meta.hint,
-    steps: mapGuide?.steps ?? PERSPECTIVE_STEPS,
+    what: reading.what,
+    look: reading.look,
+    steps: reading.steps,
     summary: perspective?.summary ?? null,
   };
 }

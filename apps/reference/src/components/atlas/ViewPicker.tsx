@@ -121,7 +121,7 @@ export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
                     <span className={styles.viewStartIndex}>{index + 1}</span>
                     <span>
                       <strong>{item.label}</strong>
-                      <em>{item.hint}</em>
+                      <em>{item.what}</em>
                     </span>
                   </button>
                 </li>
@@ -149,7 +149,7 @@ export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
                   </span>
                   <span>
                     <strong>{item.label}</strong>
-                    <em>{item.hint}</em>
+                    <em>{item.what}</em>
                   </span>
                 </button>
               ))}

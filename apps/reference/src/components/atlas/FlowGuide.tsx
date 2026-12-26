@@ -4,6 +4,7 @@ import { flowStagesFor, LANE_COLORS } from './scene/layouts';
 import { useReducedMotion } from './scene/capabilities';
 import { useAtlas } from './store';
 import { useMobileAtlas } from './useMobileAtlas';
+import { describeView } from './viewModes';
 import styles from './Atlas.module.css';
 
 const SAMPLE_FILES = 4;
@@ -114,6 +115,7 @@ export default function FlowGuide() {
   }, [expanded, closing, closeDetail]);
 
   if (!manifest || stages.length === 0 || (mobile && !showOnMap)) return null;
+  const reading = describeView('flow', manifest);
 
   const between = (a: number, b: number) => pairCounts.get(a < b ? `${a}-${b}` : `${b}-${a}`) ?? 0;
   const current = step !== null ? stages[step] : undefined;
@@ -297,11 +299,15 @@ export default function FlowGuide() {
               {detail}
             </div>
           ) : (
-            <p className={styles.flowText}>
-              Read left to right. Each column is one layer, and the name above it is that layer.
-              Lines between columns are real imports. Pick a layer to see what it does and what it
-              connects to.
-            </p>
+            <>
+              <p className={styles.mapGuideWhat}>{reading.what}</p>
+              <p className={styles.mapGuideLook}>{reading.look}</p>
+              <ol className={styles.mapGuideSteps}>
+                {reading.steps.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            </>
           )}
         </div>
       )}

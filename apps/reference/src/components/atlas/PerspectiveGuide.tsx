@@ -43,12 +43,18 @@ export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: Atl
       {open ? (
         <div className={styles.flowGuideScroll}>
           <p className={styles.mapGuideWhat}>{guide.what}</p>
-          {guide.summary && <p className={styles.flowSource}>{guide.summary}</p>}
+          <p className={styles.mapGuideLook}>{guide.look}</p>
           <ol className={styles.mapGuideSteps}>
             {guide.steps.map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
+          {guide.summary && (
+            <p className={styles.mapGuideFound}>
+              <span>In this project</span>
+              {guide.summary}
+            </p>
+          )}
         </div>
       ) : (
         <p className={styles.flowText}>{guide.what}</p>

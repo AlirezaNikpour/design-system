@@ -48,6 +48,7 @@ export default function MapGuide({ view }: { view: 'galaxy' | 'tree' }) {
       {open ? (
         <div className={styles.flowGuideScroll}>
           <p className={styles.mapGuideWhat}>{guide.what}</p>
+          <p className={styles.mapGuideLook}>{guide.look}</p>
           <ol className={styles.mapGuideSteps}>
             {guide.steps.map((step) => (
               <li key={step}>{step}</li>

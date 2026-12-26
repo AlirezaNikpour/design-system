@@ -127,8 +127,8 @@ test.describe('Atlas (/)', () => {
     await expect(page.locator('[data-atlas-tree-toolbar]')).toBeVisible();
     await page.getByRole('button', { name: '2D map', exact: true }).click();
     await expect(page.locator('[data-atlas-tree-map]')).toBeVisible();
-    await page.getByRole('button', { name: 'Folders', exact: true }).click();
-    await page.getByRole('button', { name: '3D branches', exact: true }).click();
+    await page.getByRole('button', { name: 'Folders only', exact: true }).click();
+    await page.getByRole('button', { name: '3D tree', exact: true }).click();
   });
 
   test('flow guide steps through the layers and explains each one', async ({ page }) => {

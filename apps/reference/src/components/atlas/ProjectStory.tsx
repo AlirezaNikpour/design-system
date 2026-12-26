@@ -95,7 +95,18 @@ export default function ProjectStory() {
       <div className={styles.block} data-atlas-this-view="">
         <p className={styles.kicker}>This view · {currentView.label}</p>
         <p className={styles.muted}>{currentView.what}</p>
-        {currentView.summary && <p className={styles.muted}>{currentView.summary}</p>}
+        <p className={styles.muted}>{currentView.look}</p>
+        <ol className={styles.storyViewSteps}>
+          {currentView.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        {currentView.summary && (
+          <p className={styles.muted}>
+            <strong>In this project. </strong>
+            {currentView.summary}
+          </p>
+        )}
       </div>
       <p className={styles.explanation}>{story.summary}</p>
       {insights?.profile && (

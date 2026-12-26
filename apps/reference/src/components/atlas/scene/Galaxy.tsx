@@ -291,7 +291,9 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
           >
             <span className={styles.clusterLabel} title={label.cluster}>
               {label.cluster.split('/').filter(Boolean).at(-1) ?? label.cluster}{' '}
-              <em>{label.count}</em>
+              <em>
+                {label.count} {label.count === 1 ? 'file' : 'files'}
+              </em>
             </span>
           </SceneLabel>
         ))}
