@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ROLE_META } from '@agency/atlas';
-import { roleColor } from '../../lib/role-colors';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import AiSettingsDialog from './ai/AiSettingsDialog';
 import AskPanel from './ai/AskPanel';
 import Fallback2D from './Fallback2D';
 import FlowGuide from './FlowGuide';
+import MapGuide from './MapGuide';
 import PerspectiveGuide from './PerspectiveGuide';
+import ViewPicker from './ViewPicker';
 import PerspectiveMap2D from './PerspectiveMap2D';
 import MobileAtmosphere from './MobileAtmosphere';
 import MobileDock from './MobileDock';
@@ -26,7 +26,6 @@ import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/
 import { exportSnapshot } from './snapshot';
 import { isPerspectiveView, useAtlas, type AtlasView, type SidePanel } from './store';
 import TreeList from './TreeList';
-import { viewTabs, VIEWS } from './viewModes';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -141,30 +140,10 @@ function WelcomeHero() {
   );
 }
 
-function Legend() {
-  const manifest = useAtlas((s) => s.manifest);
-  if (!manifest) return null;
-  return (
-    <ul className={styles.stageLegend} aria-label="Color legend">
-      {manifest.roles.slice(0, 8).map((r) => (
-        <li key={r.role}>
-          <span
-            className={styles.dot}
-            style={{ backgroundColor: roleColor(r.role) }}
-            aria-hidden="true"
-          />
-          {ROLE_META[r.role].label}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Stage() {
   const manifest = useAtlas((s) => s.manifest);
   const status = useAtlas((s) => s.status);
   const view = useAtlas((s) => s.view);
-  const setView = useAtlas((s) => s.setView);
   const mobile = useMobileAtlas();
   const positions = useAtlas((s) => s.positions);
   const selected = useAtlas((s) => s.selected);
@@ -173,8 +152,6 @@ function Stage() {
   const setViewStore = useAtlas((s) => s.setView);
   const reduced = useReducedMotion();
   const [graphics, setGraphics] = useState<GraphicsSupport | null>(null);
-  const [showAllViews, setShowAllViews] = useState(false);
-  const viewTabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Wait for the first paint before deciding to pull in three.js
@@ -183,12 +160,7 @@ function Stage() {
   }, []);
 
   useEffect(() => {
-    const current = viewTabsRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    current?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [view, showAllViews]);
-
-  useEffect(() => {
-    if (mobile && view === 'tree') setViewStore('galaxy');
+    if (mobile && view === 'tree') setViewStore('flow');
   }, [mobile, view, setViewStore]);
 
   const showWelcome = !manifest && status.phase === 'idle';
@@ -197,47 +169,7 @@ function Stage() {
   return (
     <section className={styles.stage} aria-label="3D project view" data-atlas-stage={view}>
       {manifest && view === 'tree' && !mobile && <TreeToolbar />}
-      {graphics?.webgl !== false && manifest && !mobile && (
-        <div className={styles.viewTabs} role="group" aria-label="3D view mode">
-          <div className={styles.viewTabScroll} ref={viewTabsRef}>
-            {viewTabs(VIEWS, manifest, view, showAllViews).map((item) => {
-              if (item.type === 'family') {
-                return (
-                  <span key={item.id} className={styles.viewFamily}>
-                    {item.label}
-                  </span>
-                );
-              }
-              const perspective = manifest?.insights?.perspectives?.find(
-                (perspectiveItem) => perspectiveItem.id === item.id,
-              );
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={styles.viewTab}
-                  aria-pressed={view === item.id}
-                  title={perspective?.summary ?? item.hint}
-                  onClick={() => setView(item.id)}
-                >
-                  <span className={styles.viewTabIcon} aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  {perspective?.label ?? item.label}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            className={`${styles.viewTab} ${styles.viewTabMore}`}
-            aria-pressed={showAllViews}
-            onClick={() => setShowAllViews((open) => !open)}
-          >
-            {showAllViews ? 'Fewer' : 'More'}
-          </button>
-        </div>
-      )}
+      {manifest && !mobile && <ViewPicker />}
 
       <div
         className={styles.canvasWrap}
@@ -268,23 +200,18 @@ function Stage() {
         <FlowGuide />
       ) : isPerspectiveView(view) ? (
         <PerspectiveGuide perspectiveId={view as Exclude<AtlasView, 'galaxy' | 'tree' | 'flow'>} />
+      ) : view === 'galaxy' || view === 'tree' ? (
+        <MapGuide view={view} />
       ) : (
-        <>
-          <Legend />
-          <div className={styles.stageHint}>
-            {selected ? (
-              <button type="button" className={styles.ghostButtonSm} onClick={() => select(null)}>
-                Clear selection
-              </button>
-            ) : view === 'tree' ? (
-              <span>Use the file list or map · expand folders with +</span>
-            ) : graphics?.webgl === false ? (
-              <span>Click a dot to inspect it</span>
-            ) : (
-              <span>Drag to orbit · scroll to zoom · click a star</span>
-            )}
-          </div>
-        </>
+        <div className={styles.stageHint}>
+          {selected ? (
+            <button type="button" className={styles.ghostButtonSm} onClick={() => select(null)}>
+              Clear selection
+            </button>
+          ) : (
+            <span>Drag to orbit · scroll to zoom · click a file</span>
+          )}
+        </div>
       )}
     </section>
   );

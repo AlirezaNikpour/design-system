@@ -19,15 +19,15 @@ The last project you loaded is restored automatically on your next visit (marked
 
 ## 2. Read the Map
 
-Three linked views share one selection:
+Atlas opens in **Flow**. Three linked maps share one selection:
 
 | View       | Shows                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Flow**   | The request path through the architecture, from routes to layouts, sections, components and data.                  |
 | **Galaxy** | Every file as a point, clustered by role (route, layout, section, component, content, config…). Edges are imports. |
 | **Tree**   | The folder hierarchy in 3D. Click a folder to collapse or expand it.                                               |
-| **Flow**   | The request path through the architecture, from routes to layouts, sections, components and data.                  |
 
-Atlas also reads the project kind, facets, and capabilities, then recommends higher views for that reading. **Purpose**, **Start**, **Outcome**, **Layering**, **Change**, and **Interfaces** work on any project. Other views cover promise, first run, integrations, release, schedule, sync, device, money, safety, experiment, topology, invariants, performance, evolution, workshop, locale, tenancy, compliance, feedback, assumptions, decisions, privacy, quality, events, runbooks, coupling, tension, config, human steps, and compatibility, plus the earlier brief, plan, trust, lineage, and ship maps. Open **More** for the full set, grouped by the question each view answers. The Story panel asks the questions that fit this project and opens the view that answers each one. Atlas reads many project kinds, including Laravel, Rails, Django, Shopify, Terraform, Kubernetes, marketplaces, games, charts, wallets, interpreters, and mixed trees, and still builds a useful map when the kind is unclear.
+The compact switcher at the top of the map keeps **Flow**, **Galaxy**, and **Tree** one click away. Open **Views** for the rest, grouped by the question each view answers. Atlas also reads the project kind, facets, and capabilities, then recommends higher views for that reading. **Purpose**, **Start**, **Outcome**, **Layering**, **Change**, and **Interfaces** work on any project. Other views cover promise, first run, integrations, release, schedule, sync, device, money, safety, experiment, topology, invariants, performance, evolution, workshop, locale, tenancy, compliance, feedback, assumptions, decisions, privacy, quality, events, runbooks, coupling, tension, config, human steps, and compatibility, plus the earlier brief, plan, trust, lineage, and ship maps. The Story panel asks the questions that fit this project and opens the view that answers each one. Atlas reads many project kinds, including Laravel, Rails, Django, Shopify, Terraform, Kubernetes, marketplaces, games, charts, wallets, interpreters, and mixed trees, and still builds a useful map when the kind is unclear.
 
 Click any point to fly the camera to it and highlight its direct connections. Press **Escape** to clear the selection and reframe the whole project. Drag to orbit, scroll to zoom.
 
