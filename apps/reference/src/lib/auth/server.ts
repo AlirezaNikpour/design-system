@@ -36,7 +36,7 @@ export function getAuth() {
   const config = resolveAuthConfig();
   if (!config.enabled) {
     throw new Error(
-      'Auth is not configured. Set BETTER_AUTH_SECRET and a provider (GitHub or email).',
+      'Auth is not configured. Set BETTER_AUTH_SECRET and a provider (GitHub, Google, or email).',
     );
   }
   if (!authInstance) {
@@ -55,16 +55,29 @@ export function getAuth() {
             disableSignUp: !config.email.signUpAllowed,
           }
         : { enabled: false },
-      socialProviders: config.github
-        ? {
-            github: {
-              clientId: config.github.clientId,
-              clientSecret: config.github.clientSecret,
-              // Lets Atlas list and download private repositories the user can already access.
-              scope: [...GITHUB_REPO_SCOPES],
-            },
-          }
-        : undefined,
+      socialProviders:
+        config.github || config.google
+          ? {
+              ...(config.github
+                ? {
+                    github: {
+                      clientId: config.github.clientId,
+                      clientSecret: config.github.clientSecret,
+                      // Lets Atlas list and download private repositories the user can already access.
+                      scope: [...GITHUB_REPO_SCOPES],
+                    },
+                  }
+                : {}),
+              ...(config.google
+                ? {
+                    google: {
+                      clientId: config.google.clientId,
+                      clientSecret: config.google.clientSecret,
+                    },
+                  }
+                : {}),
+            }
+          : undefined,
       trustedOrigins: config.trustedOrigins,
       rateLimit: {
         enabled: true,

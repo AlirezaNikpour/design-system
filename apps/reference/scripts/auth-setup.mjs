@@ -35,6 +35,8 @@ function ensureEnvFile() {
         'BETTER_AUTH_ALLOW_SIGN_UP=1',
         '# GITHUB_CLIENT_ID=',
         '# GITHUB_CLIENT_SECRET=',
+        '# GOOGLE_CLIENT_ID=',
+        '# GOOGLE_CLIENT_SECRET=',
       ];
 
   const patched = lines.map((line) => {
@@ -75,4 +77,5 @@ execSync('node scripts/auth-migrate.mjs', { cwd: appRoot, stdio: 'inherit', env:
 if (created) {
   console.log('\nAuth is ready for local dev (email sign-in at /sign-in).');
   console.log('Optional: add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to .env for GitHub OAuth.');
+  console.log('Optional: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env for Google OAuth.');
 }

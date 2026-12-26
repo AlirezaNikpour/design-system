@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { useAtlas } from '../store';
+import { useAtlasAccount } from '../../auth/useAtlasAccount';
 import {
   clearAiSettings,
   getAiSettings,
@@ -13,19 +14,24 @@ import styles from '../Atlas.module.css';
 export default function AiSettingsDialog() {
   const open = useAtlas((s) => s.aiSettingsOpen);
   const setOpen = useAtlas((s) => s.setAiSettingsOpen);
+  const { isAdmin } = useAtlasAccount();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<AiSettings>(getAiSettings);
 
   useEffect(() => {
+    if (!isAdmin && open) setOpen(false);
+  }, [isAdmin, open, setOpen]);
+
+  useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open) {
+    if (open && isAdmin) {
       setDraft(getAiSettings());
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, isAdmin]);
 
   const update = (patch: Partial<AiSettings>) => setDraft((d) => ({ ...d, ...patch }));
 

@@ -3,7 +3,7 @@ import type { AuthPublicConfig } from '../../lib/auth/config';
 
 const FALLBACK: AuthPublicConfig = {
   enabled: false,
-  methods: { github: false, email: false },
+  methods: { github: false, google: false, email: false },
   signUpAllowed: false,
   captcha: null,
 };
@@ -27,6 +27,7 @@ export function useAuthConfig(): { config: AuthPublicConfig | null; error: boole
             enabled: Boolean(data.enabled),
             methods: {
               github: Boolean(data.methods?.github),
+              google: Boolean(data.methods?.google),
               email: Boolean(data.methods?.email),
             },
             signUpAllowed: Boolean(data.signUpAllowed),

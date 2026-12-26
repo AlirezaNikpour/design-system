@@ -20,6 +20,8 @@ function productionEmailEnv() {
   delete process.env.TURNSTILE_SECRET_KEY;
   delete process.env.GITHUB_CLIENT_ID;
   delete process.env.GITHUB_CLIENT_SECRET;
+  delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.GOOGLE_CLIENT_SECRET;
 }
 
 describe('resolveAuthConfig', () => {
@@ -38,11 +40,30 @@ describe('resolveAuthConfig', () => {
     process.env.BETTER_AUTH_SECRET = 'a'.repeat(32);
     process.env.GITHUB_CLIENT_ID = 'id';
     process.env.GITHUB_CLIENT_SECRET = 'secret';
+    delete process.env.GOOGLE_CLIENT_ID;
+    delete process.env.GOOGLE_CLIENT_SECRET;
     delete process.env.BETTER_AUTH_EMAIL_PASSWORD;
     const cfg = resolveAuthConfig();
     expect(cfg.enabled).toBe(true);
     expect(cfg.public.methods.github).toBe(true);
+    expect(cfg.public.methods.google).toBe(false);
     expect(cfg.public.methods.email).toBe(false);
+  });
+
+  it('enables Google when credentials exist', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.BETTER_AUTH_SECRET = 'a'.repeat(32);
+    process.env.GOOGLE_CLIENT_ID = 'google-id';
+    process.env.GOOGLE_CLIENT_SECRET = 'google-secret';
+    delete process.env.BETTER_AUTH_EMAIL_PASSWORD;
+    delete process.env.GITHUB_CLIENT_ID;
+    delete process.env.GITHUB_CLIENT_SECRET;
+    const cfg = resolveAuthConfig();
+    expect(cfg.enabled).toBe(true);
+    expect(cfg.public.methods.google).toBe(true);
+    expect(cfg.public.methods.github).toBe(false);
+    expect(cfg.public.methods.email).toBe(false);
+    expect(JSON.stringify(getAuthPublicConfig())).not.toContain('google-secret');
   });
 
   it('does not allow public sign-up in production without explicit flag or allowlist', () => {
@@ -143,6 +164,18 @@ describe('resolveAuthConfig', () => {
       'https://atlas-alirezanikpours-projects.vercel.app',
       'https://design-system-reference-tau.vercel.app',
       'https://atlas-preview.vercel.app',
+    ]);
+  });
+
+  it('trusts the matching loopback host so local OAuth cookies stay on one origin', () => {
+    process.env.BETTER_AUTH_URL = 'http://127.0.0.1:4321';
+    delete process.env.BETTER_AUTH_TRUSTED_ORIGINS;
+    delete process.env.VERCEL_URL;
+    delete process.env.VERCEL_BRANCH_URL;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    expect(resolveAuthConfig().trustedOrigins).toEqual([
+      'http://127.0.0.1:4321',
+      'http://localhost:4321',
     ]);
   });
 });

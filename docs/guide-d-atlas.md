@@ -72,7 +72,7 @@ The summary prints the detected stack, hosting plan, role counts, request flow, 
 
 ## 5. Optional AI Explanations (Bring Your Own Key)
 
-The rule-based explanations work offline. For deeper answers, open **AI settings** and pick a provider:
+The rule-based explanations work offline. An administrator can open **AI settings** and pick a provider:
 
 - **OpenAI** (default model `gpt-4.1-mini`)
 - **Anthropic** (default model `claude-3-5-haiku-latest`)

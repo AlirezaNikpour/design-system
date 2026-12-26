@@ -28,6 +28,23 @@ Atlas requests the `repo` scope in addition to Better Auth's default `read:user`
 
 The GitHub token stays on the server. The browser receives the repository archive only for a project the signed-in user owns or holds an access grant for. Source files are not written to the database.
 
+Sign in on the canonical `BETTER_AUTH_URL` host. A trusted alias such as `design-system-reference-tau.vercel.app` redirects there first, so the OAuth state cookie and the GitHub or Google callback stay on the same host.
+
+## Google OAuth
+
+1. Google Cloud Console → **APIs & Services** → **Credentials** → **Create credentials** → **OAuth client ID**
+2. Application type: **Web application**
+3. **Authorized JavaScript origins:** `http://127.0.0.1:4321` locally, or the production `BETTER_AUTH_URL`
+4. **Authorized redirect URIs:** `{BETTER_AUTH_URL}/api/auth/callback/google`
+5. Add to `apps/reference/.env`:
+
+```env
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+```
+
+Restart `pnpm dev`. The sign-in page shows **Continue with Google** only when both values are set. Google sign-in does not grant GitHub repository access; map a GitHub project after connecting GitHub.
+
 ## Vercel production
 
 Auth on Vercel needs a **persistent database** (SQLite is local-only). Use Vercel Postgres, Neon, or Supabase and set:
@@ -41,6 +58,7 @@ Auth on Vercel needs a **persistent database** (SQLite is local-only). Use Verce
 | `DATABASE_URL`                              | `postgresql://…`                                              |
 | `DATABASE_SSL`                              | `1`                                                           |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | OAuth app (production callback)                               |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client (production callback)                     |
 
 After env vars are set, redeploy. Run migrations in CI via `pnpm --filter @agency/reference auth:migrate` (uses `DATABASE_URL` when Postgres).
 
@@ -85,7 +103,7 @@ Password minimum remains 12 characters. Rate limits stay at 20 requests / 60s gl
 
 ```bash
 curl -s https://atlas-alirezanikpours-projects.vercel.app/api/atlas/config
-# {"enabled":true,"methods":{"github":false,"email":true},"signUpAllowed":true,"captcha":{"provider":"cloudflare-turnstile","siteKey":"0x..."}}
+# {"enabled":true,"methods":{"github":false,"google":false,"email":true},"signUpAllowed":true,"captcha":{"provider":"cloudflare-turnstile","siteKey":"0x..."}}
 ```
 
 A sign-up POST without `x-captcha-response` must be rejected once Turnstile is on.

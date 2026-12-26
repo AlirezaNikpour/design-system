@@ -27,7 +27,7 @@ function providerErrorMessage(code: string | undefined, message?: string): strin
     case 'USER_ALREADY_EXISTS':
       return 'An account with this email already exists. Sign in instead.';
     case 'USER_NOT_FOUND':
-      return 'No account uses that email. Create one, or sign in with GitHub.';
+      return 'No account uses that email. Create one, or sign in with GitHub or Google.';
     case 'BANNED_USER':
     case 'USER_BANNED':
       return 'This account is suspended. Contact an administrator.';
@@ -38,7 +38,7 @@ function providerErrorMessage(code: string | undefined, message?: string): strin
       return 'Too many attempts. Wait a minute, then try again.';
     default:
       if (message && message.length < 160 && !/stack|error/i.test(message)) return message;
-      return 'Sign-in failed. Check your details, or use GitHub.';
+      return 'Sign-in failed. Check your details, or use GitHub or Google.';
   }
 }
 
@@ -91,24 +91,31 @@ export default function SignInPanel({
     setCaptchaResetKey((n) => n + 1);
   }, []);
 
-  const runGitHub = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await signIn.social({
-        provider: 'github',
-        callbackURL: nextUrl,
-        scopes: [...GITHUB_REPO_SCOPES],
-      });
-      if (result?.error) {
-        setError(providerErrorMessage(result.error.code, result.error.message));
+  const runSocial = useCallback(
+    async (provider: 'github' | 'google') => {
+      setBusy(true);
+      setError(null);
+      try {
+        const result = await signIn.social({
+          provider,
+          callbackURL: nextUrl,
+          ...(provider === 'github' ? { scopes: [...GITHUB_REPO_SCOPES] } : {}),
+        });
+        if (result?.error) {
+          setError(providerErrorMessage(result.error.code, result.error.message));
+        }
+      } catch {
+        setError(
+          provider === 'github'
+            ? 'GitHub sign-in did not start. Confirm the OAuth callback URL matches this site.'
+            : 'Google sign-in did not start. Confirm the OAuth callback URL matches this site.',
+        );
+      } finally {
+        setBusy(false);
       }
-    } catch {
-      setError('GitHub sign-in did not start. Confirm the OAuth callback URL matches this site.');
-    } finally {
-      setBusy(false);
-    }
-  }, [nextUrl]);
+    },
+    [nextUrl],
+  );
 
   const runEmail = useCallback(async () => {
     const local = fieldErrors(email, password, mode);
@@ -175,7 +182,17 @@ export default function SignInPanel({
 
   const showEmail = config.methods.email;
   const showGitHub = config.methods.github;
+  const showGoogle = config.methods.google;
+  const showSocial = showGitHub || showGoogle;
   const canSignUp = config.signUpAllowed;
+  const methodLead = [
+    showGitHub ? 'GitHub' : null,
+    showGoogle ? 'Google' : null,
+    showEmail ? 'email' : null,
+  ]
+    .filter((item): item is string => Boolean(item))
+    .join(', ')
+    .replace(/, ([^,]*)$/, ', or $1');
 
   return (
     <div className={styles.card}>
@@ -185,8 +202,8 @@ export default function SignInPanel({
           Sign in to Atlas
         </h1>
         <p className={styles.lead}>
-          Atlas stays locked until you sign in. Use GitHub, or email if it is enabled for this
-          environment.
+          Atlas stays locked until you sign in
+          {methodLead ? `. Use ${methodLead}.` : '.'}
         </p>
       </header>
 
@@ -196,14 +213,26 @@ export default function SignInPanel({
             type="button"
             className={styles.githubBtn}
             disabled={busy}
-            onClick={() => void runGitHub()}
+            onClick={() => void runSocial('github')}
           >
             <GitHubIcon />
             Continue with GitHub
           </button>
         ) : null}
 
-        {showGitHub && showEmail ? (
+        {showGoogle ? (
+          <button
+            type="button"
+            className={styles.githubBtn}
+            disabled={busy}
+            onClick={() => void runSocial('google')}
+          >
+            <GoogleIcon />
+            Continue with Google
+          </button>
+        ) : null}
+
+        {showSocial && showEmail ? (
           <p className={styles.divider} role="separator">
             <span>or</span>
           </p>
@@ -303,6 +332,29 @@ export default function SignInPanel({
         </p>
       ) : null}
     </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.82-.07-1.64-.23-2.43H12v4.6h6.46a5.52 5.52 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.55-5.17 3.55-8.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.96-1.07 7.95-2.93l-3.88-3c-1.08.74-2.47 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.27v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.27A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.27V6.64H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.36l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.27 6.64l4 3.09C6.22 6.86 8.87 4.75 12 4.75Z"
+      />
+    </svg>
   );
 }
 

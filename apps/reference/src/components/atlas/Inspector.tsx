@@ -4,6 +4,7 @@ import { roleColor } from '../../lib/role-colors';
 import ExplainWithAi from './ai/ExplainWithAi';
 import { ensureSources } from './loader';
 import { useAtlas } from './store';
+import { useAtlasAccount } from '../auth/useAtlasAccount';
 import styles from './Atlas.module.css';
 
 const CodePreview = lazy(() => import('./CodePreview'));
@@ -119,6 +120,7 @@ function SourceBlock({ file }: { file: AtlasFile }) {
 
 function FileDetails({ file }: { file: AtlasFile }) {
   const select = useAtlas((s) => s.select);
+  const { isAdmin } = useAtlasAccount();
   const meta = ROLE_META[file.role];
   return (
     <>
@@ -182,7 +184,7 @@ function FileDetails({ file }: { file: AtlasFile }) {
           </a>
         </div>
       )}
-      <ExplainWithAi file={file} />
+      {isAdmin ? <ExplainWithAi file={file} /> : null}
 
       <p className={styles.roleHint}>
         <strong>{meta.label}:</strong> {meta.description}

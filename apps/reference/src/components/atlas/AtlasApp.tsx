@@ -27,6 +27,7 @@ import { exportSnapshot } from './snapshot';
 import { isPerspectiveView, useAtlas, type AtlasView, type SidePanel } from './store';
 import TreeList from './TreeList';
 import { readableProjectName } from './projectTitle';
+import { useAtlasAccount } from '../auth/useAtlasAccount';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -274,6 +275,7 @@ export default function AtlasApp() {
   const setAiSettingsOpen = useAtlas((s) => s.setAiSettingsOpen);
   const select = useAtlas((s) => s.select);
   const status = useAtlas((s) => s.status);
+  const { isAdmin } = useAtlasAccount();
   const [hydrated, setHydrated] = useState(false);
 
   useHashSync();
@@ -395,14 +397,16 @@ export default function AtlasApp() {
             >
               Export snapshot
             </button>
-            <button
-              type="button"
-              className={styles.ghostButtonSm}
-              onClick={() => setAiSettingsOpen(true)}
-              aria-label="AI settings"
-            >
-              ✦ AI
-            </button>
+            {isAdmin ? (
+              <button
+                type="button"
+                className={styles.ghostButtonSm}
+                onClick={() => setAiSettingsOpen(true)}
+                aria-label="AI settings"
+              >
+                ✦ AI
+              </button>
+            ) : null}
           </div>
         </header>
       )}
@@ -526,7 +530,7 @@ export default function AtlasApp() {
       <LoaderInputs />
       <LoaderDialog />
       <ShareDialog />
-      <AiSettingsDialog />
+      {isAdmin ? <AiSettingsDialog /> : null}
       <DropOverlay />
       {mobile && <MobileDock />}
     </div>
