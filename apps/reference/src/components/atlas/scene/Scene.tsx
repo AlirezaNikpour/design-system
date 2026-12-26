@@ -1,10 +1,12 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
-import { useAtlas } from '../store';
+import type { AtlasPerspectiveId } from '@agency/atlas';
+import { isPerspectiveView, useAtlas } from '../store';
 import CameraRig from './CameraRig';
 import FlowScene from './FlowScene';
 import Galaxy from './Galaxy';
+import PerspectiveScene from './PerspectiveScene';
 import { Starfield } from './primitives';
 import TreeScene from './TreeScene';
 
@@ -30,7 +32,7 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
       gl={{ antialias: !lowTier, powerPreference: 'high-performance', alpha: false }}
     >
       <color attach="background" args={['#05060a']} />
-      <fog attach="fog" args={['#05060a', 140, 520]} />
+      <fog attach="fog" args={['#05060a', isPerspectiveView(view) ? 420 : 220, 980]} />
       <Starfield reduced={reduced} />
       {manifest && view === 'galaxy' && positions && (
         <Galaxy
@@ -45,11 +47,18 @@ export default function Scene({ reduced, lowTier }: SceneProps) {
       {manifest && view === 'flow' && (
         <FlowScene key={`${manifest.generatedAt}-${manifest.totalFiles}`} reduced={reduced} />
       )}
+      {manifest && isPerspectiveView(view) && (
+        <PerspectiveScene
+          key={`${manifest.generatedAt}-${manifest.totalFiles}-${view}`}
+          perspectiveId={view as AtlasPerspectiveId}
+          reduced={reduced}
+        />
+      )}
       <OrbitControls
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        autoRotate={!reduced && !selected}
+        autoRotate={!reduced && !selected && !isPerspectiveView(view)}
         autoRotateSpeed={0.35}
         minDistance={3}
         maxDistance={700}

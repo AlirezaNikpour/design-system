@@ -153,15 +153,7 @@ export interface AtlasRoleSummary {
 }
 
 export type AtlasSystemKind =
-  | 'ui'
-  | 'api'
-  | 'service'
-  | 'data'
-  | 'security'
-  | 'ai'
-  | 'tooling'
-  | 'infra'
-  | 'other';
+  'ui' | 'api' | 'service' | 'data' | 'security' | 'ai' | 'tooling' | 'infra' | 'other';
 
 export interface AtlasSystemNode {
   id: string;
@@ -222,12 +214,243 @@ export interface AtlasHotspotCandidate {
   reasons: string[];
 }
 
+export type AtlasProjectKind =
+  | 'website'
+  | 'web-app'
+  | 'api'
+  | 'mobile'
+  | 'desktop'
+  | 'library'
+  | 'cli'
+  | 'monorepo'
+  | 'data'
+  | 'infra'
+  | 'game'
+  | 'docs'
+  | 'extension'
+  | 'embedded'
+  | 'plugin'
+  | 'cms'
+  | 'chain'
+  | 'bot'
+  | 'ml'
+  | 'science'
+  | 'robotics'
+  | 'hardware'
+  | 'commerce'
+  | 'serverless'
+  | 'streaming'
+  | 'kernel'
+  | 'compiler'
+  | 'automation'
+  | 'agent'
+  | 'realtime'
+  | 'media'
+  | 'wasm'
+  | 'operator'
+  | 'simulation'
+  | 'analytics'
+  | 'search'
+  | 'notebook'
+  | 'design-system'
+  | 'sdk'
+  | 'iot'
+  | 'graphics'
+  | 'audio'
+  | 'pcb'
+  | 'action'
+  | 'protocol'
+  | 'proxy'
+  | 'observability'
+  | 'home'
+  | 'cad'
+  | 'nix'
+  | 'workflow'
+  | 'devtools'
+  | 'static-site'
+  | 'gis'
+  | 'bio'
+  | 'mlops'
+  | 'mcp'
+  | 'gitops'
+  | 'database'
+  | 'editor'
+  | 'mod'
+  | 'book'
+  | 'payments'
+  | 'identity'
+  | 'course'
+  | 'dataset'
+  | 'industrial'
+  | 'microservices'
+  | 'etl'
+  | 'queue'
+  | 'rag'
+  | 'eval'
+  | 'crawler'
+  | 'dashboard'
+  | 'ledger'
+  | 'healthcare'
+  | 'xr'
+  | 'vision'
+  | 'speech'
+  | 'pwa'
+  | 'lsp'
+  | 'linter'
+  | 'serving'
+  | 'dataapp'
+  | 'research'
+  | 'chat'
+  | 'webrtc'
+  | 'gpu'
+  | 'hpc'
+  | 'crm'
+  | 'pos'
+  | 'logistics'
+  | 'privacy'
+  | 'sre'
+  | 'mixed';
+
+/** How the outside world reaches the project. */
+export type AtlasEntryStyle = 'ui' | 'http' | 'cli' | 'events' | 'files' | 'device';
+
+export interface AtlasProjectProfile {
+  kind: AtlasProjectKind;
+  label: string;
+  summary: string;
+  /** Short signals that led to this reading, such as "FastAPI" or "12 Terraform files". */
+  signals: string[];
+  /** Other strong readings, such as a monorepo that is also an API and a web app. */
+  facets?: AtlasProjectKind[];
+  /** Entry styles Atlas found, used to choose which perspectives to show. */
+  entries?: AtlasEntryStyle[];
+  confidence?: 'high' | 'medium' | 'low';
+  /** What the files actually contain, independent of the primary kind. */
+  capabilities?: AtlasCapability[];
+}
+
+export type AtlasCapability =
+  | 'ui'
+  | 'http'
+  | 'cli'
+  | 'jobs'
+  | 'data'
+  | 'auth'
+  | 'polyglot'
+  | 'generated'
+  | 'migrations'
+  | 'models'
+  | 'hardware'
+  | 'contracts'
+  | 'secrets'
+  | 'examples'
+  | 'privacy'
+  | 'events'
+  | 'cache'
+  | 'flags'
+  | 'i18n'
+  | 'quality'
+  | 'human'
+  | 'offline'
+  | 'gpu';
+
+export type AtlasPerspectiveId =
+  | 'shape'
+  | 'systems'
+  | 'surface'
+  | 'journey'
+  | 'contracts'
+  | 'boundaries'
+  | 'gravity'
+  | 'data'
+  | 'risk'
+  | 'proof'
+  | 'ship'
+  | 'start'
+  | 'outside'
+  | 'impact'
+  | 'gaps'
+  | 'languages'
+  | 'orphans'
+  | 'brief'
+  | 'runtime'
+  | 'state'
+  | 'control'
+  | 'failure'
+  | 'local'
+  | 'words'
+  | 'seams'
+  | 'plan'
+  | 'trust'
+  | 'observe'
+  | 'concurrency'
+  | 'build'
+  | 'time'
+  | 'cost'
+  | 'unknown'
+  | 'actors'
+  | 'environments'
+  | 'dependencies'
+  | 'questions'
+  | 'handoffs'
+  | 'generated'
+  | 'lifecycle'
+  | 'permissions'
+  | 'lineage'
+  | 'recovery'
+  | 'hotpath'
+  | 'secrets'
+  | 'ownership'
+  | 'supply'
+  | 'examples'
+  | 'purpose'
+  | 'change'
+  | 'coupling'
+  | 'privacy'
+  | 'quality'
+  | 'runbook'
+  | 'events'
+  | 'layering'
+  | 'tension'
+  | 'config'
+  | 'human'
+  | 'compat';
+
+export interface AtlasPerspectiveNode {
+  id: string;
+  label: string;
+  kind: string;
+  files: string[];
+  /** Relative size in the view: lines, dependents, or file count. */
+  weight: number;
+  detail: string;
+}
+
+export interface AtlasPerspectiveEdge {
+  from: string;
+  to: string;
+  count: number;
+}
+
+/** One way of looking at the project. Labels follow the project kind. */
+export interface AtlasPerspective {
+  id: AtlasPerspectiveId;
+  label: string;
+  summary: string;
+  nodes: AtlasPerspectiveNode[];
+  edges: AtlasPerspectiveEdge[];
+}
+
 export interface AtlasInsights {
   systems: AtlasSystemMap;
   runtimeFlows: AtlasRuntimeFlow[];
   safety: AtlasSafetyOverlay;
   hotspots: AtlasHotspotCandidate[];
   noiseCount: number;
+  /** Present on analyses from this version. Older snapshots derive it on open. */
+  profile?: AtlasProjectProfile;
+  /** Present on analyses from this version. Older snapshots derive it on open. */
+  perspectives?: AtlasPerspective[];
 }
 
 export interface AtlasManifest {

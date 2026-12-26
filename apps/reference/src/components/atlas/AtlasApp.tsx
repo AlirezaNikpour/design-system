@@ -5,6 +5,8 @@ import AiSettingsDialog from './ai/AiSettingsDialog';
 import AskPanel from './ai/AskPanel';
 import Fallback2D from './Fallback2D';
 import FlowGuide from './FlowGuide';
+import PerspectiveGuide from './PerspectiveGuide';
+import PerspectiveMap2D from './PerspectiveMap2D';
 import MobileAtmosphere from './MobileAtmosphere';
 import MobileDock from './MobileDock';
 import MobileHeader from './MobileHeader';
@@ -22,9 +24,9 @@ import { loadDemo, restoreLastProject } from './loader';
 import ProjectStory from './ProjectStory';
 import { detectGraphics, useReducedMotion, type GraphicsSupport } from './scene/capabilities';
 import { exportSnapshot } from './snapshot';
-import { useAtlas, type SidePanel } from './store';
+import { isPerspectiveView, useAtlas, type AtlasView, type SidePanel } from './store';
 import TreeList from './TreeList';
-import { VIEWS } from './viewModes';
+import { primaryViews, VIEWS } from './viewModes';
 import styles from './Atlas.module.css';
 
 const Scene = lazy(() => import('./scene/Scene'));
@@ -164,7 +166,6 @@ function Stage() {
   const view = useAtlas((s) => s.view);
   const setView = useAtlas((s) => s.setView);
   const mobile = useMobileAtlas();
-  const mobilePane = useAtlas((s) => s.mobilePane);
   const positions = useAtlas((s) => s.positions);
   const selected = useAtlas((s) => s.selected);
   const select = useAtlas((s) => s.select);
@@ -172,6 +173,7 @@ function Stage() {
   const setViewStore = useAtlas((s) => s.setView);
   const reduced = useReducedMotion();
   const [graphics, setGraphics] = useState<GraphicsSupport | null>(null);
+  const [showAllViews, setShowAllViews] = useState(false);
 
   useEffect(() => {
     // Wait for the first paint before deciding to pull in three.js
@@ -191,21 +193,32 @@ function Stage() {
       {manifest && view === 'tree' && !mobile && <TreeToolbar />}
       {graphics?.webgl !== false && manifest && !mobile && (
         <div className={styles.viewTabs} role="group" aria-label="3D view mode">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className={styles.viewTab}
-              aria-pressed={view === v.id}
-              title={v.hint}
-              onClick={() => setView(v.id)}
-            >
-              <span className={styles.viewTabIcon} aria-hidden="true">
-                {v.icon}
-              </span>
-              {v.label}
-            </button>
-          ))}
+          {primaryViews(VIEWS, manifest, view, showAllViews).map((v) => {
+            const perspective = manifest?.insights?.perspectives?.find((item) => item.id === v.id);
+            return (
+              <button
+                key={v.id}
+                type="button"
+                className={styles.viewTab}
+                aria-pressed={view === v.id}
+                title={perspective?.summary ?? v.hint}
+                onClick={() => setView(v.id)}
+              >
+                <span className={styles.viewTabIcon} aria-hidden="true">
+                  {v.icon}
+                </span>
+                {perspective?.label ?? v.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className={styles.viewTab}
+            aria-pressed={showAllViews}
+            onClick={() => setShowAllViews((open) => !open)}
+          >
+            {showAllViews ? 'Fewer' : 'More'}
+          </button>
         </div>
       )}
 
@@ -218,10 +231,14 @@ function Stage() {
           <WelcomeHero />
         ) : treeFlat ? (
           <TreeMap2D />
-        ) : graphics?.webgl && positions ? (
+        ) : graphics?.webgl && (positions || isPerspectiveView(view)) ? (
           <Suspense fallback={<div className={styles.poster} />}>
             <Scene reduced={reduced} lowTier={graphics.lowTier} />
           </Suspense>
+        ) : graphics && !graphics.webgl && manifest && isPerspectiveView(view) ? (
+          <PerspectiveMap2D
+            perspectiveId={view as Exclude<AtlasView, 'galaxy' | 'tree' | 'flow'>}
+          />
         ) : graphics && !graphics.webgl && manifest ? (
           <Fallback2D />
         ) : (
@@ -232,6 +249,8 @@ function Stage() {
       <StatusOverlay />
       {view === 'flow' && graphics?.webgl ? (
         <FlowGuide />
+      ) : isPerspectiveView(view) ? (
+        <PerspectiveGuide perspectiveId={view as Exclude<AtlasView, 'galaxy' | 'tree' | 'flow'>} />
       ) : (
         <>
           <Legend />

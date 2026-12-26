@@ -3,7 +3,9 @@ import { explainFile } from './explain.ts';
 import { buildFolders } from './folders.ts';
 import { computeMetrics } from './metrics.ts';
 import { ROLE_META } from './roles.ts';
-import { buildStory } from './story.ts';
+import { detectProjectProfile } from './kind.ts';
+import { buildPerspectives } from './perspectives.ts';
+import { buildStory, tuneStoryForProfile } from './story.ts';
 import type {
   AtlasEdge,
   AtlasFile,
@@ -32,7 +34,7 @@ const NOISE_ROOT_RE = /^(backups|logs|\.logs|tmp|\.tmp)\//i;
 const NOISE_DATA_RE =
   /^data\/(workspace\/outputs|cache|comfy-runtime|backups|logs)(\/|$)|^data\/.*\.(log|pid|bak[-\w]*|wav|mp4|png|jpg|jpeg)$/i;
 
-const NOISE_FILE_RE = /(^|\/)(uv\.lock|.*\.egg-info(\/.*)?)$/i;
+const NOISE_FILE_RE = /(^|\/)(uv\.lock|.*\.egg-info(\/.*)?|.*\.bak(?:[-.\w]*)?)$/i;
 
 /** True when a path is a cache, backup, log, or generated runtime artifact rather than project source. */
 export function isNoisePath(path: string): boolean {
@@ -149,10 +151,12 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
       chain: flowStages.map((s) => s.label).join(' → '),
     },
   };
-  cleaned.insights = {
+  const insights = {
     ...deriveInsights(cleaned),
     noiseCount,
   };
+  cleaned.insights = insights;
+  if (insights.profile) cleaned.story = tuneStoryForProfile(cleaned.story, insights.profile, files);
   return cleaned;
 }
 
@@ -229,16 +233,30 @@ function systemKeyFor(file: AtlasFile): string | null {
   if (isNoisePath(file.path) || file.role === 'test' || file.role === 'doc') return null;
   const parts = file.path.split('/');
   if (parts.length === 1) return 'root';
-  if (parts.length >= 3 && (parts[0] === 'apps' || parts[0] === 'packages')) {
-    return `${parts[0]}/${parts[1]}`;
-  }
-  if (
-    parts.length >= 3 &&
-    (parts[0] === 'backend' || parts[0] === 'frontend' || parts[0] === 'src')
-  ) {
-    return `${parts[0]}/${parts[1]}`;
-  }
-  return parts[0] ?? 'root';
+  const head = parts[0] ?? 'root';
+  const containers = new Set([
+    'apps',
+    'packages',
+    'services',
+    'libs',
+    'modules',
+    'crates',
+    'backend',
+    'frontend',
+    'server',
+    'client',
+    'mobile',
+    'web',
+    'src',
+    'lib',
+    'app',
+    'internal',
+    'pkg',
+    'cmd',
+    'source',
+  ]);
+  if (parts.length >= 3 && containers.has(head)) return `${head}/${parts[1]}`;
+  return head;
 }
 
 function classifySystemKind(key: string, files: readonly AtlasFile[]): AtlasSystemKind {
@@ -488,11 +506,25 @@ export function deriveInsights(manifest: AtlasManifest): AtlasInsights {
   const safety = buildSafetyOverlay(manifest.files, manifest.edges);
   const runtimeFlows = buildRuntimeFlows(manifest.files, manifest.edges, systems, safety);
   const hotspots = buildHotspots(manifest.files, manifest.metrics);
+  const profile = detectProjectProfile(manifest.files, manifest.stack);
+  const perspectives = buildPerspectives({
+    files: manifest.files,
+    edges: manifest.edges,
+    systems,
+    hotspots,
+    safety,
+    cycles: manifest.metrics.cycles,
+    deploymentFiles: manifest.deployment?.targets.flatMap((target) => target.files) ?? [],
+    deploymentTargets: manifest.deployment?.targets ?? [],
+    profile,
+  });
   return {
     systems,
     runtimeFlows,
     safety,
     hotspots,
     noiseCount,
+    profile,
+    perspectives,
   };
 }

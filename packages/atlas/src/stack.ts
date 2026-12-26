@@ -158,6 +158,24 @@ const STACK_RULES: StackRule[] = [
   },
   { id: 'nginx', name: 'nginx', category: 'hosting', files: /(^|\/)nginx\.conf$/ },
   { id: 'terraform', name: 'Terraform', category: 'hosting', files: /\.tf$/ },
+  { id: 'prisma', name: 'Prisma', category: 'data', files: /(^|\/)schema\.prisma$/ },
+  { id: 'graphql', name: 'GraphQL', category: 'data', files: /\.(graphql|gql)$/ },
+  { id: 'electron', name: 'Electron', category: 'framework', deps: ['electron'] },
+  {
+    id: 'tauri',
+    name: 'Tauri',
+    category: 'framework',
+    files: /(^|\/)src-tauri\/tauri\.conf\.json$/,
+  },
+  { id: 'godot', name: 'Godot', category: 'framework', files: /(^|\/)project\.godot$/ },
+  {
+    id: 'unity',
+    name: 'Unity',
+    category: 'framework',
+    files: /(^|\/)ProjectSettings\/ProjectVersion\.txt$/,
+  },
+  { id: 'dbt', name: 'dbt', category: 'data', files: /(^|\/)dbt_project\.yml$/ },
+  { id: 'cmake', name: 'CMake', category: 'tooling', files: /(^|\/)CMakeLists\.txt$/ },
   {
     id: 'kubernetes',
     name: 'Kubernetes',
@@ -170,6 +188,28 @@ const STACK_RULES: StackRule[] = [
     category: 'hosting',
     files: /^\.github\/workflows\//,
   },
+  { id: 'platformio', name: 'PlatformIO', category: 'framework', files: /(^|\/)platformio\.ini$/ },
+  { id: 'unreal', name: 'Unreal', category: 'framework', files: /\.uproject$/ },
+  { id: 'pulumi', name: 'Pulumi', category: 'hosting', files: /(^|\/)Pulumi\.ya?ml$/ },
+  {
+    id: 'ansible',
+    name: 'Ansible',
+    category: 'hosting',
+    files: /(^|\/)(ansible\.cfg|playbook\.ya?ml)$/,
+  },
+  { id: 'airflow', name: 'Airflow', category: 'data', files: /(^|\/)airflow\.cfg$/ },
+  {
+    id: 'hardhat',
+    name: 'Hardhat',
+    category: 'tooling',
+    files: /(^|\/)hardhat\.config\.[cm]?[jt]s$/,
+    deps: ['hardhat'],
+  },
+  { id: 'foundry', name: 'Foundry', category: 'tooling', files: /(^|\/)foundry\.toml$/ },
+  { id: 'discord', name: 'Discord', category: 'framework', deps: ['discord.js', 'discord.py'] },
+  { id: 'telegram', name: 'Telegram', category: 'framework', deps: ['telegraf', 'grammy'] },
+  { id: 'slack-bolt', name: 'Slack Bolt', category: 'framework', deps: ['@slack/bolt'] },
+  { id: 'drupal', name: 'Drupal', category: 'framework', files: /(^|\/)core\/lib\/Drupal\.php$/ },
 ];
 
 export interface PackageInfo {
@@ -238,6 +278,32 @@ const LANGUAGE_BY_EXT: Record<string, { id: string; name: string }> = {
   '.ex': { id: 'elixir', name: 'Elixir' },
   '.exs': { id: 'elixir', name: 'Elixir' },
   '.scala': { id: 'scala', name: 'Scala' },
+  '.c': { id: 'c', name: 'C' },
+  '.h': { id: 'c', name: 'C' },
+  '.cc': { id: 'cpp', name: 'C++' },
+  '.cpp': { id: 'cpp', name: 'C++' },
+  '.hpp': { id: 'cpp', name: 'C++' },
+  '.lua': { id: 'lua', name: 'Lua' },
+  '.zig': { id: 'zig', name: 'Zig' },
+  '.gd': { id: 'gdscript', name: 'GDScript' },
+  '.sql': { id: 'sql', name: 'SQL' },
+  '.sh': { id: 'shell', name: 'Shell' },
+  '.sol': { id: 'solidity', name: 'Solidity' },
+  '.vy': { id: 'vyper', name: 'Vyper' },
+  '.r': { id: 'r', name: 'R' },
+  '.jl': { id: 'julia', name: 'Julia' },
+  '.v': { id: 'verilog', name: 'Verilog' },
+  '.sv': { id: 'systemverilog', name: 'SystemVerilog' },
+  '.vhd': { id: 'vhdl', name: 'VHDL' },
+  '.vhdl': { id: 'vhdl', name: 'VHDL' },
+  '.liquid': { id: 'liquid', name: 'Liquid' },
+  '.f90': { id: 'fortran', name: 'Fortran' },
+  '.ts': { id: 'typescript', name: 'TypeScript' },
+  '.tsx': { id: 'typescript', name: 'TypeScript' },
+  '.js': { id: 'javascript', name: 'JavaScript' },
+  '.jsx': { id: 'javascript', name: 'JavaScript' },
+  '.mjs': { id: 'javascript', name: 'JavaScript' },
+  '.cjs': { id: 'javascript', name: 'JavaScript' },
 };
 
 function extensionOf(path: string): string {
@@ -527,6 +593,33 @@ function addManifestSignals(
           evidence: `${path} depends on pytest`,
         },
       ],
+      [
+        'torch',
+        {
+          id: 'pytorch',
+          name: 'PyTorch',
+          category: 'data',
+          evidence: `${path} depends on PyTorch`,
+        },
+      ],
+      [
+        'tensorflow',
+        {
+          id: 'tensorflow',
+          name: 'TensorFlow',
+          category: 'data',
+          evidence: `${path} depends on TensorFlow`,
+        },
+      ],
+      [
+        'scikit-learn',
+        {
+          id: 'sklearn',
+          name: 'scikit-learn',
+          category: 'data',
+          evidence: `${path} depends on scikit-learn`,
+        },
+      ],
     ];
     for (const [name, item] of packages) if (mentions(text, name)) pushItem(items, item);
   }
@@ -601,6 +694,14 @@ function addManifestSignals(
         name: 'Spring Boot',
         category: 'framework',
         evidence: `${path} uses Spring Boot`,
+      });
+    }
+    if (mentions(text, 'bevy')) {
+      pushItem(items, {
+        id: 'bevy',
+        name: 'Bevy',
+        category: 'framework',
+        evidence: `${path} depends on Bevy`,
       });
     }
     if (text.includes('com.android.application') || text.includes('com.android.library')) {
@@ -680,6 +781,15 @@ export function detectStack(
     });
   }
   addManifestSignals(items, files, paths);
+  const packageText = files.get('package.json') ?? '';
+  if (/"engines"\s*:\s*\{[^}]*"vscode"/.test(packageText) || /"vscode"\s*:/.test(packageText)) {
+    pushItem(items, {
+      id: 'vscode',
+      name: 'VS Code extension',
+      category: 'framework',
+      evidence: 'package.json targets the VS Code extension host',
+    });
+  }
   addLanguageSignals(items, paths);
   return items.sort(
     (a, b) => CATEGORY_RANK[a.category] - CATEGORY_RANK[b.category] || a.name.localeCompare(b.name),

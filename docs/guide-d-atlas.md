@@ -27,6 +27,8 @@ Three linked views share one selection:
 | **Tree**   | The folder hierarchy in 3D. Click a folder to collapse or expand it.                                               |
 | **Flow**   | The request path through the architecture, from routes to layouts, sections, components and data.                  |
 
+Atlas also reads the project kind, facets, and capabilities, then recommends higher views for that reading. **Purpose**, **Layering**, and **Change** work on any project. Other views cover privacy, quality, events, runbooks, coupling, tension, config, human steps, and compatibility, plus the earlier brief, plan, trust, lineage, and ship maps. Open **More** for the full set. The Story panel lists the recommended views for this project.
+
 Click any point to fly the camera to it and highlight its direct connections. Press **Escape** to clear the selection and reframe the whole project. Drag to orbit, scroll to zoom.
 
 The left panel is an accessible tree list with search (`#atlas-search`). It mirrors the 3D views and is fully keyboard operable: arrow keys move, **Home**/**End** jump, **Enter** opens a file or toggles a folder.

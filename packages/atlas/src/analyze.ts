@@ -18,7 +18,7 @@ import { basename, dirname, extname, toProjectPath } from './paths.ts';
 import { createResolver } from './resolve.ts';
 import { classifyRole, clusterOf, deriveRoute, ROLE_META } from './roles.ts';
 import { detectStack, explainManifestScripts, explainScripts, readRootPackage } from './stack.ts';
-import { buildStory } from './story.ts';
+import { buildStory, tuneStoryForProfile } from './story.ts';
 import { countLines, firstParagraph, parseJsonc, truncate } from './text.ts';
 import type {
   AnalyzeOptions,
@@ -42,7 +42,7 @@ export function isIgnoredPath(path: string): boolean {
 }
 
 const BINARY_EXT_RE =
-  /\.(png|jpe?g|gif|webp|avif|ico|bmp|tiff?|woff2?|ttf|otf|eot|mp4|webm|mov|mp3|wav|ogg|pdf|zip|gz|tar|7z|exe|dll|wasm|psd|ai|sketch|fig)$/i;
+  /\.(png|jpe?g|gif|webp|avif|ico|bmp|tiff?|woff2?|ttf|otf|eot|mp4|webm|mov|mp3|wav|ogg|pdf|zip|gz|tar|7z|exe|dll|wasm|psd|ai|sketch|fig|sqlite|sqlite3|db)$/i;
 
 /** True when a file is binary by extension; its contents never need to be read. */
 export function isBinaryPath(path: string): boolean {
@@ -335,5 +335,8 @@ export function analyzeProject(
     deployment,
   };
   manifest.insights = deriveInsights(manifest);
+  if (manifest.insights.profile) {
+    manifest.story = tuneStoryForProfile(manifest.story, manifest.insights.profile, files);
+  }
   return manifest;
 }

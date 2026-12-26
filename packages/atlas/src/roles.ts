@@ -417,7 +417,46 @@ export function classifyRole(path: string, ext: string): AtlasRole {
   if (SCRIPT_EXTENSIONS.has(ext)) return dirSegments.includes('src') ? 'lib' : 'script';
   if (STYLE_EXTENSIONS.has(ext)) return 'style';
   if (ext === '.md' || ext === '.mdx') return 'content';
-  if (CONTENT_EXTENSIONS.has(ext) || ext === '.sql') return 'data';
+  if (
+    [
+      '.c',
+      '.cc',
+      '.cpp',
+      '.cxx',
+      '.h',
+      '.hpp',
+      '.m',
+      '.mm',
+      '.lua',
+      '.zig',
+      '.gd',
+      '.sol',
+      '.vy',
+      '.r',
+      '.jl',
+      '.v',
+      '.sv',
+      '.vh',
+      '.vhd',
+      '.vhdl',
+      '.f',
+      '.f90',
+      '.liquid',
+    ].includes(ext)
+  ) {
+    return /^(main|cli)\./.test(fileName) ? 'script' : 'lib';
+  }
+  if (['.graphql', '.gql', '.proto', '.prisma'].includes(ext)) return 'schema';
+  if (ext === '.ipynb' || ext === '.sql' || ext === '.tscn') return 'data';
+  if (ext === '.ino') return /^(main|setup)\./i.test(fileName) ? 'script' : 'lib';
+  if (
+    /(^|\/)migrations\//.test(lower) &&
+    (ext === '.py' || ext === '.rb' || ext === '.sql' || ext === '.js')
+  ) {
+    return 'data';
+  }
+  if (['.sh', '.bash', '.zsh', '.ps1'].includes(ext)) return 'script';
+  if (CONTENT_EXTENSIONS.has(ext)) return 'data';
   return 'other';
 }
 

@@ -5,6 +5,7 @@ import { applyHideNoise, loadSnapshot } from './loader';
 import { layoutInputFor } from './pipeline';
 import {
   computeFlowLayout,
+  computePerspectiveLayout,
   flowStagesFor,
   computeTree2DLayout,
   computeTreeLayout,
@@ -189,5 +190,71 @@ describe('Atlas client helpers', () => {
     const { stages } = computeFlowLayout(traced, flowStagesFor(traced, flow.id));
     expect(stages.map((s) => s.label)).toEqual(flow.steps.map((s) => s.label));
     expect(flowStagesFor(traced, null)).toBe(traced.flow.stages);
+  });
+
+  it('lays out a systems perspective with finite positions', () => {
+    const layout = computePerspectiveLayout(manifest, 'systems');
+    expect(layout.nodes.length).toBeGreaterThan(0);
+    expect(layout.mode).toBe('islands');
+    expect(layout.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const shape = computePerspectiveLayout(manifest, 'shape');
+    expect(shape.mode).toBe('layers');
+    expect(shape.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    expect(shape.nodes.every((node) => node.labelPosition.every(Number.isFinite))).toBe(true);
+    const journey = computePerspectiveLayout(manifest, 'journey');
+    expect(journey.mode).toBe('stages');
+    expect(journey.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const start = computePerspectiveLayout(manifest, 'start');
+    expect(start.mode).toBe('path');
+    expect(start.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const impact = computePerspectiveLayout(manifest, 'impact');
+    expect(impact.mode).toBe('ripple');
+    const brief = computePerspectiveLayout(manifest, 'brief');
+    expect(brief.mode).toBe('board');
+    expect(brief.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const runtime = computePerspectiveLayout(manifest, 'runtime');
+    expect(runtime.mode).toBe('clock');
+    const seams = computePerspectiveLayout(manifest, 'seams');
+    expect(seams.mode).toBe('leak');
+    const plan = computePerspectiveLayout(manifest, 'plan');
+    expect(plan.mode).toBe('plan');
+    expect(plan.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const trust = computePerspectiveLayout(manifest, 'trust');
+    expect(trust.mode).toBe('trust');
+    const actors = computePerspectiveLayout(manifest, 'actors');
+    expect(actors.mode).toBe('actors');
+    expect(actors.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const questions = computePerspectiveLayout(manifest, 'questions');
+    expect(questions.mode).toBe('ask');
+    const handoffs = computePerspectiveLayout(manifest, 'handoffs');
+    expect(handoffs.mode).toBe('islands');
+    const generated = computePerspectiveLayout(manifest, 'generated');
+    expect(generated.mode).toBe('strata');
+    const hotpath = computePerspectiveLayout(manifest, 'hotpath');
+    expect(hotpath.mode).toBe('clock');
+    const secrets = computePerspectiveLayout(manifest, 'secrets');
+    expect(secrets.mode).toBe('trust');
+    const ownership = computePerspectiveLayout(manifest, 'ownership');
+    expect(ownership.mode).toBe('territories');
+    const narrowOwnership = computePerspectiveLayout(manifest, 'ownership', true);
+    expect(narrowOwnership.mode).toBe('plan');
+    const supply = computePerspectiveLayout(manifest, 'supply');
+    expect(supply.mode).toBe('packs');
+    const examples = computePerspectiveLayout(manifest, 'examples');
+    expect(examples.mode).toBe('banks');
+    const purpose = computePerspectiveLayout(manifest, 'purpose');
+    expect(purpose.mode).toBe('board');
+    const layering = computePerspectiveLayout(manifest, 'layering');
+    expect(layering.mode).toBe('layers');
+    const change = computePerspectiveLayout(manifest, 'change');
+    expect(change.mode).toBe('gravity');
+    const narrowChange = computePerspectiveLayout(manifest, 'change', true);
+    expect(narrowChange.mode).toBe('plan');
+    expect(purpose.nodes.every((node) => node.position.every(Number.isFinite))).toBe(true);
+    const permissions = computePerspectiveLayout(manifest, 'permissions');
+    expect(permissions.mode).toBe('trust');
+    expect(permissions.nodes.every((node) => node.radius >= 6)).toBe(true);
+    const narrowTrust = computePerspectiveLayout(manifest, 'trust', true);
+    expect(narrowTrust.mode).toBe('plan');
   });
 });

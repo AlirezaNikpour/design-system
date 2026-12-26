@@ -6,6 +6,7 @@ import type {
   AtlasFile,
   AtlasFolder,
   AtlasMetrics,
+  AtlasProjectProfile,
   AtlasRole,
   AtlasStackItem,
   AtlasStory,
@@ -283,5 +284,87 @@ export function buildStory(input: StoryInput): AtlasStory {
     facts,
     startHere: startHere.slice(0, 10),
     editGuide: editGuide.map((g) => ({ ...g, detail: g.detail || ROLE_META.other.description })),
+  };
+}
+
+const PROFILE_FACT = /^Atlas reads this as /;
+
+/** Adds the project reading to a story without replacing a README summary. */
+export function tuneStoryForProfile(
+  story: AtlasStory,
+  profile: AtlasProjectProfile,
+  files: readonly AtlasFile[],
+): AtlasStory {
+  const facts = story.facts.filter((fact) => !PROFILE_FACT.test(fact));
+  facts.push(`Atlas reads this as ${profile.summary}`);
+  const hasRoutes = files.some((file) => file.role === 'route');
+  const editGuide = hasRoutes
+    ? story.editGuide
+    : story.editGuide.filter(
+        (item) => !/page|screen|section|layout|site-wide|building block/i.test(item.task),
+      );
+  const startHere = [...story.startHere];
+  const add = (path: string | undefined, reason: string) => {
+    if (!path || !files.some((file) => file.path === path)) return;
+    if (startHere.some((item) => item.path === path)) return;
+    startHere.push({ path, reason });
+  };
+  if (profile.kind === 'library') {
+    add(
+      files.find(
+        (file) => /^(src\/)?(index|lib|mod)\.[^.]+$/.test(file.path) || file.path === 'src/lib.rs',
+      )?.path,
+      'The public entry other packages import.',
+    );
+  }
+  if (profile.kind === 'cli' || profile.entries?.includes('cli')) {
+    add(
+      files.find(
+        (file) => /(^|\/)(cmd|bin|cli)\//.test(file.path) || /^(main|cli)\./.test(file.name),
+      )?.path,
+      'A command entry. Follow it to see what the tool actually runs.',
+    );
+  }
+  if (profile.kind === 'data') {
+    add(
+      files.find((file) => file.ext === '.ipynb' || file.path === 'dbt_project.yml')?.path,
+      'A notebook or pipeline file: the usual place to see how data moves.',
+    );
+  }
+  if (profile.kind === 'infra') {
+    add(
+      files.find((file) => file.ext === '.tf' || file.role === 'ci')?.path,
+      'An infrastructure or pipeline file that decides what gets applied.',
+    );
+  }
+  if (profile.kind === 'game') {
+    add(
+      files.find((file) => file.path.endsWith('project.godot') || file.ext === '.gd')?.path,
+      'The game project or a gameplay script.',
+    );
+  }
+  if (profile.kind === 'agent') {
+    add(
+      files.find((file) => /(agent|prompt|chat)/i.test(file.path))?.path,
+      'An agent or prompt file: the usual place to see how a turn starts.',
+    );
+  }
+  if (profile.kind === 'realtime') {
+    add(
+      files.find((file) => /(socket|channel|realtime)/i.test(file.path))?.path,
+      'A socket or channel file that keeps clients in sync.',
+    );
+  }
+  if (profile.kind === 'operator') {
+    add(
+      files.find((file) => /reconcil/i.test(file.path))?.path,
+      'A reconciler: the loop that brings cluster state in line.',
+    );
+  }
+  return {
+    ...story,
+    facts,
+    startHere: startHere.slice(0, 10),
+    editGuide,
   };
 }

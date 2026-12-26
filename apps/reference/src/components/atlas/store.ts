@@ -1,6 +1,7 @@
 import {
   deriveInsights,
   filterCleanManifest,
+  tuneStoryForProfile,
   type AtlasFile,
   type AtlasFolder,
   type AtlasManifest,
@@ -8,7 +9,137 @@ import {
 import { create } from 'zustand';
 import type { GithubProjectMeta } from '../../lib/atlas/types';
 
-export type AtlasView = 'galaxy' | 'tree' | 'flow';
+export type AtlasView =
+  | 'galaxy'
+  | 'tree'
+  | 'flow'
+  | 'shape'
+  | 'systems'
+  | 'surface'
+  | 'journey'
+  | 'contracts'
+  | 'boundaries'
+  | 'gravity'
+  | 'data'
+  | 'risk'
+  | 'proof'
+  | 'ship'
+  | 'start'
+  | 'outside'
+  | 'impact'
+  | 'gaps'
+  | 'languages'
+  | 'orphans'
+  | 'brief'
+  | 'runtime'
+  | 'state'
+  | 'control'
+  | 'failure'
+  | 'local'
+  | 'words'
+  | 'seams'
+  | 'plan'
+  | 'trust'
+  | 'observe'
+  | 'concurrency'
+  | 'build'
+  | 'time'
+  | 'cost'
+  | 'unknown'
+  | 'actors'
+  | 'environments'
+  | 'dependencies'
+  | 'questions'
+  | 'handoffs'
+  | 'generated'
+  | 'lifecycle'
+  | 'permissions'
+  | 'lineage'
+  | 'recovery'
+  | 'hotpath'
+  | 'secrets'
+  | 'ownership'
+  | 'supply'
+  | 'examples'
+  | 'purpose'
+  | 'change'
+  | 'coupling'
+  | 'privacy'
+  | 'quality'
+  | 'runbook'
+  | 'events'
+  | 'layering'
+  | 'tension'
+  | 'config'
+  | 'human'
+  | 'compat';
+
+export const PERSPECTIVE_VIEWS: AtlasView[] = [
+  'shape',
+  'systems',
+  'surface',
+  'journey',
+  'contracts',
+  'boundaries',
+  'gravity',
+  'data',
+  'risk',
+  'proof',
+  'ship',
+  'start',
+  'outside',
+  'impact',
+  'gaps',
+  'languages',
+  'orphans',
+  'brief',
+  'runtime',
+  'state',
+  'control',
+  'failure',
+  'local',
+  'words',
+  'seams',
+  'plan',
+  'trust',
+  'observe',
+  'concurrency',
+  'build',
+  'time',
+  'cost',
+  'unknown',
+  'actors',
+  'environments',
+  'dependencies',
+  'questions',
+  'handoffs',
+  'generated',
+  'lifecycle',
+  'permissions',
+  'lineage',
+  'recovery',
+  'hotpath',
+  'secrets',
+  'ownership',
+  'supply',
+  'examples',
+  'purpose',
+  'change',
+  'coupling',
+  'privacy',
+  'quality',
+  'runbook',
+  'events',
+  'layering',
+  'tension',
+  'config',
+  'human',
+  'compat',
+];
+
+export function isPerspectiveView(view: AtlasView): boolean {
+  return PERSPECTIVE_VIEWS.includes(view);
+}
 export type AtlasOrigin = 'demo' | 'drop' | 'snapshot' | 'cache' | 'github';
 
 export type ShareTarget = {
@@ -204,9 +335,13 @@ export const useAtlas = create<AtlasState>((set, get) => ({
     githubProject = null,
   }) => {
     const hideNoise = get().hideNoise;
-    const enrichedRaw = manifest.insights
-      ? manifest
-      : { ...manifest, insights: deriveInsights(manifest) };
+    const derived = { ...manifest, insights: deriveInsights(manifest) };
+    const enrichedRaw = derived.insights?.profile
+      ? {
+          ...derived,
+          story: tuneStoryForProfile(derived.story, derived.insights.profile, derived.files),
+        }
+      : derived;
     const active = hideNoise ? filterCleanManifest(enrichedRaw) : enrichedRaw;
     // Cached layouts from before a filter change no longer line up with the file list
     const activePositions = positions?.length === active.files.length * 3 ? positions : null;
@@ -240,7 +375,8 @@ export const useAtlas = create<AtlasState>((set, get) => ({
   setPositions: (positions) => set({ positions }),
   setSources: (sources) => set({ sources }),
   setShareTarget: (shareTarget) => set({ shareTarget }),
-  setView: (view) => set({ view, flowStep: null, activeRuntimeFlowId: null }),
+  setView: (view) =>
+    set({ view, flowStep: null, activeRuntimeFlowId: null, focus: null, selected: null, hovered: null }),
   setFlowStep: (flowStep) => set({ flowStep }),
   setActiveRuntimeFlowId: (activeRuntimeFlowId) =>
     set({ activeRuntimeFlowId, flowStep: activeRuntimeFlowId ? 0 : null }),
