@@ -23,7 +23,7 @@ export const VIEW_READINGS: Record<AtlasView, ViewReading> = {
     steps: [
       'Read the folder labels to see how the project is grouped.',
       'Click a bead to inspect that file, its imports, and what uses it.',
-      'Open All views when you want one question answered, such as Purpose or Plan.',
+      'Open Views when you want one question answered, such as Purpose or Plan.',
     ],
   },
   tree: {

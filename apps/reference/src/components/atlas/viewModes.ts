@@ -8,6 +8,12 @@ import { readingFor } from './viewReadings';
 
 export const VIEWS: Array<{ id: AtlasView; label: string; hint: string; icon: string }> = [
   {
+    id: 'flow',
+    label: 'Flow',
+    hint: 'Read left to right. Each column is one layer of the project.',
+    icon: '▥',
+  },
+  {
     id: 'galaxy',
     label: 'Galaxy',
     hint: 'Every file as a bead. Color is the job it does. Lines are imports.',
@@ -18,12 +24,6 @@ export const VIEWS: Array<{ id: AtlasView; label: string; hint: string; icon: st
     label: 'Tree',
     hint: 'Folders and files in the same shape as the project tree.',
     icon: '▤',
-  },
-  {
-    id: 'flow',
-    label: 'Flow',
-    hint: 'Read left to right. Each column is one layer of the project.',
-    icon: '▥',
   },
   {
     id: 'shape',
@@ -771,9 +771,9 @@ export function startHereViews(manifest: AtlasManifest | null, includeTree = tru
     : [];
   const available = new Set(manifest?.insights?.perspectives?.map((item) => item.id) ?? []);
   const firstQuestion = recommended.find((id) => available.has(id));
-  const path: AtlasView[] = ['galaxy'];
+  const path: AtlasView[] = ['flow'];
   if (firstQuestion) path.push(firstQuestion);
-  path.push('flow');
+  path.push('galaxy');
   if (includeTree) path.push('tree');
   return path;
 }

@@ -160,7 +160,7 @@ function Stage() {
   }, []);
 
   useEffect(() => {
-    if (mobile && view === 'tree') setViewStore('galaxy');
+    if (mobile && view === 'tree') setViewStore('flow');
   }, [mobile, view, setViewStore]);
 
   const showWelcome = !manifest && status.phase === 'idle';

@@ -109,6 +109,8 @@ test.describe('Atlas (/)', () => {
     await expect(page.locator('[data-mobile]')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Atlas panels' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tree', exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-atlas-stage="flow"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Views', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Files', exact: true }).click();
     await expect(page.getByRole('searchbox', { name: 'Search files' })).toBeVisible();
     await page.getByRole('button', { name: 'Collapse Files' }).click();
@@ -131,19 +133,55 @@ test.describe('Atlas (/)', () => {
     await page.getByRole('button', { name: '3D tree', exact: true }).click();
   });
 
+  test('opens Flow by default and keeps the view switcher compact', async ({ page }) => {
+    await page.goto('/?demo');
+    await waitForAtlas(page);
+    await expect(page.locator('[data-atlas-stage="flow"]')).toBeVisible();
+
+    const switcher = page.locator('[data-atlas-view-switch]');
+    await expect(switcher.getByRole('button', { name: 'Flow', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(switcher.getByRole('button', { name: 'Galaxy', exact: true })).toBeVisible();
+    await expect(switcher.getByRole('button', { name: 'Tree', exact: true })).toBeVisible();
+    await expect(switcher.getByRole('button', { name: 'Views', exact: true })).toBeVisible();
+
+    await switcher.getByRole('button', { name: 'Galaxy', exact: true }).click();
+    await expect(page.locator('[data-atlas-stage="galaxy"]')).toBeVisible();
+
+    await switcher.getByRole('button', { name: 'Views', exact: true }).click();
+    await expect(page.locator('[data-atlas-view-catalog]')).toBeVisible();
+    await page.getByPlaceholder('Search views').fill('purpose');
+    await page
+      .getByRole('button', { name: /Purpose/ })
+      .first()
+      .click();
+    await expect(page.locator('[data-atlas-stage="purpose"]')).toBeVisible();
+    await expect(switcher.getByRole('button', { name: 'Purpose, open views' })).toBeVisible();
+
+    await switcher.getByRole('button', { name: 'Flow', exact: true }).click();
+    await expect(page.locator('[data-atlas-stage="flow"]')).toBeVisible();
+    await expect(switcher.getByRole('button', { name: 'Views', exact: true })).toBeVisible();
+  });
+
   test('flow guide steps through the layers and explains each one', async ({ page }) => {
     await page.goto('/?demo');
     await waitForAtlas(page);
-    await page.getByRole('button', { name: 'Flow', exact: true }).click();
+    await expect(page.locator('[data-atlas-stage="flow"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Flow', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
-    const guide = page.getByRole('region', { name: 'Flow guide' });
+    const guide = page.getByRole('complementary', { name: 'Flow guide' });
     await expect(guide).toContainText('Read left to right');
     await guide.getByRole('button', { name: /Logic/ }).click();
     await expect(guide).toContainText('Layer 2 of');
     await expect(guide.getByRole('button', { name: '← Back' })).toBeEnabled();
     await guide.getByRole('button', { name: 'Next →' }).click();
     await expect(guide).toContainText('Layer 3 of');
-    await guide.getByRole('button', { name: 'Whole flow' }).click();
+    await guide.getByRole('button', { name: 'Close' }).click();
     await expect(guide).toContainText('Read left to right');
   });
 

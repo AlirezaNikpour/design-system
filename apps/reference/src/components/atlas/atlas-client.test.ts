@@ -348,9 +348,9 @@ describe('Atlas client helpers', () => {
       expect.arrayContaining(['Maps', 'Understand', 'How it works']),
     );
     expect(catalog.find((group) => group.family === 'Maps')?.views.map((view) => view.id)).toEqual([
+      'flow',
       'galaxy',
       'tree',
-      'flow',
     ]);
     const galaxy = describeView('galaxy', manifest);
     expect(galaxy.what).toMatch(/glass bead/i);
@@ -367,7 +367,7 @@ describe('Atlas client helpers', () => {
       expect(reading.look.length).toBeGreaterThan(24);
       expect(reading.steps).toHaveLength(3);
     }
-    expect(startHereViews(manifest, true)[0]).toBe('galaxy');
+    expect(startHereViews(manifest, true)[0]).toBe('flow');
     expect(startHereViews(manifest, false)).not.toContain('tree');
   });
 
