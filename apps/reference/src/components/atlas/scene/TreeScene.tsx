@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ancestorFolders, useAtlas } from '../store';
 import { computeTreeLayout, type TreeNode3D } from './layouts';
+import OrbHalo from './OrbHalo';
+import { ORB_HALO_SCALE, ORB_HOVER_SCALE, orbSegments, useOrbMaterial } from './orbs';
 import { hexToRgb, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
@@ -38,7 +40,7 @@ function writeLines(
   return segment;
 }
 
-export default function TreeScene({ reduced }: { reduced: boolean }) {
+export default function TreeScene({ reduced, lowTier }: { reduced: boolean; lowTier: boolean }) {
   const manifest = useAtlas((s) => s.manifest)!;
   const index = useAtlas((s) => s.index)!;
   const expanded = useAtlas((s) => s.expanded);
@@ -63,6 +65,11 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
   const animating = useRef(true);
   const folderMeshRef = useRef<THREE.InstancedMesh>(null);
   const fileMeshRef = useRef<THREE.InstancedMesh>(null);
+  const fileHaloRef = useRef<THREE.InstancedMesh>(null);
+  const coreMaterial = useOrbMaterial('core');
+  const folderMaterial = useOrbMaterial('folder');
+  const haloMaterial = useOrbMaterial('halo');
+  const segments = orbSegments(lowTier);
   const lineRef = useRef<THREE.LineSegments>(null);
   const folderCap = Math.max(folderNodes.length, 1);
   const fileCap = Math.max(fileNodes.length, 1);
@@ -94,22 +101,33 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     invalidate();
   }, [nodes, nodeIndex, reduced, invalidate]);
 
-  const paintMesh = (mesh: THREE.InstancedMesh, items: TreeNode3D[], shape: 'folder' | 'file') => {
+  const paintMesh = (
+    mesh: THREE.InstancedMesh,
+    items: TreeNode3D[],
+    shape: 'folder' | 'file',
+    halo = false,
+  ) => {
     const matrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();
     const scale = new THREE.Vector3();
     const color = new THREE.Color();
     items.forEach((node, i) => {
       const pos = current.current.get(node.path)!;
-      if (shape === 'folder') scale.set(node.size * 1.1, 0.35, node.size * 1.1);
-      else scale.set(node.size * 1.4, 0.22, node.size * 0.9);
+      const lit = node.path === hovered || node.path === selected;
+      if (shape === 'folder') {
+        const lift = lit ? ORB_HOVER_SCALE : 1;
+        scale.set(node.size * 1.72 * lift, node.size * 0.78 * lift, node.size * 1.72 * lift);
+      } else {
+        const radius = node.size * (lit ? ORB_HOVER_SCALE : 1);
+        scale.setScalar(halo ? (lit ? radius * ORB_HALO_SCALE : 0) : radius);
+      }
       matrix.compose(pos, quaternion, scale);
       mesh.setMatrixAt(i, matrix);
       color.set(node.color);
-      if (node.path === hovered) color.multiplyScalar(1.35);
-      else if (highlighted.has(node.path)) color.multiplyScalar(1.15);
-      else if (selected) color.multiplyScalar(0.3);
-      else color.multiplyScalar(shape === 'folder' ? 0.85 : 0.75);
+      if (node.path === hovered) color.multiplyScalar(1);
+      else if (highlighted.has(node.path)) color.multiplyScalar(1.04);
+      else if (selected) color.multiplyScalar(0.28);
+      else color.multiplyScalar(shape === 'folder' ? 0.94 : 0.98);
       mesh.setColorAt(i, color);
     });
     mesh.count = items.length;
@@ -122,6 +140,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     const fileMesh = fileMeshRef.current;
     if (folderMesh) paintMesh(folderMesh, folderNodes, 'folder');
     if (fileMesh) paintMesh(fileMesh, fileNodes, 'file');
+    if (fileHaloRef.current) paintMesh(fileHaloRef.current, fileNodes, 'file', true);
     const positions = lineGeometry.getAttribute('position') as THREE.BufferAttribute;
     const colors = lineGeometry.getAttribute('color') as THREE.BufferAttribute;
     const segment = writeLines(nodes, nodeIndex, current.current, highlighted, positions, colors);
@@ -130,6 +149,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
     colors.needsUpdate = true;
     if (folderMesh) folderMesh.computeBoundingSphere();
     if (fileMesh) fileMesh.computeBoundingSphere();
+    if (fileHaloRef.current) fileHaloRef.current.computeBoundingSphere();
   };
 
   useLayoutEffect(() => {
@@ -228,6 +248,7 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
         key={`f-${folderCap}`}
         ref={folderMeshRef}
         args={[undefined, undefined, folderCap]}
+        material={folderMaterial}
         onPointerMove={(event) => {
           event.stopPropagation();
           const node = pick(folderNodes)(event);
@@ -243,14 +264,26 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
           onNode(pick(folderNodes)(event));
         }}
       >
-        <cylinderGeometry args={[1, 1, 1, 24]} />
-        <meshBasicMaterial toneMapped={false} />
+        <sphereGeometry args={[1, segments[0], segments[1]]} />
       </instancedMesh>
+      {fileNodes.length > 0 && (
+        <instancedMesh
+          key={`file-halo-${fileCap}`}
+          ref={fileHaloRef}
+          args={[undefined, undefined, fileCap]}
+          material={haloMaterial}
+          raycast={() => null}
+          frustumCulled={false}
+        >
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
+        </instancedMesh>
+      )}
       {fileNodes.length > 0 && (
         <instancedMesh
           key={`file-${fileCap}`}
           ref={fileMeshRef}
           args={[undefined, undefined, fileCap]}
+          material={coreMaterial}
           onPointerMove={(event) => {
             event.stopPropagation();
             const node = pick(fileNodes)(event);
@@ -266,9 +299,15 @@ export default function TreeScene({ reduced }: { reduced: boolean }) {
             onNode(pick(fileNodes)(event));
           }}
         >
-          <boxGeometry args={[1, 1, 1]} />
-          <meshBasicMaterial toneMapped={false} />
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
         </instancedMesh>
+      )}
+      {hoverNode?.kind === 'file' && (
+        <OrbHalo
+          position={hoverNode.position}
+          color={hoverNode.color}
+          radius={hoverNode.size * ORB_HOVER_SCALE}
+        />
       )}
       <lineSegments ref={lineRef} geometry={lineGeometry} frustumCulled={false}>
         <lineBasicMaterial

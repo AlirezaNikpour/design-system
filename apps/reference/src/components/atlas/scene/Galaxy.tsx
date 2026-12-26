@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { roleColor } from '../../../lib/role-colors';
 import { positionOf, useAtlas } from '../store';
+import OrbHalo from './OrbHalo';
+import { fileOrbScale, ORB_HALO_SCALE, ORB_HOVER_SCALE, orbSegments, useOrbMaterial } from './orbs';
 import { hexToRgb, Pulses, Segments, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
@@ -20,11 +22,14 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
   const flyTo = useAtlas((s) => s.flyTo);
   const invalidate = useThree((s) => s.invalidate);
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const haloMeshRef = useRef<THREE.InstancedMesh>(null);
+  const coreMaterial = useOrbMaterial('core');
+  const haloMaterial = useOrbMaterial('halo');
   const files = manifest.files;
+  const segments = orbSegments(lowTier);
 
   const scales = useMemo(
-    () =>
-      files.map((f) => 0.32 + Math.log2(f.lines + 1) * 0.07 + Math.sqrt(f.dependents.length) * 0.2),
+    () => files.map((file) => fileOrbScale(file.lines, file.dependents.length)),
     [files],
   );
 
@@ -50,47 +55,64 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
+    const halo = haloMeshRef.current;
     if (!mesh) return;
     const matrix = new THREE.Matrix4();
+    const haloMatrix = new THREE.Matrix4();
     const quaternion = new THREE.Quaternion();
     const pos = new THREE.Vector3();
     const scale = new THREE.Vector3();
-    files.forEach((_, i) => {
+    const haloScale = new THREE.Vector3();
+    files.forEach((file, i) => {
+      const lit = file.path === selected || file.path === hovered;
+      const radius = scales[i]! * (lit ? ORB_HOVER_SCALE : 1);
       pos.set(positions[i * 3]!, positions[i * 3 + 1]!, positions[i * 3 + 2]!);
-      scale.setScalar(scales[i]!);
+      scale.setScalar(radius);
       matrix.compose(pos, quaternion, scale);
       mesh.setMatrixAt(i, matrix);
+      if (halo) {
+        haloScale.setScalar(lit ? radius * ORB_HALO_SCALE : 0);
+        haloMatrix.compose(pos, quaternion, haloScale);
+        halo.setMatrixAt(i, haloMatrix);
+      }
     });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
+    if (halo) {
+      halo.instanceMatrix.needsUpdate = true;
+      halo.computeBoundingSphere();
+    }
     invalidate();
-  }, [files, positions, scales, invalidate]);
+  }, [files, positions, scales, selected, hovered, invalidate]);
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
+    const halo = haloMeshRef.current;
     if (!mesh) return;
     const color = new THREE.Color();
     files.forEach((file, i) => {
       color.set(roleColor(file.role));
-      if (focusSet && !focusSet.has(file.path)) color.multiplyScalar(0.1);
-      else if (file.path === selected || file.path === hovered) color.multiplyScalar(1.6);
-      else color.multiplyScalar(focusSet ? 1.5 : 1.15);
+      if (focusSet && !focusSet.has(file.path)) color.multiplyScalar(0.18);
+      else if (file.path === selected || file.path === hovered) color.multiplyScalar(1);
+      else color.multiplyScalar(focusSet ? 1.08 : 0.96);
       mesh.setColorAt(i, color);
+      halo?.setColorAt(i, color);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (halo?.instanceColor) halo.instanceColor.needsUpdate = true;
     invalidate();
   }, [files, focusSet, selected, hovered, invalidate]);
 
   // Frame the whole galaxy whenever a new layout arrives
   useEffect(() => {
-    flyTo([0, 0, 0], radius * 2.3);
+    flyTo([0, 0, 0], radius * 1.92);
   }, [radius, flyTo]);
 
   // Fly to the selection, and back out to the whole galaxy when it is cleared
   const hadSelection = useRef(false);
   useEffect(() => {
     if (!selected) {
-      if (hadSelection.current) flyTo([0, 0, 0], radius * 2.3);
+      if (hadSelection.current) flyTo([0, 0, 0], radius * 1.92);
       hadSelection.current = false;
       return;
     }
@@ -190,12 +212,24 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
   const labelPath = hovered ?? selected;
   const labelFile = labelPath ? index.files.get(labelPath) : undefined;
   const labelPosition = labelFile ? positionOf(labelFile.path, index, positions) : null;
+  const labelIndex = labelFile ? files.findIndex((file) => file.path === labelFile.path) : -1;
+  const labelRadius = labelIndex >= 0 ? scales[labelIndex]! : 0.7;
 
   return (
     <group>
       <instancedMesh
+        ref={haloMeshRef}
+        args={[undefined, undefined, files.length]}
+        material={haloMaterial}
+        raycast={() => null}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[1, segments[0], segments[1]]} />
+      </instancedMesh>
+      <instancedMesh
         ref={meshRef}
         args={[undefined, undefined, files.length]}
+        material={coreMaterial}
         onPointerMove={onMove}
         onPointerOut={() => {
           setHovered(null);
@@ -207,9 +241,17 @@ export default function Galaxy({ reduced, lowTier }: { reduced: boolean; lowTier
           if (file) select(file.path);
         }}
       >
-        <sphereGeometry args={[1, 18, 14]} />
-        <meshBasicMaterial toneMapped={false} />
+        <sphereGeometry args={[1, segments[0], segments[1]]} />
       </instancedMesh>
+      {labelFile && labelPosition && (
+        <OrbHalo
+          position={labelPosition}
+          color={roleColor(labelFile.role)}
+          radius={
+            labelRadius * (labelPath === selected || labelPath === hovered ? ORB_HOVER_SCALE : 1)
+          }
+        />
+      )}
 
       <Segments
         positions={edges.linePositions}

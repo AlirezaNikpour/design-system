@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import type { AtlasPerspectiveId } from '@agency/atlas';
 import { useAtlas } from '../store';
 import { computePerspectiveLayout } from './layouts';
+import OrbHalo from './OrbHalo';
+import { ORB_HALO_SCALE, ORB_HOVER_SCALE, orbSegments, useOrbMaterial } from './orbs';
 import { hexToRgb, SceneLabel, Segments } from './primitives';
 import styles from '../Atlas.module.css';
 
@@ -61,9 +63,11 @@ function boundsOf(layout: ReturnType<typeof computePerspectiveLayout>) {
 
 export default function PerspectiveScene({
   perspectiveId,
+  lowTier,
 }: {
   perspectiveId: AtlasPerspectiveId;
   reduced: boolean;
+  lowTier: boolean;
 }) {
   const manifest = useAtlas((s) => s.manifest)!;
   const selected = useAtlas((s) => s.selected);
@@ -80,6 +84,10 @@ export default function PerspectiveScene({
   } | null;
   const invalidate = useThree((s) => s.invalidate);
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const haloMeshRef = useRef<THREE.InstancedMesh>(null);
+  const coreMaterial = useOrbMaterial('core');
+  const haloMaterial = useOrbMaterial('halo');
+  const segments = orbSegments(lowTier);
   const framed = useRef<string | null>(null);
 
   const narrow = size.width < 820;
@@ -175,25 +183,39 @@ export default function PerspectiveScene({
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
+    const halo = haloMeshRef.current;
     if (!mesh) return;
     const matrix = new THREE.Matrix4();
+    const haloMatrix = new THREE.Matrix4();
     const color = new THREE.Color();
     files.forEach((file, i) => {
       const lit = file.path === selected || file.path === hovered;
       const inGroup = !activeGroup || groupOf.get(file.path) === activeGroup;
-      const scale = lit ? 1.35 : inGroup ? 1.08 : 0.7;
+      const scale = lit ? 1.38 * ORB_HOVER_SCALE : inGroup ? 1.38 : 1.08;
       matrix.makeScale(scale, scale, scale);
       matrix.setPosition(...file.position);
       mesh.setMatrixAt(i, matrix);
+      if (halo) {
+        const haloScale = lit ? scale * ORB_HALO_SCALE : 0;
+        haloMatrix.makeScale(haloScale, haloScale, haloScale);
+        haloMatrix.setPosition(...file.position);
+        halo.setMatrixAt(i, haloMatrix);
+      }
       color.set(file.color);
-      color.multiplyScalar(lit ? 2.2 : inGroup ? 1.2 : 0.38);
+      color.multiplyScalar(lit ? 1 : inGroup ? 0.98 : 0.34);
       mesh.setColorAt(i, color);
+      halo?.setColorAt(i, color);
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
+    if (halo) {
+      halo.instanceMatrix.needsUpdate = true;
+      if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
+      halo.computeBoundingSphere();
+    }
     invalidate();
-  }, [files, selected, hovered, activeGroup, groupOf, invalidate]);
+  }, [files, selected, hovered, activeGroup, groupOf, invalidate, lowTier]);
 
   const lines = useMemo(() => {
     const positions: number[] = [];
@@ -213,7 +235,8 @@ export default function PerspectiveScene({
     document.body.style.cursor = 'pointer';
   };
 
-  const labelFile = hovered ? files.find((file) => file.path === hovered) : undefined;
+  const labelPath = hovered ?? selected;
+  const labelFile = labelPath ? files.find((file) => file.path === labelPath) : undefined;
 
   return (
     <group>
@@ -301,8 +324,20 @@ export default function PerspectiveScene({
       )}
       {files.length > 0 && (
         <instancedMesh
+          ref={haloMeshRef}
+          args={[undefined, undefined, files.length]}
+          material={haloMaterial}
+          raycast={() => null}
+          frustumCulled={false}
+        >
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
+        </instancedMesh>
+      )}
+      {files.length > 0 && (
+        <instancedMesh
           ref={meshRef}
           args={[undefined, undefined, files.length]}
+          material={coreMaterial}
           onPointerMove={onMove}
           onPointerOut={() => {
             setHovered(null);
@@ -317,9 +352,15 @@ export default function PerspectiveScene({
             }
           }}
         >
-          <sphereGeometry args={[1.18, 16, 12]} />
-          <meshBasicMaterial toneMapped={false} />
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
         </instancedMesh>
+      )}
+      {labelFile && (
+        <OrbHalo
+          position={labelFile.position}
+          color={labelFile.color}
+          radius={1.38 * ORB_HOVER_SCALE}
+        />
       )}
       {lines.positions.length > 0 && (
         <Segments positions={lines.positions} colors={lines.colors} opacity={0.32} />

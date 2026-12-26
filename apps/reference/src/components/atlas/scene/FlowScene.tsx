@@ -1,12 +1,15 @@
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { roleColor } from '../../../lib/role-colors';
 import { useAtlas } from '../store';
 import { computeFlowLayout, flowStagesFor, LANE_COLORS } from './layouts';
+import OrbHalo from './OrbHalo';
+import { ORB_HALO_SCALE, ORB_HOVER_SCALE, orbSegments, useOrbMaterial } from './orbs';
 import { hexToRgb, Pulses, Segments, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
-export default function FlowScene({ reduced }: { reduced: boolean }) {
+export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowTier: boolean }) {
   const manifest = useAtlas((s) => s.manifest)!;
   const index = useAtlas((s) => s.index)!;
   const selected = useAtlas((s) => s.selected);
@@ -17,6 +20,10 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
   const flowStep = useAtlas((s) => s.flowStep);
   const invalidate = useThree((s) => s.invalidate);
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const haloMeshRef = useRef<THREE.InstancedMesh>(null);
+  const coreMaterial = useOrbMaterial('core');
+  const haloMaterial = useOrbMaterial('halo');
+  const segments = orbSegments(lowTier);
 
   const activeFlowId = useAtlas((s) => s.activeRuntimeFlowId);
   const layout = useMemo(
@@ -49,36 +56,51 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
+    const halo = haloMeshRef.current;
     if (!mesh) return;
     const matrix = new THREE.Matrix4();
+    const haloMatrix = new THREE.Matrix4();
     const color = new THREE.Color();
     nodes.forEach((node, i) => {
       const lit = node.path === selected || node.path === hovered;
-      matrix.makeScale(lit ? 0.75 : 0.5, lit ? 0.75 : 0.5, lit ? 0.75 : 0.5);
+      const radius = lit ? 1.18 * ORB_HOVER_SCALE : 1.18;
+      matrix.makeScale(radius, radius, radius);
       matrix.setPosition(...node.position);
       mesh.setMatrixAt(i, matrix);
+      if (halo) {
+        const haloRadius = lit ? radius * ORB_HALO_SCALE : 0;
+        haloMatrix.makeScale(haloRadius, haloRadius, haloRadius);
+        haloMatrix.setPosition(...node.position);
+        halo.setMatrixAt(i, haloMatrix);
+      }
       color.set(node.color);
-      if (lit) color.multiplyScalar(2.4);
-      else if (flowStep !== null && nodeStage[i] !== flowStep) color.multiplyScalar(0.12);
-      else if (neighborhood && !neighborhood.has(node.path)) color.multiplyScalar(0.18);
-      else color.multiplyScalar(1.2);
+      if (lit) color.multiplyScalar(1);
+      else if (flowStep !== null && nodeStage[i] !== flowStep) color.multiplyScalar(0.16);
+      else if (neighborhood && !neighborhood.has(node.path)) color.multiplyScalar(0.22);
+      else color.multiplyScalar(1.04);
       mesh.setColorAt(i, color);
+      halo?.setColorAt(i, color);
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
+    if (halo) {
+      halo.instanceMatrix.needsUpdate = true;
+      if (halo.instanceColor) halo.instanceColor.needsUpdate = true;
+      halo.computeBoundingSphere();
+    }
     invalidate();
-  }, [nodes, nodeStage, selected, hovered, neighborhood, flowStep, invalidate]);
+  }, [nodes, nodeStage, selected, hovered, neighborhood, flowStep, invalidate, lowTier]);
 
   useEffect(() => {
-    flyTo([0, 0, 0], Math.max(40, width * 1.6));
+    flyTo([0, 0, 0], Math.max(24, width * 1.02));
   }, [width, flyTo]);
 
   // Zoom to one layer when the guide steps through the flow
   const hadStep = useRef(false);
   useEffect(() => {
     if (flowStep === null) {
-      if (hadStep.current) flyTo([0, 0, 0], Math.max(40, width * 1.6));
+      if (hadStep.current) flyTo([0, 0, 0], Math.max(24, width * 1.02));
       hadStep.current = false;
       return;
     }
@@ -90,13 +112,13 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
   const hadSelection = useRef(false);
   useEffect(() => {
     if (!selected) {
-      if (hadSelection.current) flyTo([0, 0, 0], Math.max(40, width * 1.6));
+      if (hadSelection.current) flyTo([0, 0, 0], Math.max(24, width * 1.02));
       hadSelection.current = false;
       return;
     }
     hadSelection.current = true;
     const p = positionByPath.get(selected);
-    if (p) flyTo(p, 40);
+    if (p) flyTo(p, 28);
   }, [selected, positionByPath, flyTo, width]);
 
   /** Stage-to-stage pulse lanes plus the real cross-stage imports. */
@@ -136,8 +158,9 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
 
   const nodeAt = (event: ThreeEvent<MouseEvent | PointerEvent>) =>
     event.instanceId !== undefined ? nodes[event.instanceId] : undefined;
-  const hoverFile = hovered ? index.files.get(hovered) : undefined;
-  const hoverPos = hovered ? positionByPath.get(hovered) : undefined;
+  const hoverPath = hovered ?? selected;
+  const hoverFile = hoverPath ? index.files.get(hoverPath) : undefined;
+  const hoverPos = hoverPath ? positionByPath.get(hoverPath) : undefined;
 
   return (
     <group>
@@ -186,9 +209,22 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
 
       {nodes.length > 0 && (
         <instancedMesh
+          key={`halo-${nodes.length}`}
+          ref={haloMeshRef}
+          args={[undefined, undefined, nodes.length]}
+          material={haloMaterial}
+          raycast={() => null}
+          frustumCulled={false}
+        >
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
+        </instancedMesh>
+      )}
+      {nodes.length > 0 && (
+        <instancedMesh
           key={nodes.length}
           ref={meshRef}
           args={[undefined, undefined, nodes.length]}
+          material={coreMaterial}
           onPointerMove={(event) => {
             event.stopPropagation();
             const node = nodeAt(event);
@@ -205,9 +241,15 @@ export default function FlowScene({ reduced }: { reduced: boolean }) {
             if (node) select(node.path);
           }}
         >
-          <boxGeometry args={[1, 1, 1]} />
-          <meshBasicMaterial toneMapped={false} />
+          <sphereGeometry args={[1, segments[0], segments[1]]} />
         </instancedMesh>
+      )}
+      {hoverFile && hoverPos && (
+        <OrbHalo
+          position={hoverPos}
+          color={roleColor(hoverFile.role)}
+          radius={1.18 * ORB_HOVER_SCALE}
+        />
       )}
 
       {flows.linkPositions.length > 0 && (

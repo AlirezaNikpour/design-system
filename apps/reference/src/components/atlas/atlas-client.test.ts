@@ -1,6 +1,7 @@
 import { analyzeProject, type AtlasInputFile } from '@agency/atlas';
 import { describe, expect, it } from 'vitest';
 import { computeGalaxyLayout } from './layout';
+import { fileOrbScale } from './scene/orbs';
 import { applyHideNoise, loadSnapshot } from './loader';
 import { layoutInputFor } from './pipeline';
 import {
@@ -105,7 +106,7 @@ describe('Atlas client helpers', () => {
         closest = Math.min(closest, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
       }
     }
-    expect(closest).toBeGreaterThan(0.8);
+    expect(closest).toBeGreaterThan(1.9);
   });
 
   it('places every flow stage file in its own lane', () => {
@@ -338,5 +339,14 @@ describe('Atlas client helpers', () => {
     expect(permissions.nodes.every((node) => node.radius >= 6)).toBe(true);
     const narrowTrust = computePerspectiveLayout(manifest, 'trust', true);
     expect(narrowTrust.mode).toBe('plan');
+  });
+
+  it('keeps file orbs in a narrow, readable size range', () => {
+    const small = fileOrbScale(4, 0);
+    const large = fileOrbScale(4000, 80);
+    expect(small).toBeGreaterThanOrEqual(1.18);
+    expect(large).toBeLessThanOrEqual(1.62);
+    expect(large).toBeGreaterThan(small);
+    expect(large / small).toBeLessThan(1.6);
   });
 });

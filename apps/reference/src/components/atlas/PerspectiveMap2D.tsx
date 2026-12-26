@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { AtlasPerspectiveId } from '@agency/atlas';
 import { useAtlas } from './store';
+import FlatOrb from './scene/FlatOrb';
 import { computePerspectiveLayout } from './scene/layouts';
 import styles from './Atlas.module.css';
 
@@ -75,18 +76,22 @@ export default function PerspectiveMap2D({ perspectiveId }: { perspectiveId: Atl
               {node.files.map((file) => {
                 const [fx, fy] = project(file.position[0], file.position[1], file.position[2]);
                 return (
-                  <circle
+                  <g
                     key={file.path}
-                    cx={fx}
-                    cy={fy}
-                    r={file.path === selected ? 7 : 4}
-                    fill={file.color}
                     onClick={() => select(file.path)}
                     onMouseEnter={() => setHovered(file.path)}
                     onMouseLeave={() => setHovered(null)}
                   >
+                    <circle cx={fx} cy={fy} r={10} fill="transparent" />
+                    <FlatOrb
+                      x={fx}
+                      y={fy}
+                      radius={file.path === selected ? 6.4 : 5.2}
+                      color={file.color}
+                      selected={file.path === selected}
+                    />
                     <title>{file.path}</title>
-                  </circle>
+                  </g>
                 );
               })}
             </g>
