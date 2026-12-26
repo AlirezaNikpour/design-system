@@ -168,7 +168,8 @@ export async function loadGitHubProject(meta: GithubProjectMeta) {
       message: `Analyzing ${result.files.length.toLocaleString('en-US')} files…`,
       progress: null,
     });
-    const manifest = await analyzeInWorker(result.name || meta.fullName, result.files);
+    const repoName = meta.fullName.split('/').pop()?.trim();
+    const manifest = await analyzeInWorker(repoName || result.name || meta.fullName, result.files);
     const sources = collectSources(result.files);
     store().setProject({
       manifest,

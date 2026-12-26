@@ -14,6 +14,7 @@ import {
 import { parseSnapshot } from './snapshot';
 import { buildIndex, useAtlas } from './store';
 import { describeView, startHereViews, viewCatalog, VIEWS } from './viewModes';
+import { readableProjectName } from './projectTitle';
 
 const FILES: AtlasInputFile[] = [
   {
@@ -369,6 +370,19 @@ describe('Atlas client helpers', () => {
     }
     expect(startHereViews(manifest, true)[0]).toBe('flow');
     expect(startHereViews(manifest, false)).not.toContain('tree');
+  });
+
+  it('shortens GitHub archive titles so the header can stay on one line', () => {
+    expect(
+      readableProjectName('AlirezaNikpour-jarvis-local-5319f65ec485157f4dac98545aa98639b6480'),
+    ).toBe('AlirezaNikpour-jarvis-local');
+    expect(
+      readableProjectName(
+        'AlirezaNikpour-jarvis-local-5319f65ec485157f4dac98545aa98639b6480',
+        'AlirezaNikpour/jarvis-local',
+      ),
+    ).toBe('jarvis-local');
+    expect(readableProjectName('design-system')).toBe('design-system');
   });
 
   it('keeps file orbs in a narrow, readable size range', () => {

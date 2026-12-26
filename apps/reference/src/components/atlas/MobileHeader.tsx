@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { exportSnapshot } from './snapshot';
+import { readableProjectName } from './projectTitle';
 import { useAtlas } from './store';
 import m from './AtlasMobile.module.css';
 
@@ -25,7 +26,11 @@ export default function MobileHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const title = manifest?.projectName ?? (status.phase === 'idle' ? 'Project Atlas' : 'Loading…');
+  const title = manifest
+    ? readableProjectName(manifest.projectName, githubProject?.fullName)
+    : status.phase === 'idle'
+      ? 'Project Atlas'
+      : 'Loading…';
 
   const paneTitle =
     mobilePane === 'files' ? 'Browse' : mobilePane === 'details' ? 'Understand' : 'Atlas';
@@ -55,7 +60,9 @@ export default function MobileHeader() {
             : 'Atlas'}{' '}
         — {paneTitle}
       </p>
-      <h1 className={m.editorialTitle}>{title}</h1>
+      <h1 className={m.editorialTitle} title={manifest?.projectName ?? title}>
+        {title}
+      </h1>
       {manifest && (
         <div className={m.editorialMeta}>
           <span>{manifest.totalFiles.toLocaleString('en-US')} files</span>
