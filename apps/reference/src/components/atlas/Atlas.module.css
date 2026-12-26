@@ -459,39 +459,35 @@
   left: 50%;
   z-index: var(--ref-z-raised);
   display: flex;
+  align-items: center;
   gap: var(--ref-space-1);
+  width: max-content;
   max-width: calc(100% - var(--atlas-left) - var(--atlas-right) - var(--ref-space-6));
   padding: var(--ref-space-1);
-  overflow: hidden;
   border: 1px solid var(--ref-line);
   border-radius: var(--ref-radius-pill);
   background-color: var(--ref-panel);
+  box-shadow: var(--ref-shadow-soft);
   backdrop-filter: blur(16px);
   transform: translateX(-50%);
 }
 
 .viewTabScroll {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   gap: var(--ref-space-1);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 10px,
-    #000 calc(100% - 10px),
-    transparent
-  );
-}
-
-.viewTabScroll::-webkit-scrollbar {
-  display: none;
+  padding: var(--ref-space-1);
+  border-radius: var(--ref-radius-pill);
+  background-color: color-mix(in srgb, var(--ref-bg) 42%, transparent);
 }
 
 .viewTabMore {
   flex: 0 0 auto;
+  max-width: var(--ref-space-10);
+  margin-left: var(--ref-space-1);
+  padding-inline: var(--ref-space-3);
+  color: var(--ref-text);
 }
 
 .viewFamily {
@@ -757,7 +753,7 @@
   background-color: transparent;
   color: var(--ref-text-muted);
   font-family: var(--ref-font-body);
-  font-size: var(--ref-text-sm);
+  font-size: var(--ref-text-xs);
   font-weight: 600;
   cursor: pointer;
   transition-property: background-color, color;
@@ -776,6 +772,31 @@
 }
 
 .viewTab[aria-pressed='true'] {
+  background-color: var(--ref-text);
+  color: var(--ref-text-inverse);
+}
+
+.viewTabMoreLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewTabCaret {
+  flex: 0 0 auto;
+  width: var(--ref-space-1);
+  height: var(--ref-space-1);
+  border-right: 1px solid currentcolor;
+  border-bottom: 1px solid currentcolor;
+  transform: rotate(45deg) translateY(calc(var(--ref-space-1) * -0.25));
+  opacity: 0.72;
+}
+
+.viewTabCaret[data-open='true'] {
+  transform: rotate(225deg) translateY(calc(var(--ref-space-1) * -0.25));
+}
+
+.viewTabMore[aria-pressed='true'],
+.viewTabMore[aria-expanded='true'] {
   background-color: var(--ref-text);
   color: var(--ref-text-inverse);
 }
@@ -2841,15 +2862,23 @@
     max-width: none;
     transform: none;
     justify-content: stretch;
-    overflow: hidden;
+  }
+
+  .viewTabScroll {
+    flex: 1 1 auto;
   }
 
   .viewTab {
-    flex: 1 1 33%;
-    min-width: 4.5rem;
-    min-height: 42px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 38px;
     padding-inline: var(--ref-space-2);
     font-size: var(--ref-text-xs);
+  }
+
+  .viewTabMore {
+    flex: 1 1 0;
+    max-width: none;
   }
 
   .app[data-mobile] .treeToolbar {

@@ -1,10 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useAtlas } from './store';
+import { useAtlas, type AtlasView } from './store';
 import { describeView, startHereViews, viewCatalog, VIEWS, MOBILE_MAP_VIEWS } from './viewModes';
 import styles from './Atlas.module.css';
 
-const MAP_IDS = new Set(['galaxy', 'tree', 'flow']);
+const MAP_ORDER: AtlasView[] = ['flow', 'galaxy', 'tree'];
+const MAP_IDS = new Set<AtlasView>(MAP_ORDER);
 
 export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
   const manifest = useAtlas((s) => s.manifest);
@@ -67,8 +68,11 @@ export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
     setOpen(false);
   };
 
-  const maps = views.filter((item) => MAP_IDS.has(item.id));
-  const showCurrent = !MAP_IDS.has(view);
+  const maps = MAP_ORDER.filter((id) => includeTree || id !== 'tree')
+    .map((id) => views.find((item) => item.id === id))
+    .filter((item): item is (typeof views)[number] => Boolean(item));
+  const lensActive = !MAP_IDS.has(view);
+  const catalogLabel = lensActive ? current.label : 'Views';
 
   const catalogPanel = (
     <div
@@ -168,9 +172,10 @@ export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
       <div
         className={mobile ? `${styles.viewTabs} ${styles.viewPickerMobile}` : styles.viewTabs}
         role="group"
-        aria-label="3D view mode"
+        aria-label="Project view"
+        data-atlas-view-switch=""
       >
-        <div className={styles.viewTabScroll}>
+        <div className={styles.viewTabScroll} role="group" aria-label="Maps">
           {maps.map((item) => (
             <button
               key={item.id}
@@ -180,35 +185,25 @@ export default function ViewPicker({ mobile = false }: { mobile?: boolean }) {
               title={item.hint}
               onClick={() => setView(item.id)}
             >
-              <span className={styles.viewTabIcon} aria-hidden="true">
-                {item.icon}
-              </span>
               {item.label}
             </button>
           ))}
-          {showCurrent && (
-            <button
-              type="button"
-              className={styles.viewTab}
-              aria-pressed="true"
-              title={current.hint}
-              onClick={() => setOpen(true)}
-            >
-              <span className={styles.viewTabIcon} aria-hidden="true">
-                {current.icon}
-              </span>
-              {current.label}
-            </button>
-          )}
         </div>
         <button
           type="button"
           className={`${styles.viewTab} ${styles.viewTabMore}`}
+          aria-pressed={lensActive}
           aria-expanded={open}
           aria-haspopup="dialog"
+          aria-label={lensActive ? `${current.label}, open views` : 'Views'}
           onClick={() => setOpen((value) => !value)}
         >
-          All views
+          <span className={styles.viewTabMoreLabel}>{catalogLabel}</span>
+          <span
+            className={styles.viewTabCaret}
+            aria-hidden="true"
+            data-open={open ? 'true' : undefined}
+          />
         </button>
       </div>
       {open &&
