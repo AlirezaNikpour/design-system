@@ -35,6 +35,8 @@ export function filePurpose(file: AtlasFile, files?: Map<string, AtlasFile>): st
   const name = humanName(file.path);
   const requests = file.observations?.find((item) => item.label === 'Incoming requests');
   if (requests) return requests.text;
+  if (file.observations?.some((item) => item.label === 'Outgoing request'))
+    return 'This file asks the server for information or to do some work.';
   if (file.role === 'route')
     return file.route
       ? `Visitors open this page at ${file.route}. It brings together what they see there.`
@@ -71,6 +73,12 @@ export function filePurpose(file: AtlasFile, files?: Map<string, AtlasFile>): st
     return 'Lists the tools the project needs and the shortcuts the team can use to run tasks.';
   const exported = file.exportsList.filter((item) => item !== 'default');
   if (exported.length) return `Other files can use ${listNames(exported, 4)} from here.`;
+  if (file.role === 'lib')
+    return `${file.name} holds shared logic that other parts of the project can use.`;
+  if (file.role === 'script')
+    return `${file.name} is a script the team can run to do a project task.`;
+  if (file.role === 'config')
+    return `${file.name} holds settings that tools read when they build or run the project.`;
   if (file.role === 'doc')
     return 'This is written for people to read. It explains the project without running any code.';
   return file.explanation;

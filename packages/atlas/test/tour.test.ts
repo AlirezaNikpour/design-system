@@ -23,6 +23,7 @@ describe('project tour', () => {
         project,
         project.files.find((f) => f.path === p)!,
       );
+    expect(read('src/client.ts').purpose).toContain('asks the server');
     expect(read('src/client.ts').facts[0]).toMatchObject({
       path: 'server.ts',
       text: expect.stringContaining('/orders'),
