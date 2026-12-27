@@ -33,7 +33,10 @@ test.describe('Atlas (/)', () => {
 
     // Neighbours in the Inspector are navigable
     await inspector(page)
-      .getByRole('button', { name: /Atlas\.module\.css$/ })
+      .getByRole('button', {
+        name: 'apps/reference/src/components/atlas/Atlas.module.css',
+        exact: true,
+      })
       .click();
     await expect
       .poll(() => new URL(page.url()).hash)
