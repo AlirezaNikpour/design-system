@@ -5,7 +5,5 @@ pnpm-lock.yaml
 coverage
 playwright-report
 test-results
-packages/tokens/src/generated
-packages/tokens/src/themes
 apps/reference/src/generated
 packages/*/test/fixtures

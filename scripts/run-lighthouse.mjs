@@ -76,14 +76,7 @@ function startStaticServer(distDir) {
 function parseArgs() {
   const args = process.argv.slice(2);
   let distDir = path.join(ROOT, 'apps', 'reference', 'dist');
-  let routes = [
-    '/',
-    '/tokens',
-    '/structure',
-    '/stories/button',
-    '/stories/hero',
-    '/components/button',
-  ];
+  let routes = ['/', '/guide', '/structure'];
   let threshold = 95;
   let reportOut = path.join(ROOT, 'test-results', 'lighthouse-report.json');
 

@@ -87,19 +87,9 @@ function runCommandCapture(cmd, args, options = {}) {
 
 const PACKAGES = [
   {
-    name: '@agency/tokens',
-    shortName: 'tokens',
-    dir: path.join(DESIGN_SYSTEM_ROOT, 'packages', 'tokens'),
-  },
-  {
     name: '@agency/content',
     shortName: 'content',
     dir: path.join(DESIGN_SYSTEM_ROOT, 'packages', 'content'),
-  },
-  {
-    name: '@agency/components',
-    shortName: 'components',
-    dir: path.join(DESIGN_SYSTEM_ROOT, 'packages', 'components'),
   },
 ];
 
@@ -236,8 +226,8 @@ try {
     env: consumerEnv,
   });
 
-  console.log('Testing pnpm update @agency/tokens @agency/content @agency/components...');
-  await runCommand('pnpm', ['update', '@agency/tokens', '@agency/content', '@agency/components'], {
+  console.log('Testing pnpm update @agency/content...');
+  await runCommand('pnpm', ['update', '@agency/content'], {
     cwd: starterDir,
     env: consumerEnv,
   });

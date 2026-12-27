@@ -17,15 +17,12 @@ test.describe('Atlas (/)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'design-system' })).toBeVisible();
     await expect(page.locator('[data-atlas-file-count]')).toContainText('files');
 
-    const target = 'packages/components/src/sections/Hero/Hero.astro';
-    await page.locator('#atlas-search').fill('Hero.astro');
+    const target = 'apps/reference/src/components/atlas/AtlasApp.tsx';
+    await page.locator('#atlas-search').fill('AtlasApp.tsx');
     await page.locator(`button[data-tree-path="${target}"]`).click();
 
     await expect.poll(() => new URL(page.url()).hash).toBe(hashFor(target));
     await expect(inspector(page)).toContainText(target);
-    await expect(
-      inspector(page).getByRole('link', { name: /Open Component Docs/ }),
-    ).toHaveAttribute('href', '/components/hero');
 
     // Clearing search reveals the tree with the selection's folders expanded
     await page.getByRole('button', { name: 'Clear search' }).click();
@@ -36,21 +33,18 @@ test.describe('Atlas (/)', () => {
 
     // Neighbours in the Inspector are navigable
     await inspector(page)
-      .getByRole('button', { name: /Hero\.module\.css$/ })
+      .getByRole('button', { name: /Atlas\.module\.css$/ })
       .click();
     await expect
       .poll(() => new URL(page.url()).hash)
-      .toBe(hashFor('packages/components/src/sections/Hero/Hero.module.css'));
+      .toBe(hashFor('apps/reference/src/components/atlas/Atlas.module.css'));
   });
 
   test('hydrates the selection from a #path= deep link', async ({ page }) => {
-    const target = 'packages/components/src/ui/Button/Button.astro';
+    const target = 'packages/atlas/src/index.ts';
     await page.goto(`/?demo${hashFor(target)}`);
     await waitForAtlas(page);
     await expect(inspector(page)).toContainText(target);
-    await expect(
-      inspector(page).getByRole('link', { name: /Open Component Docs/ }),
-    ).toHaveAttribute('href', '/components/button');
   });
 
   test('tree supports roving focus and keyboard selection', async ({ page }) => {

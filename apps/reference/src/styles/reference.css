@@ -1,27 +1,2 @@
-@import url('@agency/tokens/tokens.css');
-@import url('@agency/tokens/themes/default.css');
-@import url('@agency/tokens/themes/dark.css');
-@import url('@agency/tokens/themes/client-x.css');
-@import url('@agency/tokens/themes/client-y.css');
 @import url('./cinema.css');
 @import url('./atlas-motion.css');
-
-/* Preview stages render components in a product theme, isolated from the cinematic frame */
-[data-preview-stage] {
-  background-color: var(--color-surface);
-  background-image: none;
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-}
-
-/* Zero-specificity so component classes always win */
-:where([data-preview-stage]) a {
-  color: var(--color-primary);
-}
-
-:where([data-preview-stage]) :focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
