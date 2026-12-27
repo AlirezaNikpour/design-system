@@ -46,6 +46,9 @@ export interface AtlasObservation {
   line?: number;
   path?: string;
   reference?: 'recipe' | 'compose';
+  /** Compose network keys, scoped to the declaring file. */
+  networks?: string[];
+  networkKey?: string;
 }
 
 export interface AtlasFile {
