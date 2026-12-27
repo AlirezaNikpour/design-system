@@ -1,5 +1,6 @@
 import {
   fileReading,
+  hopReason,
   projectTrails,
   type AtlasFile,
   type AtlasManifest,
@@ -65,7 +66,7 @@ function Evidence({
           <p>{text}</p>
           {path && (
             <button type="button" onClick={() => follow(path)}>
-              {path} <span aria-hidden="true">→</span>
+              Follow {path}
             </button>
           )}
         </li>
@@ -119,6 +120,7 @@ function TourDialog({
   const step = paths.indexOf(path);
   const previous = history.at(-1);
   const next = step >= 0 ? paths[step + 1] : null;
+  const why = hopReason(manifest, previous ?? (step > 0 ? paths[step - 1] : undefined), path);
   const active = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const element = dialog.current!;
@@ -207,6 +209,7 @@ function TourDialog({
             </p>
           )}
           <small>{path}</small>
+          {why && <p className={styles.intro}>{why}</p>}
           <FileGuide file={file} follow={visit} />
         </article>
       </div>

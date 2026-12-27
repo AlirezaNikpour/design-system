@@ -198,17 +198,13 @@ test.describe('Atlas (/)', () => {
           'on: push\njobs:\n  release:\n    steps:\n      - run: docker compose up',
         ),
       });
-      await page
-        .locator('[data-atlas-zip-input]')
-        .setInputFiles({
-          name: 'orders.zip',
-          mimeType: 'application/zip',
-          buffer: Buffer.from(zip),
-        });
-      await expect(page.locator('[data-atlas-file-count]').first()).toHaveAttribute(
-        'data-atlas-file-count',
-        '6',
-      );
+      await page.locator('[data-atlas-zip-input]').setInputFiles({
+        name: 'orders.zip',
+        mimeType: 'application/zip',
+        buffer: Buffer.from(zip),
+      });
+      if (width < 860) await expect(page.getByRole('banner')).toContainText('orders');
+      else await expect(page.getByRole('heading', { level: 1, name: 'orders' })).toBeVisible();
       const flow = page.getByRole('complementary', { name: 'Flow guide' });
       await flow.getByRole('button', { name: /Project tour/ }).click();
       const dialog = page.getByRole('dialog', { name: 'Project tour' });
@@ -217,16 +213,19 @@ test.describe('Atlas (/)', () => {
       await dialog.getByRole('button', { name: 'Next →' }).click();
       await expect(detail).toContainText('handles requests at /orders');
       await dialog.getByRole('button', { name: 'Deployment' }).click();
-      await detail.getByRole('button', { name: 'compose.yaml' }).click();
+      await detail.getByRole('button', { name: /Follow .*compose\.yaml/ }).click();
       await expect(detail).toContainText('api and db can reach one another');
-      await detail.getByRole('button', { name: 'Dockerfile' }).click();
+      await detail.getByRole('button', { name: /Follow .*Dockerfile/ }).click();
       await expect(detail).toContainText('node server.js');
       await expect(detail).toContainText('via compose.yaml');
+      await expect(detail).toContainText('does not create this network');
       await expect(dialog.getByRole('button', { name: 'Open file' })).toBeInViewport();
       await dialog.getByRole('button', { name: 'Open file' }).click();
       await expect(inspector(page)).toBeVisible();
       await expect(inspector(page)).toContainText('Joins team');
-      await inspector(page).getByRole('button', { name: '.github/workflows/launch.yml' }).click();
+      await inspector(page)
+        .getByRole('button', { name: /Follow .*launch\.yml/ })
+        .click();
       await expect(inspector(page)).toContainText('Starts services');
     });
   }

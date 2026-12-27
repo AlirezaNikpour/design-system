@@ -28,7 +28,7 @@ function localPath(base: string, value: unknown): string | undefined {
 function program(command: string): string {
   const words = command.match(/^[\s["']*([\w./-]+)(?:["',\s]+([\w./-]+))?/);
   const [, exe, arg] = words ?? [];
-  if (!exe || exe.startsWith('-')) return 'a custom command';
+  if (!exe || exe.startsWith('-') || /^\s*\w+=/.test(command)) return 'a custom command';
   if (arg && /^(?:start|serve|dev|[\w./-]+\.(?:[cm]?js|ts|py|php|sh|rb|jar))$/.test(arg))
     return `${exe} ${arg}`;
   return exe;
@@ -120,6 +120,11 @@ export function recipeSteps(source: string): AtlasObservation[] {
         break;
     }
   }
+  if (steps.length === 80)
+    steps.push({
+      label: 'Long recipe',
+      text: 'Showing the first 80 recognized instructions. Open the source for the rest.',
+    });
   return steps;
 }
 
@@ -170,6 +175,11 @@ function composeSteps(path: string, config: Fields, files: ReadonlyMap<string, s
         if (text) parts.push(text);
       }
     }
+    const joined = service.network_mode
+      ? []
+      : service.networks == null
+        ? ['default']
+        : names(service.networks);
     if (service.network_mode) {
       parts.push(
         service.network_mode === 'none'
@@ -179,7 +189,6 @@ function composeSteps(path: string, config: Fields, files: ReadonlyMap<string, s
             : 'Uses a separate network mode.',
       );
     } else {
-      const joined = service.networks == null ? ['default'] : names(service.networks);
       if (joined.length) parts.push(`Joins ${listNames(joined)}.`);
       for (const net of joined) {
         const group = members.get(net) ?? [];
@@ -190,6 +199,7 @@ function composeSteps(path: string, config: Fields, files: ReadonlyMap<string, s
     steps.push({
       label: `Service · ${name}`,
       text: parts.join(' '),
+      networks: joined,
       ...(recipe && files.has(recipe) ? { path: recipe, reference: 'recipe' } : {}),
     });
   }
@@ -198,20 +208,25 @@ function composeSteps(path: string, config: Fields, files: ReadonlyMap<string, s
     const name = typeof net.name === 'string' && /^[\w.-]+$/.test(net.name) ? net.name : key;
     const driver =
       typeof net.driver === 'string' && /^[\w.-]+$/.test(net.driver) ? ` (${net.driver})` : '';
+    const undeclared = key !== 'default' && !Object.hasOwn(networks, key);
     const action =
       net.external === true
         ? `Reuses an existing network called ${name}; Compose does not create it.`
-        : key !== 'default' && !Object.hasOwn(networks, key)
+        : undeclared
           ? `This file refers to ${name} but does not define it.`
-          : `Compose sets up the ${name} network${driver} when needed.`;
-    const peers =
-      group.length > 1
+          : !group.length
+            ? `Declares the ${name} network${driver}.`
+            : `Compose sets up the ${name} network${driver} when needed.`;
+    const peers = undeclared
+      ? `Listed members: ${listNames(group)}.`
+      : group.length > 1
         ? `${listNames(group, 12)} can reach one another by service name.`
         : group.length
           ? `Only ${group[0]} is listed here.`
           : 'No service joins it in this file.';
     steps.push({
       label: `Network · ${key}`,
+      networkKey: key,
       text: `${action} ${peers}${net.internal === true ? ' This network is isolated from the outside.' : ''}`,
     });
   }
@@ -239,7 +254,17 @@ function pipelineSteps(config: Fields, files: ReadonlyMap<string, string | null>
   const jobs = gitlab ? config : fields(config.jobs);
   for (const name of names(jobs)) {
     const job = fields(jobs[name]);
-    const actions = gitlab && job.script ? [job.script].flat().map((run) => ({ run })) : job.steps;
+    const actions =
+      gitlab && job.script
+        ? [
+            {
+              run: [job.script]
+                .flat()
+                .filter((s) => typeof s === 'string')
+                .join('\n'),
+            },
+          ]
+        : job.steps;
     if (!Array.isArray(actions)) continue;
     const label = `Job · ${name}`;
     const needs = typeof job.needs === 'string' ? names([job.needs]) : names(job.needs);
@@ -251,6 +276,26 @@ function pipelineSteps(config: Fields, files: ReadonlyMap<string, string | null>
       const record = (text: string, path?: string, reference: 'recipe' | 'compose' = 'recipe') => {
         steps.push({ label, text, ...(path && files.has(path) ? { path, reference } : {}) });
       };
+      if (typeof step.uses === 'string' && /^actions\/checkout@/.test(step.uses)) {
+        record('Gets a copy of the project files.');
+      }
+      if (
+        typeof step.uses === 'string' &&
+        /(?:setup-node|setup-pnpm|pnpm\/action-setup|setup-python|setup-go)@/.test(step.uses)
+      ) {
+        record('Sets up the tools needed to run the project.');
+      }
+      if (
+        typeof step.uses === 'string' &&
+        /^cloudflare\/wrangler-action@/.test(step.uses) &&
+        typeof options.command === 'string' &&
+        /^(?:pages )?deploy\b/.test(options.command)
+      ) {
+        record('Asks Cloudflare to publish the site if this step runs.');
+      }
+      if (typeof step.uses === 'string' && /^changesets\/action@/.test(step.uses)) {
+        record('Prepares a new version for review or publication.');
+      }
       if (typeof step.uses === 'string' && /^docker\/build-push-action@/.test(step.uses)) {
         const dir = localPath('', options.context ?? '.');
         const path = options.file
@@ -306,6 +351,14 @@ function pipelineSteps(config: Fields, files: ReadonlyMap<string, string | null>
           record(`${task} with Docker Compose${path ? ` (${path})` : ''}.`, path, 'compose');
         } else if (/^docker push /.test(command.trim()))
           record('Publishes an image so another machine can download it.');
+        else if (/^(?:npm ci|(?:npm|pnpm|yarn|bun) install)\b/.test(command.trim()))
+          record('Installs the software the project needs.');
+        else if (/^(?:npm|pnpm|yarn|bun) (?:run )?lint\b/.test(command.trim()))
+          record('Looks for common coding mistakes.');
+        else if (/^(?:npm|pnpm|yarn|bun) (?:run )?typecheck\b/.test(command.trim()))
+          record(
+            'Checks that different parts of the project agree on the information they exchange.',
+          );
         else if (
           /^(?:npm|pnpm|yarn|bun|cargo|go|flutter) (?:run )?test\b|^pytest\b/.test(command.trim())
         )
@@ -321,7 +374,13 @@ function pipelineSteps(config: Fields, files: ReadonlyMap<string, string | null>
       }
     }
   }
-  return steps;
+  const seen = new Set<string>();
+  return steps.filter((step) => {
+    const key = `${step.label}\0${step.text}\0${step.path ?? ''}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export function configurationSteps(

@@ -9,7 +9,7 @@ export {
   isNoisePath,
 } from './insights.ts';
 export { findCycles } from './metrics.ts';
-export { filePurpose, fileReading, projectTrails } from './tour.ts';
+export { filePurpose, fileReading, hopReason, projectTrails } from './tour.ts';
 export { detectProjectProfile, profileOf, recommendedPerspectives } from './kind.ts';
 export { plannerQuestions } from './planner.ts';
 export type { AtlasPlannerQuestion } from './planner.ts';

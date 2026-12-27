@@ -2,44 +2,82 @@ import { basename } from './paths.ts';
 import { displayName, listNames } from './text.ts';
 import type { AtlasFile, AtlasManifest, AtlasObservation } from './types.ts';
 
-function words(value: string) {
-  return value
+function humanName(path: string) {
+  return displayName(path)
     .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .toLowerCase();
+    .replace(/[_-]+/g, ' ');
+}
+
+function unique(steps: AtlasObservation[]) {
+  const seen = new Set<string>();
+  return steps.filter((step) => {
+    const key = `${step.label}\0${step.text}\0${step.path ?? ''}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function named(paths: readonly string[], files: Map<string, AtlasFile>, max = 4) {
+  return listNames(
+    paths.map((path) => files.get(path)?.name ?? basename(path)),
+    max,
+  );
 }
 
 /** A short first sentence for the map. Prefer what the source says to a role inferred from a path. */
-export function filePurpose(file: AtlasFile): string {
+export function filePurpose(file: AtlasFile, files?: Map<string, AtlasFile>): string {
+  if (file.deliveryRole === 'pipeline') {
+    const start = file.observations?.find((item) => item.label === 'When it starts');
+    return start ? `${start.text} The jobs below are the work it can do.` : file.explanation;
+  }
   if (file.deliveryRole) return file.explanation;
-  const topic = words(displayName(file.path));
+  const name = humanName(file.path);
   const requests = file.observations?.find((item) => item.label === 'Incoming requests');
   if (requests) return requests.text;
   if (file.role === 'route')
     return file.route
       ? `Visitors open this page at ${file.route}. It brings together what they see there.`
-      : `This is the ${topic} screen. It brings together what people see here.`;
+      : `This is the ${name} screen. It brings together what people see here.`;
   if (file.role === 'api')
     return `Other parts of the app can ask this file for information or send it work${file.route ? ` at ${file.route}` : ''}.`;
   if (file.role === 'test')
-    return `This is an automated check. It gives the team a way to notice if a change breaks ${topic.replace(/\.(test|spec)$/, '')}.`;
+    return `This is an automated check. It gives the team a way to notice if a change breaks ${name.replace(/\.(test|spec)$/i, '')}.`;
   if (file.role === 'style')
-    return 'Sets how things look on screen, such as spacing, colors and text.';
+    return `${file.name} sets how things look on screen, such as spacing, colors and text.`;
   if (file.role === 'schema')
-    return 'Describes what a valid record looks like so different parts of the project agree on its shape.';
+    return `${name} describes what a valid record looks like so different parts of the project agree on its shape.`;
   if (file.role === 'data' || file.role === 'content')
-    return `Holds information about ${topic} that other parts of the project can use.`;
-  if (['ui', 'component', 'section', 'block'].includes(file.role))
-    return `This is a piece of the screen called ${topic}. The project can reuse it in different places.`;
+    return `${name} holds information that other parts of the project can use.`;
+  if (
+    ['ui', 'component', 'section', 'block'].includes(file.role) &&
+    /\.(tsx|jsx|astro|vue|svelte)$/.test(file.path)
+  ) {
+    const page =
+      files && file.dependents.map((path) => files.get(path)).find((item) => item?.route);
+    const pieces = files
+      ? file.imports.filter((path) => {
+          const role = files.get(path)?.role;
+          return role && ['ui', 'component', 'section', 'block', 'layout'].includes(role);
+        })
+      : [];
+    const where = page?.route ? ` People see it on the page at ${page.route}.` : '';
+    const built = pieces.length ? ` It is built from ${named(pieces, files!)}.` : '';
+    return `${file.name} is part of the screen.${where}${built}`;
+  }
   if (['layout', 'template'].includes(file.role))
-    return `Gives pages a common structure so they can share the same ${topic} design.`;
+    return `${name} gives pages a common structure so they can share the same design.`;
   if (file.name === 'package.json')
     return 'Lists the tools the project needs and the shortcuts the team can use to run tasks.';
-  const exported = file.exportsList.filter((item) => item !== 'default').map(words);
+  const exported = file.exportsList.filter((item) => item !== 'default');
   if (exported.length) return `Other files can use ${listNames(exported, 4)} from here.`;
   if (file.role === 'doc')
     return 'This is written for people to read. It explains the project without running any code.';
   return file.explanation;
+}
+
+function samplePath(path: string) {
+  return /(^|\/)(test|tests|__tests__|fixtures)\//.test(path);
 }
 
 /** A reading trail, not execution order. Each hop in the first trail follows a real reference. */
@@ -109,7 +147,7 @@ export function projectTrails(manifest: AtlasManifest) {
     if (!next) break;
     tour.push(next.path);
   }
-  const deployment = [...delivery].filter((p) => files.has(p));
+  const deployment = [...delivery].filter((p) => files.has(p) && !samplePath(p));
   const links = (p: string) => files.get(p)?.observations?.some((step) => step.reference);
   deployment.sort(
     (a, b) =>
@@ -117,14 +155,30 @@ export function projectTrails(manifest: AtlasManifest) {
       Number(files.get(b)?.deliveryRole === 'pipeline') -
         Number(files.get(a)?.deliveryRole === 'pipeline'),
   );
-  return { tour, deployment, checks };
+  const connected = checks.filter((path) =>
+    files.get(path)?.imports.some((item) => tour.includes(item)),
+  );
+  const rest = checks.filter((path) => !connected.includes(path));
+  return { tour, deployment, checks: [...connected, ...rest].slice(0, 8) };
+}
+
+/** Why this stop follows the previous one. Empty when the hop is only a reading order. */
+export function hopReason(manifest: AtlasManifest, from: string | undefined, to: string) {
+  if (!from) return '';
+  const edge = manifest.edges.find((item) => item.from === from && item.to === to);
+  if (edge?.kind === 'http') return 'The previous file asks the server for this.';
+  if (edge) return 'The previous file uses this one.';
+  const reverse = manifest.edges.find((item) => item.from === to && item.to === from);
+  if (reverse?.kind === 'http') return 'This file asks the previous one for work.';
+  return '';
 }
 
 /** All configuration references stay separate from code imports and their metrics. */
 export function fileReading(manifest: AtlasManifest, file: AtlasFile) {
-  const facts = [...(file.observations ?? [])];
+  const files = new Map(manifest.files.map((item) => [item.path, item]));
+  const facts = unique([...(file.observations ?? [])]);
   const related: AtlasObservation[] = [];
-  const purpose = filePurpose(file);
+  const purpose = filePurpose(file, files);
   if (file.path === 'package.json') {
     for (const script of manifest.scripts
       .filter((s) => !s.runner || s.runner === 'npm')
@@ -141,6 +195,16 @@ export function fileReading(manifest: AtlasManifest, file: AtlasFile) {
         if (step.path !== file.path) continue;
         plans.add(other.path);
         related.push({ label: step.label, text: step.text, path: other.path });
+        if (file.deliveryRole !== 'recipe') continue;
+        for (const key of step.networks ?? []) {
+          const network = other.observations?.find((item) => item.networkKey === key);
+          if (network)
+            related.push({
+              label: network.label,
+              text: `The Dockerfile does not create this network. ${network.text}`,
+              path: other.path,
+            });
+        }
       }
     }
     for (const other of manifest.files) {
@@ -168,7 +232,7 @@ export function fileReading(manifest: AtlasManifest, file: AtlasFile) {
   }
   for (const p of file.imports.slice(0, 5)) {
     if (facts.some((item) => item.path === p)) continue;
-    const target = manifest.files.find((f) => f.path === p);
+    const target = files.get(p);
     if (!target) continue;
     const label =
       file.role === 'test'
@@ -176,10 +240,10 @@ export function fileReading(manifest: AtlasManifest, file: AtlasFile) {
         : target.routeVia === file.path
           ? 'Opens a page'
           : 'Uses';
-    related.push({ label, text: `${target.name} · ${filePurpose(target)}`, path: p });
+    related.push({ label, text: `${target.name} · ${filePurpose(target, files)}`, path: p });
   }
   for (const p of file.dependents.slice(0, 3)) {
-    const parent = manifest.files.find((f) => f.path === p);
+    const parent = files.get(p);
     const request = parent?.observations?.find((s) => s.path === file.path && !s.reference);
     related.push({
       label: parent?.role === 'test' ? 'Used by a test' : request ? 'Request from' : 'Used by',
@@ -189,5 +253,9 @@ export function fileReading(manifest: AtlasManifest, file: AtlasFile) {
       path: p,
     });
   }
-  return { purpose, facts: facts.filter((step) => step.text !== purpose), related };
+  return {
+    purpose,
+    facts: unique(facts).filter((step) => step.text !== purpose),
+    related: unique(related),
+  };
 }

@@ -210,6 +210,27 @@ export function detectDeployment(
       file.deliveryRole = 'host';
       file.summary = `Hosting with ${host.name}`;
       file.explanation = `These settings tell ${host.name} how to serve this project. ${host.summary(read(files, path))}`;
+      if (host.id === 'vercel') {
+        const json = parseJsonc(read(files, path));
+        const record = json && typeof json === 'object' ? (json as Record<string, unknown>) : null;
+        const notes: AtlasFile['observations'] = [];
+        if (record && Array.isArray(record.rewrites) && record.rewrites.length)
+          notes.push({
+            label: 'Page addresses',
+            text: `Sends ${record.rewrites.length} address${record.rewrites.length === 1 ? '' : 'es'} to another page inside the site.`,
+          });
+        if (record && Array.isArray(record.redirects) && record.redirects.length)
+          notes.push({
+            label: 'Redirects',
+            text: `Sends ${record.redirects.length} old address${record.redirects.length === 1 ? '' : 'es'} to a new one.`,
+          });
+        if (record?.cleanUrls === true)
+          notes.push({
+            label: 'Clean addresses',
+            text: 'Lets people open pages without typing .html at the end.',
+          });
+        if (notes.length) file.observations = notes;
+      }
     }
     add({
       id: host.id,

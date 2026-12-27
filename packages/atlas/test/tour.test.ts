@@ -29,7 +29,7 @@ describe('project tour', () => {
     });
     expect(JSON.stringify(read('src/client.ts'))).not.toContain('private');
     expect(read('server.ts').purpose).toContain('/orders');
-    expect(read('orders.ts').purpose).toContain('list orders');
+    expect(read('orders.ts').purpose).toContain('listOrders');
     expect(read('orders.sql').facts[0]?.text).toContain('orders');
   });
 
@@ -85,11 +85,13 @@ jobs:
     expect(recipe.facts.map((s) => s.line)).toEqual([1, 2, 3, 4, 6, 7, 8, 9]);
     expect(recipe.facts.at(-1)?.text).toContain('node /dist/start.js');
     expect(JSON.stringify(recipe.facts)).not.toContain('private');
-    expect(recipe.related.map((s) => s.path)).toEqual([
+    expect([...new Set(recipe.related.map((s) => s.path).filter(Boolean))]).toEqual([
       'deploy/compose.yaml',
       '.github/workflows/run.yml',
     ]);
     expect(recipe.related[0]?.text).toContain('Joins private_net and edge');
+    expect(recipe.related.some((s) => s.text.includes('does not create this network'))).toBe(true);
+    expect(recipe.related.some((s) => s.text.includes('isolated'))).toBe(true);
     expect(
       read('client/Dockerfile')
         .related.map((s) => s.path)
@@ -130,10 +132,13 @@ jobs:
         project.files.find((f) => f.path === p)!,
       );
     expect(read('Dockerfile').related.every((s) => !s.path)).toBe(true);
-    expect(read('app/Dockerfile').related.map((s) => s.path)).toEqual([
-      'compose.yml',
-      '.gitlab-ci.yml',
-    ]);
+    expect([
+      ...new Set(
+        read('app/Dockerfile')
+          .related.map((s) => s.path)
+          .filter(Boolean),
+      ),
+    ]).toEqual(['compose.yml', '.gitlab-ci.yml']);
     expect(read('compose.yml').facts.at(-1)?.text).toContain('Only api');
     expect(read('broken/compose.yml').facts).toEqual([]);
     expect(read('.github/workflows/deploy.yml').facts.some((s) => s.text.includes('deploy'))).toBe(
@@ -146,5 +151,17 @@ jobs:
     }
     expect(projectTrails(snapshot).deployment).toContain('Dockerfile');
     expect(fileReading(snapshot, snapshot.files[0]).purpose).toBeTruthy();
+    const withFixture = scan({
+      'vercel.json': '{"cleanUrls":true}',
+      'test/fixtures/site/vercel.json': '{"cleanUrls":true}',
+      'src/index.ts': 'export const n = 1;',
+    });
+    expect(projectTrails(withFixture).deployment).toEqual(['vercel.json']);
+    expect(
+      fileReading(
+        withFixture,
+        withFixture.files.find((f) => f.path === 'vercel.json')!,
+      ).facts[0]?.text,
+    ).toContain('without typing .html');
   });
 });
