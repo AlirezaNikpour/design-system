@@ -1,5 +1,6 @@
+import { COMPOSE, configurationSteps, RECIPE, recipeSteps } from './containers.ts';
 import { parseJsonc } from './text.ts';
-import type { AtlasDeployment, AtlasDeploymentTarget } from './types.ts';
+import type { AtlasDeployment, AtlasDeploymentTarget, AtlasFile } from './types.ts';
 
 const WORKFLOW_RE = /^\.github\/workflows\/.+\.ya?ml$/i;
 const K8S_RE = /(^|\/)(k8s|kubernetes|deploy|helm|charts)\/.+\.ya?ml$/i;
@@ -7,42 +8,6 @@ const TERRAFORM_RE = /\.tf$/i;
 
 function read(files: ReadonlyMap<string, string | null>, path: string): string {
   return files.get(path) ?? '';
-}
-
-function dockerFiles(paths: readonly string[]): string[] {
-  return paths.filter((path) =>
-    /(^|\/)(Dockerfile[^/]*|docker-compose[^/]*|compose\.ya?ml)$/i.test(path),
-  );
-}
-
-function composeServices(text: string): string[] {
-  const block = text.split(/^services:\s*$/m)[1];
-  if (!block) return [];
-  const names: string[] = [];
-  for (const match of block.matchAll(/^\s{2}([A-Za-z0-9_-]+):\s*$/gm)) {
-    if (match[1]) names.push(match[1]);
-  }
-  return names;
-}
-
-function dockerSummary(
-  paths: readonly string[],
-  files: ReadonlyMap<string, string | null>,
-): string {
-  const dockerfile = paths.find((path) => /(^|\/)Dockerfile/i.test(path));
-  const text = dockerfile ? read(files, dockerfile) : '';
-  const from = text.match(/^FROM\s+(\S+)/im)?.[1];
-  const expose = text.match(/^EXPOSE\s+(\d+)/im)?.[1];
-  const compose = paths.find((path) => /compose[^/]*\.ya?ml$/i.test(path));
-  const services = compose ? composeServices(read(files, compose)) : [];
-  const bits = [
-    from ? `base image ${from}` : '',
-    expose ? `port ${expose}` : '',
-    services.length > 0 ? `services ${services.join(', ')}` : '',
-  ].filter(Boolean);
-  return bits.length > 0
-    ? `Container build (${bits.join('; ')}).`
-    : 'Container build for this project.';
 }
 
 function vercelSummary(text: string): string {
@@ -66,21 +31,6 @@ function flySummary(text: string): string {
   const region = text.match(/^primary_region\s*=\s*['"]([^'"]+)['"]/m)?.[1];
   const bits = [app ? `app ${app}` : '', region ? `region ${region}` : ''].filter(Boolean);
   return bits.length > 0 ? `Fly.io app (${bits.join(', ')}).` : 'Fly.io app configuration.';
-}
-
-function workflowSummary(
-  paths: readonly string[],
-  files: ReadonlyMap<string, string | null>,
-): string {
-  const deploys = paths.filter((path) =>
-    /deploy|flyctl|vercel|kubectl|terraform|serverless|firebase/i.test(
-      `${path}\n${read(files, path)}`,
-    ),
-  );
-  if (deploys.length > 0) {
-    return `GitHub Actions runs checks and a deploy from ${deploys.length === 1 ? deploys[0] : `${deploys.length} workflows`}.`;
-  }
-  return 'GitHub Actions runs checks when code changes.';
 }
 
 function terraformSummary(
@@ -121,11 +71,14 @@ function listNames(names: readonly string[]): string {
 
 export function deployPlan(targets: readonly AtlasDeploymentTarget[]): string {
   if (targets.length === 0) return '';
-  return `This project ships with ${listNames(targets.map((target) => target.name))}. The files on each card are what a build or host reads.`;
+  return `The project has instructions for ${listNames(targets.map((target) => target.name))}. They describe what can run, not what is live.`;
 }
 
 /** Reads hosting, container, pipeline, and infrastructure files into a deploy plan. */
-export function detectDeployment(files: ReadonlyMap<string, string | null>): AtlasDeployment {
+export function detectDeployment(
+  files: ReadonlyMap<string, string | null>,
+  index: ReadonlyMap<string, AtlasFile>,
+): AtlasDeployment {
   const paths = [...files.keys()].sort();
   const targets: AtlasDeploymentTarget[] = [];
   const add = (target: AtlasDeploymentTarget) => {
@@ -133,13 +86,49 @@ export function detectDeployment(files: ReadonlyMap<string, string | null>): Atl
     targets.push(target);
   };
 
-  const containers = dockerFiles(paths);
+  const composeFiles = new Set(paths.filter((p) => !WORKFLOW_RE.test(p) && COMPOSE.test(p)));
+  const recipes = new Set(
+    paths.filter((p) => !WORKFLOW_RE.test(p) && RECIPE.test(p) && !composeFiles.has(p)),
+  );
+  const workflows = paths.filter((path) => WORKFLOW_RE.test(path));
+  const gitlab = paths.filter((path) => path === '.gitlab-ci.yml');
+  function readPlan(path: string, compose: boolean) {
+    const file = index.get(path);
+    if (!file) return;
+    file.deliveryRole = compose ? 'compose' : 'pipeline';
+    file.observations = configurationSteps(path, read(files, path), files, compose);
+    file.summary = compose ? 'How services run together' : 'Automated tasks';
+    file.explanation = compose
+      ? 'Compose describes which parts of the app run together. Each service runs in its own container. A shared network lets them talk to each other.'
+      : 'This is a pipeline: a list of jobs that can run automatically. A build prepares a package. Publishing makes it available, but does not mean anyone is running it.';
+    if (!file.observations.length)
+      file.explanation += ' Atlas could not read specific steps from this file.';
+    for (const step of file.observations) {
+      if (!step.path || WORKFLOW_RE.test(step.path) || step.path === '.gitlab-ci.yml') continue;
+      if (step.reference === 'recipe') recipes.add(step.path);
+      if (step.reference === 'compose') composeFiles.add(step.path);
+    }
+  }
+  for (const path of [...workflows, ...gitlab]) readPlan(path, false);
+  for (const path of composeFiles) readPlan(path, true);
+  const containers = new Set([...recipes, ...composeFiles]);
+  for (const path of recipes) {
+    const file = index.get(path);
+    if (!file) continue;
+    file.deliveryRole = 'recipe';
+    file.observations = recipeSteps(read(files, path));
+    file.summary = 'How the app is packaged';
+    file.explanation =
+      'Docker follows this recipe to make an image: a package that can run on another machine. The last stage is the default result. The recipe does not create a network for the running app.';
+    if (!file.observations.length) file.explanation += ' Atlas could not identify the build steps.';
+  }
+  const firstStep = recipes.size === 1 ? index.get([...recipes][0]!)?.observations?.[0] : null;
   add({
     id: 'docker',
     name: 'Docker',
     kind: 'container',
-    summary: dockerSummary(containers, files),
-    files: containers,
+    summary: `${recipes.size} build recipe${recipes.size === 1 ? '' : 's'} and ${composeFiles.size} Compose file${composeFiles.size === 1 ? '' : 's'}.${firstStep ? ` ${firstStep.text}` : ''}`,
+    files: [...containers],
   });
 
   const hosted: Array<{
@@ -215,22 +204,38 @@ export function detectDeployment(files: ReadonlyMap<string, string | null>): Atl
   for (const host of hosted) {
     const matched = paths.filter((path) => host.test.test(path));
     if (matched.length === 0) continue;
+    for (const path of matched) {
+      const file = index.get(path);
+      if (!file) continue;
+      file.deliveryRole = 'host';
+      file.summary = `Hosting with ${host.name}`;
+      file.explanation = `These settings tell ${host.name} how to serve this project. ${host.summary(read(files, path))}`;
+    }
     add({
       id: host.id,
       name: host.name,
       kind: 'host',
-      summary: host.summary(read(files, matched[0] ?? '')),
+      summary:
+        matched.length === 1
+          ? host.summary(read(files, matched[0]!))
+          : `${matched.length} separate ${host.name} settings files.`,
       files: matched,
     });
   }
 
-  const workflows = paths.filter((path) => WORKFLOW_RE.test(path));
   add({
     id: 'github-actions',
     name: 'GitHub Actions',
     kind: 'pipeline',
-    summary: workflowSummary(workflows, files),
+    summary: 'Jobs that GitHub can run for the team. Open a workflow to see what starts it.',
     files: workflows,
+  });
+  add({
+    id: 'gitlab',
+    name: 'GitLab CI',
+    kind: 'pipeline',
+    summary: 'Jobs that GitLab can run for the team.',
+    files: gitlab,
   });
 
   const terraform = paths.filter((path) => TERRAFORM_RE.test(path));
@@ -242,7 +247,9 @@ export function detectDeployment(files: ReadonlyMap<string, string | null>): Atl
     files: terraform,
   });
 
-  const kubernetes = paths.filter((path) => K8S_RE.test(path));
+  const kubernetes = paths.filter(
+    (path) => K8S_RE.test(path) && !containers.has(path) && !WORKFLOW_RE.test(path),
+  );
   add({
     id: 'kubernetes',
     name: 'Kubernetes',
@@ -251,5 +258,17 @@ export function detectDeployment(files: ReadonlyMap<string, string | null>): Atl
     files: kubernetes,
   });
 
+  for (const path of [...terraform, ...kubernetes]) {
+    const file = index.get(path);
+    if (!file) continue;
+    file.deliveryRole = 'infrastructure';
+    if (TERRAFORM_RE.test(path)) {
+      file.summary = 'Resources for the app';
+      file.explanation = `Terraform describes what the team wants to set up, such as machines or storage. ${terraformSummary([path], files)}`;
+    } else {
+      file.summary = 'Running the app on a group of machines';
+      file.explanation = `This looks like a plan for Kubernetes, which manages running containers. ${k8sSummary([path], files)}`;
+    }
+  }
   return { targets, plan: deployPlan(targets) };
 }

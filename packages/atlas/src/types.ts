@@ -39,6 +39,15 @@ export interface AtlasEdge {
   kind: AtlasEdgeKind;
 }
 
+/** Source-derived observations. A path is an explicit reference, not a code import. */
+export interface AtlasObservation {
+  label: string;
+  text: string;
+  line?: number;
+  path?: string;
+  reference?: 'recipe' | 'compose';
+}
+
 export interface AtlasFile {
   path: string;
   name: string;
@@ -59,6 +68,9 @@ export interface AtlasFile {
   hasContent: boolean;
   summary: string;
   explanation: string;
+  /** Optional for older snapshots. Never includes raw commands or environment values. */
+  observations?: AtlasObservation[];
+  deliveryRole?: 'recipe' | 'compose' | 'pipeline' | 'host' | 'infrastructure';
 }
 
 export interface AtlasFolder {

@@ -72,6 +72,9 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
 
   const files: AtlasFile[] = cleanFiles.map((f) => ({
     ...f,
+    ...(f.observations && {
+      observations: f.observations.filter((step) => !step.path || kept.has(step.path)),
+    }),
     imports: [...new Set(importsBy.get(f.path) ?? [])].sort(),
     dependents: [...new Set(dependentsBy.get(f.path) ?? [])].sort(),
   }));
@@ -82,7 +85,10 @@ export function filterCleanManifest(manifest: AtlasManifest): AtlasManifest {
       .filter((script) => !script.runner || script.runner === 'npm')
       .map((script) => [script.name, script.command]),
   );
-  for (const file of files) Object.assign(file, explainFile(file, fileIndex, scripts));
+  const deploymentPaths = new Set(manifest.deployment?.targets.flatMap((target) => target.files));
+  for (const file of files) {
+    if (!deploymentPaths.has(file.path)) Object.assign(file, explainFile(file, fileIndex, scripts));
+  }
 
   const descriptions = new Map(manifest.folders.map((f) => [f.path, f.description]));
   const rootName = manifest.folders.find((f) => f.path === '.')?.name ?? manifest.projectName;

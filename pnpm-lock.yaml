@@ -184,7 +184,11 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
-  packages/atlas: {}
+  packages/atlas:
+    dependencies:
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
   packages/content:
     dependencies:

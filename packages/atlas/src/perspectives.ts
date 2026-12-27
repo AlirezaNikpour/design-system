@@ -102,7 +102,7 @@ import {
 } from './reach.ts';
 
 function groupEdges(
-  edges: readonly AtlasEdge[],
+  edges: readonly Pick<AtlasEdge, 'from' | 'to'>[],
   groupOf: (path: string) => string | undefined,
 ): AtlasPerspectiveEdge[] {
   const counts = new Map<string, AtlasPerspectiveEdge>();
@@ -2765,17 +2765,31 @@ function shipPerspective(
 ): AtlasPerspective {
   const nodes: AtlasPerspectiveNode[] = [];
   const used = new Set<string>();
+  const index = new Map(files.map((f) => [f.path, f]));
+  const references: Array<{from:string; to:string}> = [];
   for (const target of targets) {
-    const kept = target.files.filter((path) => files.some((file) => file.path === path));
+    const kept = target.files.filter((path) => index.has(path));
     if (kept.length === 0) continue;
-    for (const path of kept) used.add(path);
+    for (const path of kept) {
+      used.add(path);
+      for (const step of index.get(path)?.observations ?? []) {
+        if (step.reference && step.path) references.push({from:path, to:step.path});
+      }
+    }
+    if (target.id === 'docker') {
+      const plans = kept.filter((p) => index.get(p)?.deliveryRole === 'compose');
+      const recipes = kept.filter((p) => index.get(p)?.deliveryRole !== 'compose');
+      if (plans.length) nodes.push(node('compose', 'Compose', 'infra', plans, 'Which services run together and how they communicate.'));
+      if (recipes.length) nodes.push(node('docker', 'Docker', 'infra', recipes, 'Instructions for packaging the app.'));
+      continue;
+    }
     nodes.push(
       node(
         target.id,
         target.name,
         'infra',
         kept,
-        'A host, container, or pipeline Atlas found.',
+        index.get(kept[0]!)!.summary,
         kept.length,
       ),
     );
@@ -2823,12 +2837,13 @@ function shipPerspective(
       ),
     );
   }
+  const groups = new Map(nodes.flatMap((item) => item.files.map((path) => [path, item.id] as const)));
   return perspective(
     'ship',
     'Ship',
     'How this project is built, checked, and handed to a host.',
     nodes,
-    [],
+    groupEdges(references, (path) => groups.get(path)),
   );
 }
 

@@ -303,7 +303,7 @@ export function explainFile(
     );
   } else if (file.dependents.length === 0 && file.imports.length > 0 && file.role !== 'route') {
     const next = file.imports.find((p) => fileIndex.has(p));
-    if (next) parts.push(`Nothing calls this yet. Follow ${next} to see the code it relies on.`);
+    if (next) parts.push(`Follow ${next} to see what this file relies on.`);
   }
 
   if (!['route', 'api', 'config', 'test', 'script', 'doc', 'ci'].includes(file.role)) {
