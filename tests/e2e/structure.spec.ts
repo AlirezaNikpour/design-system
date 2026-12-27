@@ -33,7 +33,10 @@ test.describe('Atlas (/)', () => {
 
     // Neighbours in the Inspector are navigable
     await inspector(page)
-      .getByRole('button', { name: /Atlas\.module\.css$/ })
+      .getByRole('button', {
+        name: 'apps/reference/src/components/atlas/Atlas.module.css',
+        exact: true,
+      })
       .click();
     await expect
       .poll(() => new URL(page.url()).hash)
@@ -178,6 +181,57 @@ test.describe('Atlas (/)', () => {
     await guide.getByRole('button', { name: 'Close' }).click();
     await expect(guide).toContainText('Read left to right');
   });
+
+  for (const width of [1440, 390]) {
+    test(`follows a project request and deployment references at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/?demo');
+      await waitForAtlas(page);
+      const zip = zipSync({
+        'orders/package.json': strToU8('{"name":"orders"}'),
+        'orders/src/client.ts': strToU8("fetch('/orders')"),
+        'orders/server.js': strToU8("app.get('/orders', listOrders)"),
+        'orders/Dockerfile': strToU8(
+          'FROM node:22\nCOPY . /app\nEXPOSE 3000\nCMD ["node","server.js"]',
+        ),
+        'orders/compose.yaml': strToU8(
+          'services:\n  api: {build: ., networks: [team]}\n  db: {image: postgres, networks: [team]}\nnetworks: {team: {internal: true}}',
+        ),
+        'orders/.github/workflows/launch.yml': strToU8(
+          'on: push\njobs:\n  release:\n    steps:\n      - run: docker compose up',
+        ),
+      });
+      await page.locator('[data-atlas-zip-input]').setInputFiles({
+        name: 'orders.zip',
+        mimeType: 'application/zip',
+        buffer: Buffer.from(zip),
+      });
+      if (width < 860) await expect(page.getByRole('banner')).toContainText('orders');
+      else await expect(page.getByRole('heading', { level: 1, name: 'orders' })).toBeVisible();
+      const flow = page.getByRole('complementary', { name: 'Flow guide' });
+      await flow.getByRole('button', { name: /Project tour/ }).click();
+      const dialog = page.getByRole('dialog', { name: 'Project tour' });
+      const detail = dialog.getByRole('article');
+      await expect(detail).toContainText('Asks the server at /orders');
+      await dialog.getByRole('button', { name: 'Next →' }).click();
+      await expect(detail).toContainText('handles requests at /orders');
+      await dialog.getByRole('button', { name: 'Deployment' }).click();
+      await detail.getByRole('button', { name: /Follow .*compose\.yaml/ }).click();
+      await expect(detail).toContainText('api and db can reach one another');
+      await detail.getByRole('button', { name: /Follow .*Dockerfile/ }).click();
+      await expect(detail).toContainText('node server.js');
+      await expect(detail).toContainText('via compose.yaml');
+      await expect(detail).toContainText('does not create this network');
+      await expect(dialog.getByRole('button', { name: 'Open file' })).toBeInViewport();
+      await dialog.getByRole('button', { name: 'Open file' }).click();
+      await expect(inspector(page)).toBeVisible();
+      await expect(inspector(page)).toContainText('Joins team');
+      await inspector(page)
+        .getByRole('button', { name: /Follow .*launch\.yml/ })
+        .click();
+      await expect(inspector(page)).toContainText('Starts services');
+    });
+  }
 
   test('analyzes a chosen folder in the browser', async ({ page }) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-e2e-'));

@@ -6,7 +6,7 @@ import { useAtlas } from '../store';
 import { computeFlowLayout, flowStagesFor, LANE_COLORS } from './layouts';
 import OrbHalo from './OrbHalo';
 import { ORB_HALO_SCALE, ORB_HOVER_SCALE, orbSegments, useOrbMaterial } from './orbs';
-import { hexToRgb, Pulses, Segments, SceneLabel } from './primitives';
+import { Pulses, Segments, SceneLabel } from './primitives';
 import styles from '../Atlas.module.css';
 
 export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowTier: boolean }) {
@@ -121,21 +121,9 @@ export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowT
     if (p) flyTo(p, 28);
   }, [selected, positionByPath, flyTo, width]);
 
-  /** Stage-to-stage pulse lanes plus the real cross-stage imports. */
+  /** Only pulse along observed references, in the direction of the reference. */
   const flows = useMemo(() => {
-    const laneSegments: number[] = [];
     const laneColors: number[] = [];
-    for (let i = 0; i < layout.stages.length - 1; i += 1) {
-      const a = layout.stages[i]!;
-      const b = layout.stages[i + 1]!;
-      const c = hexToRgb(LANE_COLORS[i % LANE_COLORS.length]!);
-      for (let k = 0; k < 14; k += 1) {
-        const y = ((k % 7) - 3) * (Math.min(a.height, b.height) / 8);
-        const z = (Math.floor(k / 7) - 0.5) * 2.4;
-        laneSegments.push(a.x + 0.6, y, z, b.x - 0.6, y * 0.9, z);
-        laneColors.push(...c);
-      }
-    }
     const linkPositions: number[] = [];
     const linkColors: number[] = [];
     for (const [from, to] of layout.links) {
@@ -145,11 +133,11 @@ export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowT
       const lit = selected !== null && (from === selected || to === selected);
       if (selected && !lit) continue;
       linkPositions.push(...a, ...b);
+      laneColors.push(0.49, 0.97, 0.83);
       const c = lit ? [0.49, 0.97, 0.83] : [0.35, 0.4, 0.6];
       linkColors.push(...c, ...c);
     }
     return {
-      laneSegments: new Float32Array(laneSegments),
       laneColors: new Float32Array(laneColors),
       linkPositions: new Float32Array(linkPositions),
       linkColors: new Float32Array(linkColors),
@@ -259,9 +247,9 @@ export default function FlowScene({ reduced, lowTier }: { reduced: boolean; lowT
           opacity={selected ? 0.9 : 0.12}
         />
       )}
-      {!reduced && flows.laneSegments.length > 0 && (
+      {!reduced && flows.linkPositions.length > 0 && (
         <Pulses
-          segments={flows.laneSegments}
+          segments={flows.linkPositions}
           colors={flows.laneColors}
           perSegment={2}
           size={1.5}

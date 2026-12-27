@@ -1,4 +1,9 @@
-import type { AtlasManifest, AtlasFlowStage, AtlasPerspectiveId } from '@agency/atlas';
+import {
+  filePurpose,
+  type AtlasManifest,
+  type AtlasFlowStage,
+  type AtlasPerspectiveId,
+} from '@agency/atlas';
 import { roleColor } from '../../../lib/role-colors';
 import type { AtlasIndex, TreeDensity } from '../store';
 
@@ -243,14 +248,16 @@ export const LANE_COLORS = [
 export function flowStagesFor(manifest: AtlasManifest, flowId: string | null): FlowStageInput[] {
   const traced = flowId ? manifest.insights?.runtimeFlows.find((f) => f.id === flowId) : undefined;
   if (!traced) return manifest.flow.stages;
-  return traced.steps.map((step) => ({
-    id: step.id,
-    label: step.label,
-    description: step.safetyGated
-      ? 'At least one file here is a guard or imports one (auth, approval, path check, or audit).'
-      : 'No file here imports a guard directly.',
-    files: step.files,
-  }));
+  const files = new Map(manifest.files.map((f) => [f.path, f]));
+  return traced.steps.map((step) => {
+    const example = files.get(step.files[0] ?? '');
+    return {
+      id: step.id,
+      label: step.label,
+      description: example ? `${example.name} · ${filePurpose(example)}` : traced.description,
+      files: step.files,
+    };
+  });
 }
 
 export type FlowStageInput = Pick<AtlasFlowStage, 'id' | 'label' | 'description' | 'files'>;
@@ -298,8 +305,7 @@ export function computeFlowLayout(
     const a = stageOf.get(edge.from);
     const b = stageOf.get(edge.to);
     if (a === undefined || b === undefined || a === b) continue;
-    // Draw links in flow direction: the earlier stage feeds the later one
-    links.push(a < b ? [edge.from, edge.to] : [edge.to, edge.from]);
+    links.push([edge.from, edge.to]);
     if (links.length > 600) break;
   }
   return { stages, links };

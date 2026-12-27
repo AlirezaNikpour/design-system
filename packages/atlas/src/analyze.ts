@@ -19,7 +19,7 @@ import { createResolver } from './resolve.ts';
 import { classifyRole, clusterOf, deriveRoute, ROLE_META } from './roles.ts';
 import { detectStack, explainManifestScripts, explainScripts, readRootPackage } from './stack.ts';
 import { buildStory, tuneStoryForProfile } from './story.ts';
-import { countLines, firstParagraph, parseJsonc, truncate } from './text.ts';
+import { countLines, firstParagraph, listNames, parseJsonc, truncate } from './text.ts';
 import type {
   AnalyzeOptions,
   AtlasEdge,
@@ -218,6 +218,28 @@ export function analyzeProject(
     if (!content) continue;
     for (const prefix of extractMountPrefixes(file.ext, content)) mountPrefixes.add(prefix);
     const endpoints = extractHttpEndpoints(file.ext, content);
+    if (endpoints.length) {
+      file.observations = [
+        {
+          label: 'Incoming requests',
+          text: `This file handles requests at ${listNames(endpoints, 6)}. Other parts of the app can ask for work or information here.`,
+        },
+      ];
+    }
+    if (file.ext === '.sql' || file.ext === '.prisma') {
+      const tables = [
+        ...content.matchAll(
+          /^\s*(?:CREATE TABLE\s+(?:IF NOT EXISTS\s+)?|model\s+)["`]?([\w.]+)/gim,
+        ),
+      ].map((m) => m[1]!);
+      if (tables.length)
+        file.observations = [
+          {
+            label: 'Stored information',
+            text: `Defines how records are organized for ${listNames(tables, 8)}.`,
+          },
+        ];
+    }
     for (const ep of endpoints) {
       const list = routeHandlers.get(ep) ?? [];
       list.push(file.path);
@@ -249,6 +271,11 @@ export function analyzeProject(
           if (!edgeKeys.has(key)) {
             edgeKeys.add(key);
             edges.push({ from: file.path, to: target, kind: 'http' });
+            (file.observations ??= []).push({
+              label: 'Outgoing request',
+              text: `Asks the server at ${call}. This address matches a handler in ${target}.`,
+              path: target,
+            });
             if (!file.imports.includes(target)) file.imports = [...file.imports, target].sort();
           }
         }
@@ -286,7 +313,7 @@ export function analyzeProject(
     .sort((a, b) => b.count - a.count || a.role.localeCompare(b.role));
 
   const stack = detectStack(paths, pkg, contents);
-  const deployment = detectDeployment(contents);
+  const deployment = detectDeployment(contents, fileIndex);
   const metrics = computeMetrics(files, edges, scriptEntryPaths(pkg.scripts, fileIndex));
   const flow = detectFlow(files, contents);
   if (flow.source === 'inferred' && deployment.targets.length > 0) {

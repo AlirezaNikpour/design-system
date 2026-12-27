@@ -36,10 +36,10 @@ export const VIEW_READINGS: Record<AtlasView, ViewReading> = {
     ],
   },
   flow: {
-    what: 'Flow shows how work moves through the project, from the first layer to the last.',
-    look: 'Read left to right. Each column is one layer, and the name above it is that layer. A bead is a file. A line between columns is a real import.',
+    what: 'New here? Open Project tour to follow one example through the files.',
+    look: 'Read left to right. Each column groups files by their job. A dot is a file. Lines show references between groups, not the order in which the app runs.',
     steps: [
-      'Start at the first column and follow the lines to the right.',
+      'Follow a line to see which files work together.',
       'Click a layer, or use the layer chips, to see what it does and which files it holds.',
       'Open a runtime flow chip when you want one path, such as a request or a job.',
     ],
@@ -134,15 +134,15 @@ export const VIEW_READINGS: Record<AtlasView, ViewReading> = {
       'Open a file to see its path and neighbors.',
     ],
   ),
-  ship: perspective(
-    'Ship shows the build, CI, and deploy files.',
-    'Platforms group the files that turn source into something that can run elsewhere.',
-    [
-      'Read the platform names to see build, check, and deploy.',
+  ship: {
+    what: 'Ship shows how the team can check, package and run this app.',
+    look: 'Each platform groups related instructions. A line means a job or service refers to a file on another platform. Missing lines mean Atlas could not confirm a link.',
+    steps: [
+      'Start with the jobs the team can run automatically.',
       'Click a platform to see those files.',
       'Open a file to read how this project is shipped.',
     ],
-  ),
+  },
   start: perspective(
     'Start gives a reading order for someone new to the project.',
     'Platforms are steps in that reading order, from the first files to open toward the rest.',

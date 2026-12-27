@@ -297,6 +297,7 @@ export default function AtlasApp() {
     const onKey = (event: KeyboardEvent) => {
       if (
         event.key === 'Escape' &&
+        !document.querySelector('dialog[open]') &&
         !useAtlas.getState().loaderOpen &&
         !useAtlas.getState().aiSettingsOpen &&
         !useAtlas.getState().shareTarget

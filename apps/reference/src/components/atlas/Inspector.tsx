@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { roleColor } from '../../lib/role-colors';
 import ExplainWithAi from './ai/ExplainWithAi';
 import { ensureSources } from './loader';
+import { FileGuide } from './ProjectTour';
 import { useAtlas } from './store';
 import { useAtlasAccount } from '../auth/useAtlasAccount';
 import styles from './Atlas.module.css';
@@ -156,7 +157,7 @@ function FileDetails({ file }: { file: AtlasFile }) {
         </div>
       )}
 
-      <p className={styles.explanation}>{file.explanation}</p>
+      <FileGuide file={file} />
 
       <dl className={styles.stats}>
         <div>
@@ -179,12 +180,16 @@ function FileDetails({ file }: { file: AtlasFile }) {
 
       {isAdmin ? <ExplainWithAi file={file} /> : null}
 
-      <p className={styles.roleHint}>
-        <strong>{meta.label}:</strong> {meta.description}
-      </p>
-
-      <PathList title="Imports" paths={file.imports} empty="Imports nothing inside the project." />
-      <PathList title="Used by" paths={file.dependents} empty="No other file imports this one." />
+      {!file.deliveryRole && (
+        <>
+          <PathList title="Imports" paths={file.imports} empty="No local code references found." />
+          <PathList
+            title="Used by"
+            paths={file.dependents}
+            empty="No incoming code references found."
+          />
+        </>
+      )}
 
       {file.externalImports.length > 0 && (
         <section className={styles.block}>
@@ -272,6 +277,7 @@ export default function Inspector() {
 
   return (
     <div
+      key={selected}
       className={styles.inspector}
       aria-label="Selected module details"
       role="region"
