@@ -10,6 +10,7 @@ import { roleColor } from '../../lib/role-colors';
 import { applyHideNoise } from './loader';
 import { useAtlas } from './store';
 import SystemMap from './SystemMap';
+import ProjectTour from './ProjectTour';
 import { describeView } from './viewModes';
 import styles from './Atlas.module.css';
 
@@ -92,8 +93,12 @@ export default function ProjectStory() {
         <p className={styles.kicker}>Project story</p>
         <h2 className={styles.inspectorTitle}>{story.headline}</h2>
       </header>
-      <div className={styles.block} data-atlas-this-view="">
-        <p className={styles.kicker}>This view · {currentView.label}</p>
+      <p className={styles.explanation}>{story.summary}</p>
+      <div className={styles.flowStepButtons}>
+        <ProjectTour />
+      </div>
+      <details className={styles.block} data-atlas-this-view="">
+        <summary className={styles.kicker}>This view · {currentView.label}</summary>
         <p className={styles.muted}>{currentView.what}</p>
         <p className={styles.muted}>{currentView.look}</p>
         <ol className={styles.storyViewSteps}>
@@ -107,8 +112,7 @@ export default function ProjectStory() {
             {currentView.summary}
           </p>
         )}
-      </div>
-      <p className={styles.explanation}>{story.summary}</p>
+      </details>
       {insights?.profile && (
         <div className={styles.block}>
           <p className={styles.kicker}>{insights.profile.label}</p>

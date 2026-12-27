@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { filePurpose } from '@agency/atlas';
+import ProjectTour, { inspectFile } from './ProjectTour';
 import { flowStagesFor, LANE_COLORS } from './scene/layouts';
 import { useReducedMotion } from './scene/capabilities';
 import { useAtlas } from './store';
@@ -22,7 +24,7 @@ export default function FlowGuide() {
   const setFlowStep = useAtlas((s) => s.setFlowStep);
   const activeRuntimeFlowId = useAtlas((s) => s.activeRuntimeFlowId);
   const setActiveRuntimeFlowId = useAtlas((s) => s.setActiveRuntimeFlowId);
-  const select = useAtlas((s) => s.select);
+  const index = useAtlas((s) => s.index);
   const mobilePane = useAtlas((s) => s.mobilePane);
   const mobile = useMobileAtlas();
   const onMapPane = !mobile || mobilePane === 'map';
@@ -107,7 +109,7 @@ export default function FlowGuide() {
     const close = (event: PointerEvent) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (target.closest('[data-flow-guide-root]')) return;
+      if (target.closest('[data-flow-guide-root], dialog')) return;
       closeDetail();
     };
     document.addEventListener('pointerdown', close, true);
@@ -119,13 +121,14 @@ export default function FlowGuide() {
 
   const between = (a: number, b: number) => pairCounts.get(a < b ? `${a}-${b}` : `${b}-${a}`) ?? 0;
   const current = step !== null ? stages[step] : undefined;
+  const example = current?.files[0] ? index?.files.get(current.files[0]) : undefined;
   const prev = step !== null && step > 0 ? stages[step - 1] : undefined;
   const next = step !== null && step < stages.length - 1 ? stages[step + 1] : undefined;
   const sourceNote = activeRuntimeFlow
     ? activeRuntimeFlow.description
     : manifest.flow.source === 'docs'
       ? `Flow from ${manifest.flow.sourcePath ?? 'your architecture doc'}`
-      : 'Inferred from file roles. Add an arrow chain (A → B → C) to an architecture doc to set your own flow.';
+      : 'Grouped by what each file does.';
 
   const detail =
     current && step !== null ? (
@@ -162,21 +165,26 @@ export default function FlowGuide() {
         </div>
         <h3 className={styles.flowTitle}>{current.label}</h3>
         <p className={styles.flowText}>{current.description}</p>
+        {example && !activeRuntimeFlow && (
+          <p className={styles.flowText}>
+            <strong>{example.name}</strong> · {filePurpose(example)}
+          </p>
+        )}
         <ul className={styles.flowLinks}>
           <li>
             <strong>{current.files.length}</strong> files in this {unit.toLowerCase()}
           </li>
-          {prev && (
+          {prev && between(step, step - 1) > 0 && (
             <li>
-              <strong>{between(step, step - 1)}</strong> imports link it with{' '}
+              <strong>{between(step, step - 1)}</strong> connections with{' '}
               <button type="button" onClick={() => setFlowStep(step - 1)}>
                 {prev.label}
               </button>
             </li>
           )}
-          {next && (
+          {next && between(step, step + 1) > 0 && (
             <li>
-              <strong>{between(step, step + 1)}</strong> imports link it with{' '}
+              <strong>{between(step, step + 1)}</strong> connections with{' '}
               <button type="button" onClick={() => setFlowStep(step + 1)}>
                 {next.label}
               </button>
@@ -189,7 +197,7 @@ export default function FlowGuide() {
             <ul>
               {current.files.slice(0, SAMPLE_FILES).map((path) => (
                 <li key={path}>
-                  <button type="button" title={path} onClick={() => select(path)}>
+                  <button type="button" title={path} onClick={() => inspectFile(path)}>
                     {path.split('/').pop()}
                   </button>
                 </li>
@@ -231,16 +239,19 @@ export default function FlowGuide() {
     </ol>
   );
 
-  const modes = runtimeFlows.length > 0 && (
+  const modes = (
     <div className={styles.flowStepButtons} role="group" aria-label="Flow mode">
-      <button
-        type="button"
-        className={styles.ghostButtonSm}
-        aria-pressed={!activeRuntimeFlow}
-        onClick={() => setActiveRuntimeFlowId(null)}
-      >
-        Layers
-      </button>
+      <ProjectTour />
+      {runtimeFlows.length > 0 && (
+        <button
+          type="button"
+          className={styles.ghostButtonSm}
+          aria-pressed={!activeRuntimeFlow}
+          onClick={() => setActiveRuntimeFlowId(null)}
+        >
+          Layers
+        </button>
+      )}
       {runtimeFlows.map((rf) => (
         <button
           key={rf.id}
@@ -302,11 +313,6 @@ export default function FlowGuide() {
             <>
               <p className={styles.mapGuideWhat}>{reading.what}</p>
               <p className={styles.mapGuideLook}>{reading.look}</p>
-              <ol className={styles.mapGuideSteps}>
-                {reading.steps.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ol>
             </>
           )}
         </div>

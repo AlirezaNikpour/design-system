@@ -19,11 +19,15 @@ The last project you loaded is restored automatically on your next visit (marked
 
 ## 2. Read the Map
 
-Atlas opens in **Flow**. Three linked maps share one selection:
+Atlas opens in **Flow**. Choose **Project tour** here or in Story. **How it works** follows a sample chain of file references, prioritizing a request that matches a server address. **Checks** lists automated tests when present. The numbered stops are a reading order, not a recording. Use the linked paths to explore a branch, **Back** to return, or **Open file** to select the file in the Inspector.
+
+**Deployment** appears when Atlas finds delivery files. It can trace simple Docker commands in GitHub Actions or GitLab CI and GitHub's Docker build action to a recipe, directly or through a Compose service. A Dockerfile lists build steps; `EXPOSE` alone does not make a port reachable. Compose describes shared networks, existing external networks, and ports forwarded from the host. The **Ship** map connects groups when one references another. Atlas does not run scripts, expand variables, merge multiple Compose files, or check live infrastructure. Reload the source project to get this detail for older snapshots.
+
+Three linked maps share one selection:
 
 | View       | Shows                                                                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Flow**   | The request path through the architecture, from routes to layouts, sections, components and data.                  |
+| **Flow**   | Files grouped by their jobs. Lines and pulses follow references between groups.                                    |
 | **Galaxy** | Every file as a point, clustered by role (route, layout, section, component, content, config…). Edges are imports. |
 | **Tree**   | The folder hierarchy in 3D. Click a folder to collapse or expand it.                                               |
 

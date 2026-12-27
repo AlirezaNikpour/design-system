@@ -3,6 +3,7 @@ import type { AtlasPerspectiveId } from '@agency/atlas';
 import { useAtlas } from './store';
 import { useMobileAtlas } from './useMobileAtlas';
 import { describeView } from './viewModes';
+import ProjectTour from './ProjectTour';
 import styles from './Atlas.module.css';
 
 export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: AtlasPerspectiveId }) {
@@ -31,6 +32,7 @@ export default function PerspectiveGuide({ perspectiveId }: { perspectiveId: Atl
           <p className={styles.flowKicker}>{guide.familyLabel}</p>
           <h2 className={styles.mapGuideTitle}>{guide.label}</h2>
         </div>
+        {perspectiveId === 'ship' && <ProjectTour deploymentOnly />}
         <button
           type="button"
           className={styles.ghostButtonSm}
