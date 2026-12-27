@@ -9,21 +9,6 @@ const ROOT = path.resolve(__dirname, '..');
 
 const PACKAGES = [
   {
-    name: '@agency/tokens',
-    dir: path.join(ROOT, 'packages', 'tokens'),
-    requiredFiles: [
-      'package/package.json',
-      'package/README.md',
-      'package/dist/index.js',
-      'package/dist/index.d.ts',
-      'package/src/generated/tokens.css',
-      'package/src/themes/default.css',
-      'package/src/themes/dark.css',
-      'package/src/themes/client-x.css',
-      'package/src/themes/client-y.css',
-    ],
-  },
-  {
     name: '@agency/content',
     dir: path.join(ROOT, 'packages', 'content'),
     requiredFiles: [
@@ -31,21 +16,6 @@ const PACKAGES = [
       'package/README.md',
       'package/dist/index.js',
       'package/dist/index.d.ts',
-    ],
-  },
-  {
-    name: '@agency/components',
-    dir: path.join(ROOT, 'packages', 'components'),
-    requiredFiles: [
-      'package/package.json',
-      'package/README.md',
-      'package/src/index.ts',
-      'package/src/ui/Button/Button.astro',
-      'package/src/ui/Button/Button.module.css',
-      'package/src/blocks/MediaCard/MediaCard.astro',
-      'package/src/sections/Hero/Hero.astro',
-      'package/src/sections/FAQ/FAQ.astro',
-      'package/src/sections/CtaBanner/CtaBanner.astro',
     ],
   },
 ];

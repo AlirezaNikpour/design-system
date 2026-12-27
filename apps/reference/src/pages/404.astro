@@ -1,12 +1,12 @@
 ---
 export const prerender = true;
 
-import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import AtlasLayout from '../layouts/AtlasLayout.astro';
 import styles from '../styles/Pages.module.css';
 import notFound from '../styles/NotFound.module.css';
 ---
 
-<ReferenceLayout title="Page not found">
+<AtlasLayout title="Page not found — Project Atlas" article>
   <section class={notFound.wrap} aria-labelledby="not-found-title">
     <div class={notFound.orbit} aria-hidden="true">
       <span class={notFound.ring}></span>
@@ -20,23 +20,19 @@ import notFound from '../styles/NotFound.module.css';
       </h1>
       <p class={notFound.title}>This page drifted out of orbit.</p>
       <p class={styles.lead}>
-        The page you asked for does not exist. Head back to the overview, browse the components or
-        open the Atlas to explore every file in the system.
+        The page you asked for does not exist. Open Atlas to map a project, or read the guide.
       </p>
       <div class={notFound.actions}>
         <a href="/" class={styles.button}>
-          Back to overview{' '}
+          Open Atlas{' '}
           <span class={styles.arrow} aria-hidden="true">
             →
           </span>
         </a>
-        <a href="/tokens" class:list={[styles.button, styles.buttonGhost]}>
-          Explore tokens
-        </a>
-        <a href="/structure" class:list={[styles.button, styles.buttonGhost]}>
-          Open Atlas
+        <a href="/guide" class:list={[styles.button, styles.buttonGhost]}>
+          Read the guide
         </a>
       </div>
     </div>
   </section>
-</ReferenceLayout>
+</AtlasLayout>

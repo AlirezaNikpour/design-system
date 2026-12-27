@@ -21,8 +21,12 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
     env: {
-      BETTER_AUTH_SECRET: 'ci-e2e-test-secret-minimum-32-chars',
+      // Atlas UI tests open `/` directly. Keep local `.env` auth from locking that route.
+      NODE_ENV: 'production',
+      BETTER_AUTH_SECRET: '',
       BETTER_AUTH_URL: 'http://127.0.0.1:4173',
+      BETTER_AUTH_EMAIL_PASSWORD: '0',
+      BETTER_AUTH_ALLOW_SIGN_UP: '0',
     },
   },
 });

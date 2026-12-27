@@ -177,13 +177,6 @@ function FileDetails({ file }: { file: AtlasFile }) {
         </div>
       </dl>
 
-      {file.docsHref && (
-        <div className={styles.inspectorActions}>
-          <a href={file.docsHref} className={styles.primaryButtonSm}>
-            Open Component Docs →
-          </a>
-        </div>
-      )}
       {isAdmin ? <ExplainWithAi file={file} /> : null}
 
       <p className={styles.roleHint}>

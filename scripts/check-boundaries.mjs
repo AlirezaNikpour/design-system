@@ -6,7 +6,6 @@ import path from 'node:path';
  * does not natively inspect Astro template frontmatter imports.
  */
 const ROOT = process.cwd();
-const COMPONENTS_SRC = path.join(ROOT, 'packages', 'components', 'src');
 const PACKAGES_DIR = path.join(ROOT, 'packages');
 
 const violations = [];
@@ -53,23 +52,8 @@ for (const filePath of walk(PACKAGES_DIR)) {
       violations.push(`${rel}: forbidden import "astro:content" inside shared packages`);
     }
 
-    if (spec.startsWith('@agency/components/') || spec.startsWith('@agency/content/')) {
+    if (spec.startsWith('@agency/content/')) {
       violations.push(`${rel}: deep package import "${spec}" is forbidden`);
-    }
-
-    if (filePath.startsWith(COMPONENTS_SRC) && spec.startsWith('.')) {
-      const resolved = path.resolve(path.dirname(filePath), spec).replace(/\\/g, '/');
-      const relComp = path.relative(COMPONENTS_SRC, resolved).replace(/\\/g, '/');
-
-      if (rel.startsWith('packages/components/src/ui/')) {
-        if (relComp.startsWith('blocks/') || relComp.startsWith('sections/')) {
-          violations.push(`${rel}: ui layer cannot depend on "${spec}"`);
-        }
-      } else if (rel.startsWith('packages/components/src/blocks/')) {
-        if (relComp.startsWith('sections/')) {
-          violations.push(`${rel}: blocks layer cannot depend on "${spec}"`);
-        }
-      }
     }
   }
 }

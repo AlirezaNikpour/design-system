@@ -17,25 +17,12 @@ const EXCLUDED = [
   /^packages\/[^/]+\/test\/fixtures\//,
 ];
 
-export function componentDocsHref(relPath) {
-  const match = relPath.match(
-    /^packages\/components\/src\/(?:ui|blocks|sections)\/([A-Za-z0-9]+)\//,
-  );
-  if (!match) return null;
-  const slug = match[1]
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-    .toLowerCase();
-  return `/components/${slug}`;
-}
-
 export function buildStructureManifest() {
   const files = readProjectFiles(REPO_ROOT, {
     exclude: (rel) => EXCLUDED.some((re) => re.test(rel)),
   });
   const manifest = analyzeProject(files, {
     projectName: 'design-system',
-    docsHref: componentDocsHref,
   });
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(manifest)}\n`, 'utf8');

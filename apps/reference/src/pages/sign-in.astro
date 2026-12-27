@@ -1,6 +1,6 @@
 ---
 import SignInPage from '../components/auth/SignInPage';
-import ReferenceLayout from '../layouts/ReferenceLayout.astro';
+import AtlasLayout from '../layouts/AtlasLayout.astro';
 import styles from '../styles/Pages.module.css';
 import { sanitizeNextPath } from '../lib/auth/redirect';
 
@@ -9,8 +9,8 @@ export const prerender = false;
 const nextUrl = sanitizeNextPath(Astro.url.searchParams.get('next'));
 ---
 
-<ReferenceLayout title="Sign in" showPreviewTheme={false}>
+<AtlasLayout title="Sign in — Project Atlas" article>
   <section class:list={[styles.container, styles.pageHero]}>
     <SignInPage client:load nextUrl={nextUrl} />
   </section>
-</ReferenceLayout>
+</AtlasLayout>

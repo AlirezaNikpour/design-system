@@ -4,13 +4,7 @@ import noHardcodedTokens from './no-hardcoded-tokens.mjs';
 export default {
   extends: ['stylelint-config-standard'],
   plugins: [noHardcodedTokens],
-  ignoreFiles: [
-    '**/node_modules/**',
-    '**/dist/**',
-    '**/.astro/**',
-    'packages/tokens/src/generated/**',
-    'packages/tokens/src/themes/**',
-  ],
+  ignoreFiles: ['**/node_modules/**', '**/dist/**', '**/.astro/**'],
   rules: {
     'agency/require-semantic-tokens': true,
     // CSS Modules use camelCase class names exported cleanly as JS identifiers

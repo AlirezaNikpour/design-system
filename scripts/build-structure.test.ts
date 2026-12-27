@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildStructureManifest, componentDocsHref } from './build-structure.mjs';
+import { buildStructureManifest } from './build-structure.mjs';
 
 describe('buildStructureManifest', () => {
   const manifest = buildStructureManifest();
@@ -14,33 +14,15 @@ describe('buildStructureManifest', () => {
     expect(manifest.files.some((f) => f.path.startsWith('apps/reference/src/generated/'))).toBe(
       false,
     );
-    expect(
-      manifest.folders.find((f) => f.path === 'packages/components')?.description,
-    ).toBeTruthy();
+    expect(manifest.folders.find((f) => f.path === 'packages/atlas')?.description).toBeTruthy();
   });
 
-  it('resolves cross-package and component edges with docs links', () => {
-    const mediaCard = file('packages/components/src/blocks/MediaCard/MediaCard.astro');
-    expect(mediaCard?.role).toBe('block');
-    expect(mediaCard?.docsHref).toBe('/components/media-card');
-    expect(mediaCard?.imports).toContain('packages/components/src/ui/Card/index.ts');
-    expect(mediaCard?.imports).toContain('packages/components/src/ui/Button/index.ts');
-
-    expect(file('packages/components/src/ui/Card/index.ts')?.dependents).toContain(
-      'packages/components/src/blocks/MediaCard/MediaCard.astro',
-    );
+  it('resolves cross-package edges inside the remaining workspace', () => {
+    const atlasApp = file('apps/reference/src/components/atlas/AtlasApp.tsx');
+    expect(atlasApp?.imports?.length).toBeGreaterThan(0);
+    expect(file('packages/atlas/src/index.ts')?.dependents?.length).toBeGreaterThan(0);
     expect(file('apps/reference/src/styles/reference.css')?.imports).toContain(
-      'packages/tokens/src/generated/tokens.css',
+      'apps/reference/src/styles/cinema.css',
     );
-  });
-
-  it('maps component folders to docs pages', () => {
-    expect(componentDocsHref('packages/components/src/ui/Button/Button.astro')).toBe(
-      '/components/button',
-    );
-    expect(componentDocsHref('packages/components/src/sections/CTASection/index.ts')).toBe(
-      '/components/cta-section',
-    );
-    expect(componentDocsHref('packages/content/src/index.ts')).toBeNull();
   });
 });

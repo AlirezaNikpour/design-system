@@ -1,4 +1,0 @@
-{
-  "extends": "../../tooling/tsconfig/astro.json",
-  "include": ["src/**/*.ts", "src/**/*.d.ts"]
-}

@@ -12,7 +12,6 @@ export function createBaseConfig({ extraIgnores = [] } = {}) {
         '**/.astro/**',
         '**/playwright-report/**',
         '**/test-results/**',
-        'packages/tokens/src/generated/**',
         'apps/reference/src/generated/**',
         ...extraIgnores,
       ],
@@ -66,7 +65,7 @@ export function createBaseConfig({ extraIgnores = [] } = {}) {
             ],
             patterns: [
               {
-                group: ['@agency/components/*', '@agency/content/*'],
+                group: ['@agency/content/*'],
                 message:
                   'Avoid deep imports into sibling packages; import from the public package entrypoint.',
               },

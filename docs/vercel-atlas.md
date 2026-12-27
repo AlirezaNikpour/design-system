@@ -65,4 +65,4 @@ Vercel → **atlas** → **Settings → Domains** → add e.g. `atlas.yourdomain
 
 ## Web Analytics
 
-The reference app includes `@vercel/analytics` in both `ReferenceLayout` and `AtlasLayout`, so every page (including `/admin` and `/sign-in`) loads the Web Analytics script. In the Vercel dashboard, enable **Web Analytics** for the `atlas` project if it is not already on. The Hobby Web Analytics toggle is enough; do not upgrade the plan just to turn this on.
+The reference app includes `@vercel/analytics` in `AtlasLayout`, so every page (including `/admin` and `/sign-in`) loads the Web Analytics script. In the Vercel dashboard, enable **Web Analytics** for the `atlas` project if it is not already on. The Hobby Web Analytics toggle is enough; do not upgrade the plan just to turn this on.

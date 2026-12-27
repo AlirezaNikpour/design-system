@@ -1,67 +1,17 @@
 {
   "status": "pass",
-  "generatedAt": "2026-11-25T20:59:30.972Z",
-  "note": "Automated axe-core checks passed on tested viewports and themes. Automated testing does not replace manual assistive-technology testing.",
-  "components": {
-    "button": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": true,
-      "lastRunAt": "2026-11-25T20:59:08.760Z"
-    },
-    "card": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": false,
-      "lastRunAt": "2026-11-25T20:59:10.046Z"
-    },
-    "media-card": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": true,
-      "lastRunAt": "2026-11-25T20:59:11.490Z"
-    },
-    "hero": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": true,
-      "lastRunAt": "2026-11-25T20:59:12.852Z"
-    },
-    "faq": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": true,
-      "lastRunAt": "2026-11-25T20:59:14.214Z"
-    },
-    "cta-banner": {
-      "status": "pass",
-      "violations": [],
-      "keyboardTested": true,
-      "lastRunAt": "2026-11-25T20:59:15.514Z"
-    }
-  },
+  "generatedAt": "2026-12-27T09:00:27.883Z",
+  "note": "Automated axe-core checks passed on tested Atlas pages. Automated testing does not replace manual assistive-technology testing.",
   "pages": {
     "/": {
       "status": "pass",
       "violations": []
     },
-    "/tokens": {
+    "/guide": {
       "status": "pass",
       "violations": []
     },
-    "/structure": {
-      "status": "pass",
-      "violations": []
-    },
-    "/components/button": {
-      "status": "pass",
-      "violations": []
-    },
-    "/components/hero": {
-      "status": "pass",
-      "violations": []
-    },
-    "/components/faq": {
+    "/sign-in": {
       "status": "pass",
       "violations": []
     }
